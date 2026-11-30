@@ -35,7 +35,7 @@ async function viewer() {
 export async function unlockIssue(formData) {
   const user = await viewer();
   const issue = await getIssue(formData.get("iid"), user);
-  if (!issue || issue.status !== "published") redirect("/magazine");
+  if (!issue || issue.status !== "published") redirect("/");
   const back = (key, msg) => go(`/magazine/${issue.id}`, key, msg, "#read");
   if (hasIssueAccess(user, issue, issue.unlocked)) back("ok", "Та энэ дугаарыг унших эрхтэй. Сайхан уншаарай!");
   if (user.restricted_at) back("error", "Таны эрх хязгаарлагдсан байна");
@@ -51,7 +51,7 @@ export async function unlockIssue(formData) {
 export async function orderPrint(formData) {
   const user = await viewer();
   const issue = await getIssue(formData.get("iid"), user);
-  if (!issue || issue.status !== "published" || !issue.print_price) redirect("/magazine");
+  if (!issue || issue.status !== "published" || !issue.print_price) redirect("/");
   const path = `/magazine/${issue.id}/order`;
   if (user.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const qty = Math.round(Number(formData.get("qty")));

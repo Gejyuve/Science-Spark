@@ -10,6 +10,8 @@ import ScrollActive from "./components/ScrollActive";
 import { fmtMnt } from "@/lib/money";
 import { withTopComments } from "@/lib/top-comments";
 import { withVideos, mixVideos } from "@/lib/video";
+import { showcaseData } from "@/lib/magazine";
+import Showcase from "./magazine/Showcase";
 
 export const dynamic = "force-dynamic";
 
@@ -110,8 +112,11 @@ export default async function Home({ searchParams }) {
   const latest = !qa && !top && !rand && !ann && !art && !news && !club && !following;
   const followSet = await followingSet(user);
   const clubFollows = posts.some((p) => p.club_id) ? await clubFollowSet(user) : null;
+  // Сэтгүүлийн 3D үзэсгэлэн: зөвхөн үндсэн урсгалын дээд талд
+  const mag = latest ? await showcaseData(user).catch(() => null) : null;
   return (
     <Shell user={user} active={qa ? "qa" : top ? "top" : rand ? "rand" : "/"} compose={["Асуулт", "share", "Бодрол", "Эвент", "Зарлал"].includes(compose) ? compose : null} composeError={error}>
+      {mag?.issues.length > 0 && <Showcase issues={mag.issues} loggedIn={!!user} wallet={mag.wallet} />}
       {(
         <nav className="ss-filters" aria-label="Шүүлтүүр">
           <div className="ss-fscroll">

@@ -22,6 +22,7 @@ const mnt = (v) => Math.min(10000000, Math.max(0, Math.round(Number(v) / 100) * 
 const refresh = () => {
   revalidatePath("/admin/magazine", "layout");
   revalidatePath("/magazine", "layout");
+  revalidatePath("/");
 };
 
 // Маягтын утгуудыг шалгана. Алдаатай бол { error } буцаана.

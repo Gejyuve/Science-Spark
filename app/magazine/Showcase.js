@@ -199,7 +199,7 @@ export default function Showcase({ issues, loggedIn = false, wallet = 0 }) {
 
       <div className="mzs-info" key={cur.id}>
         {cur.status !== "published" && <span className="mzs-badge">{cur.status === "draft" ? "Бэлтгэж байна · зөвхөн танд" : "Удахгүй гарна"}</span>}
-        <h1>Дугаар {cur.number} · {cur.title}</h1>
+        <h1><span>Дугаар {cur.number}</span> {cur.title}</h1>
         <span className="mzs-acts">
           {live && (cur.own
             ? <Link href={`/magazine/${cur.id}#read`} className="mz-btn">Онлайнаар унших</Link>
