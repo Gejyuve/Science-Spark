@@ -5,7 +5,7 @@ import { loadSettings } from "@/lib/settings";
 import { loadMerchant, canSell } from "@/lib/merchant";
 import { loadProduct } from "@/lib/market";
 import { MERCHANT_STATUS } from "@/lib/merchant-shared";
-import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, fmtMnt, feeOf } from "@/lib/market-shared";
+import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, typesOf, fmtMnt, feeOf } from "@/lib/market-shared";
 import Head, { Chip, Flash } from "../../_c/Head";
 import MongolPost from "@/app/market/MongolPost";
 import { decideProduct } from "../actions";
@@ -61,7 +61,7 @@ export default async function AdminProduct({ params, searchParams }) {
         </section>
         <section className="adm-card">
           <div className="adm-card-head"><b>Хүргэлт</b></div>
-          {needsPost(p.type) ? (
+          {needsPost(p.type, typesOf(s)) ? (
             <>
               <MongolPost tariff={s.mongolPost || {}} weight={d.weight} />
               <dl className="mca-dl">

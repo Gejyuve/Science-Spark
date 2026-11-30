@@ -6,7 +6,7 @@ import { loadSettings } from "@/lib/settings";
 import { marketOpenFor } from "@/lib/merchant";
 import { loadProduct } from "@/lib/market";
 import { MERCHANT_TYPES } from "@/lib/merchant-shared";
-import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, fmtMnt } from "@/lib/market-shared";
+import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, typesOf, fmtMnt } from "@/lib/market-shared";
 import Shell from "../../components/Shell";
 import MongolPost from "../MongolPost";
 import Gallery from "../Gallery";
@@ -37,7 +37,7 @@ export default async function ProductPage({ params, searchParams }) {
   if (p.status !== "published" && !owner && !staff) notFound();
   const s = await loadSettings();
   const d = p.delivery || {};
-  const post = needsPost(p.type);
+  const post = needsPost(p.type, typesOf(s));
   const size = PARCEL_SIZES.find(([k]) => k === d.size);
   const soldOut = p.stockLeft !== null && p.stockLeft !== undefined && p.stockLeft < 1;
 
@@ -85,7 +85,7 @@ export default async function ProductPage({ params, searchParams }) {
           <h2>Борлуулагч</h2>
           <dl className="mc-dl">
             <div><dt>Борлуулагч</dt><dd>{p.seller || "Мерчант бүртгэлгүй"}{p.shop_name ? ` · ${p.shop_name}` : ""}</dd></div>
-            {p.platform ? <div><dt>Төрөл</dt><dd>Science Spark платформ өөрөө</dd></div> : p.m_type && <div><dt>Төрөл</dt><dd>{MERCHANT_TYPES[p.m_type]} · Мерчант №{p.m_id}</dd></div>}
+            {!p.platform && p.m_type && <div><dt>Төрөл</dt><dd>{MERCHANT_TYPES[p.m_type]} · Мерчант №{p.m_id}</dd></div>}
             <div><dt>Буцаалтын нөхцөл</dt><dd>{p.return_policy || "Хэрэглэгчийн эрхийг хамгаалах тухай хуулийн дагуу"}</dd></div>
           </dl>
           {!p.platform && <p className="mc-note">Энэ бүтээгдэхүүнийг дээрх мерчант борлуулна. Science Spark нь <Link href="/terms#market" className="mc-link">борлуулалтын зуучлагч</Link>. Чанар, хүргэлт, буцаалтыг мерчант хариуцна.</p>}

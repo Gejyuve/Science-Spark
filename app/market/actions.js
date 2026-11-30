@@ -5,12 +5,13 @@ import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { audit } from "@/lib/admin";
+import { loadSettings } from "@/lib/settings";
 import { ownImage } from "@/lib/images";
 import { notifyProduct } from "@/lib/notify";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
 import { loadProduct, merchantStage } from "@/lib/market";
 import {
-  PRODUCT_TYPES, PRODUCT_EDITABLE, MAX_IMAGES, PRICE_MIN, PRICE_MAX, PARCEL_SIZES, POST_FROM, PREP_DAYS, needsPost,
+  typesOf, PRODUCT_EDITABLE, MAX_IMAGES, PRICE_MIN, PRICE_MAX, PARCEL_SIZES, POST_FROM, PREP_DAYS, needsPost,
 } from "@/lib/market-shared";
 
 async function me() {
@@ -32,7 +33,10 @@ const int = (f, k) => {
 async function readProduct(f, userId, strict, p = null) {
   const e = {};
   const title = txt(f, "title", 120);
-  const type = PRODUCT_TYPES.includes(String(f.get("type"))) ? String(f.get("type")) : null;
+  const types = typesOf(await loadSettings());
+  const rawType = String(f.get("type") || "");
+  // Одоогийн ангилал эсвэл бүтээгдэхүүний хуучин (устгагдсан) ангилал
+  const type = types.some((t) => t.name === rawType) || (p?.type && p.type === rawType) ? rawType : null;
   const description = txt(f, "description", 3000);
   const ids = [];
   for (const raw of f.getAll("image_ids").slice(0, MAX_IMAGES)) {
@@ -47,7 +51,7 @@ async function readProduct(f, userId, strict, p = null) {
   const from = POST_FROM.includes(String(f.get("from"))) ? String(f.get("from")) : null;
   const prep = PREP_DAYS.includes(Number(f.get("prep"))) ? Number(f.get("prep")) : null;
   const returnPolicy = txt(f, "return_policy", 1000) || null;
-  const post = needsPost(type);
+  const post = needsPost(type, types);
 
   if (title && title.length < 3) e.title = "Нэр хэт богино байна";
   if (price !== null && (price < PRICE_MIN || price > PRICE_MAX)) e.price = `Үнэ ${PRICE_MIN.toLocaleString("en-US")}–${PRICE_MAX.toLocaleString("en-US")}₮ хооронд байна`;

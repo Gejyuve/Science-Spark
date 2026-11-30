@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { marketOpenFor } from "@/lib/merchant";
-import { listPublished, listMine } from "@/lib/market";
-import { PRODUCT_TYPES, PRODUCT_STATUS, fmtMnt } from "@/lib/market-shared";
+import { listPublished, listMine, listPublishedTypes } from "@/lib/market";
+import { loadSettings } from "@/lib/settings";
+import { typesOf, PRODUCT_STATUS, fmtMnt } from "@/lib/market-shared";
 import Shell from "../components/Shell";
 import PageHero from "../components/PageHero";
 import MagMock from "./MagMock";
@@ -19,7 +20,10 @@ export default async function MarketPage({ searchParams }) {
   if (!(await marketOpenFor(user))) redirect("/");
   await ensureSchema();
   const mine = sp.tab === "mine" && user;
-  const type = PRODUCT_TYPES.includes(sp.t) ? sp.t : null;
+  const [s, used] = await Promise.all([loadSettings(), listPublishedTypes()]);
+  // Ангиллыг супер админ засна; бүтээгдэхүүнтэй ангилал л харагдана
+  const chips = typesOf(s).map((t) => t.name).filter((n) => used.includes(n));
+  const type = chips.includes(sp.t) ? sp.t : null;
   const rows = mine ? await listMine(user.id) : await listPublished({ type });
   const add = user ? "/market/new" : "/login?next=/market/new";
 
@@ -36,7 +40,7 @@ export default async function MarketPage({ searchParams }) {
         </PageHero>
         <nav className="mk-tabs" aria-label="Ангилал">
           <Link href="/market" className={!mine && !type ? "on" : ""}>Бүгд</Link>
-          {PRODUCT_TYPES.map((t) => <Link key={t} href={`/market?t=${encodeURIComponent(t)}`} className={type === t ? "on" : ""}>{t}</Link>)}
+          {chips.map((t) => <Link key={t} href={`/market?t=${encodeURIComponent(t)}`} className={type === t ? "on" : ""}>{t}</Link>)}
           {user && <Link href="/market?tab=mine" className={"mk-mine" + (mine ? " on" : "")}>Миний бүтээгдэхүүн</Link>}
         </nav>
         {rows.length === 0 ? (
