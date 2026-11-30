@@ -11,7 +11,7 @@ export function IssueFields({ i = {} }) {
       <label className="vd-f"><span>Тайлбар</span><textarea name="body" defaultValue={i.body || ""} maxLength={2000} rows={3} className="vd-in" placeholder="Энэ дугаарт юу багтсан бэ? (заавал биш)" /></label>
       <div className="vd-opts">
         <label><span>Онлайн унших үнэ (₮)</span><input name="price_mnt" type="number" min={0} max={10000000} step={100} defaultValue={i.price_mnt ?? 10000} required /></label>
-        <label><span>Үнэгүй харах хуудас</span><input name="preview_pages" type="number" min={0} max={50} defaultValue={i.preview_pages ?? 3} required /></label>
+        <label><span>Үнэгүй харах хуудас</span><input name="preview_pages" type="number" min={10} max={50} defaultValue={Math.max(10, i.preview_pages ?? 10)} required /></label>
         <label><span>Биет хувийн үнэ (₮, 0 = зарахгүй)</span><input name="print_price" type="number" min={0} max={10000000} step={100} defaultValue={i.print_price ?? 0} required /></label>
         <label><span>Хүргэлтийн төлбөр (₮)</span><input name="delivery_fee" type="number" min={0} max={10000000} step={100} defaultValue={i.delivery_fee ?? 0} required /></label>
       </div>

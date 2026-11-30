@@ -1,12 +1,15 @@
-import { getUser, isSuperAdmin } from "@/lib/auth";
+import { getUser, isSuperAdmin, realUser, displayName } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { canSeeMagazine, visibleStatuses, hasIssueAccess, freePages, readPage } from "@/lib/magazine";
+import { stampPage, blurPage } from "@/lib/magazine-stamp";
 
 export const dynamic = "force-dynamic";
 
 const no = (msg, status) => new Response(msg, { status, headers: { "Cache-Control": "no-store" } });
 
 // Сэтгүүлийн нэг хуудасны зураг. Эхний үнэгүй хуудсууд, арын хавтас (сүүлийн хуудас)-аас бусдыг зөвхөн худалдаж авсан хүн (эсвэл редакц) үзнэ.
+// Нүүр, ар хавтаснаас бусад хуудсанд уншигчийн нэртэй усан тэмдэг зурагт нь шингэнэ (зочинд sciencespark.mn).
+// &l=1: түгжээтэй хуудасны бүдгэрүүлсэн жижиг хувилбар (хүн бүр үзнэ). Тод зургийг эрхгүй хүнд хэзээ ч өгөхгүй.
 // Зургийг шинэ цонхонд шууд нээж хадгалахаас сэргийлж, зөвхөн хуудсан доторх <img>-ээр ачаалахыг зөвшөөрнө.
 export async function GET(req) {
   const u = new URL(req.url);
@@ -18,15 +21,33 @@ export async function GET(req) {
   if (!canSeeMagazine(user)) return no("Олдсонгүй", 404);
   await ensureSchema();
   const [issue] = await sql`
-    SELECT i.id, i.price_mnt, i.preview_pages, i.pages, un.user_id IS NOT NULL AS unlocked
+    SELECT i.id, i.number, i.price_mnt, i.preview_pages, i.pages, un.user_id IS NOT NULL AS unlocked
     FROM magazine_issues i
     LEFT JOIN magazine_unlocks un ON un.issue_id = i.id AND un.user_id = ${user?.id || 0}
     WHERE i.id = ${issueId} AND i.status = ANY(${isSuperAdmin(user?.operator || user) ? ["published", "soon", "draft", "archived"] : visibleStatuses(user)})`;
   if (!issue || page > Math.max(issue.pages, 1)) return no("Олдсонгүй", 404);
-  const open = page <= freePages(issue) || page === issue.pages || hasIssueAccess(user, issue, issue.unlocked);
-  if (!open) return no("Энэ хуудсыг унших эрх алга", 403);
-  const r = await readPage(issueId, page).catch((e) => (console.error("magazine page read failed", issueId, page, e), null));
+  const cover = page === 1 || page === issue.pages;
+  const blur = u.searchParams.get("l") === "1" && !cover;
+  const open = cover || page <= freePages(issue) || hasIssueAccess(user, issue, issue.unlocked);
+  if (!open && !blur) return no("Энэ хуудсыг унших эрх алга", 403);
+  let r = await readPage(issueId, page).catch((e) => (console.error("magazine page read failed", issueId, page, e), null));
   if (!r) return no("Хуудас ачаалж чадсангүй", 404);
+  if (!cover) {
+    const me = realUser(user);
+    const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).replaceAll("-", ".");
+    try {
+      const out = blur
+        ? await blurPage(r.body)
+        : await stampPage(r.body, { name: me ? `${displayName(me)} #${me.id}` : "sciencespark.mn", issue: issue.number, date: day });
+      r = { body: out.body, mime: out.mime || r.mime };
+    } catch (e) {
+      console.error("magazine page stamp failed", issueId, page, e);
+      // Бүдгэрүүлж чадаагүй бол тод зургийг өгөхгүй
+      if (!open) return no("Хуудас ачаалж чадсангүй", 500);
+      if (blur) return no("Хуудас ачаалж чадсангүй", 500);
+      r = await readPage(issueId, page);
+    }
+  }
   return new Response(r.body, {
     headers: {
       "Content-Type": r.mime,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser, displayName, realUser } from "@/lib/auth";
+import { getUser, realUser } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { canSeeMagazine, getIssue, hasIssueAccess, freePages } from "@/lib/magazine";
 import { walletBalance, fmtMnt } from "@/lib/money";
@@ -8,6 +8,7 @@ import Shell from "../../components/Shell";
 import Reader from "../Reader";
 import { IssueMock } from "../Bits";
 import { unlockIssue } from "../actions";
+import Spark from "../../components/Spark";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,31 @@ function BuyBox({ issue, user, wallet }) {
       <span>💳 Хэтэвч цэнэглээд унших</span>
       <small>{fmtMnt(issue.price_mnt)} хэрэгтэй, хэтэвчинд {fmtMnt(wallet)} байна. QPay-ээр цэнэглэнэ</small>
     </Link>
+  );
+}
+
+// Түгжээтэй хуудсан дээр гарах «үргэлжлүүлэн унших» хэсэг: цөөн үг, нэг гол товч
+function Paywall({ issue, user, wallet, free, live }) {
+  const pct = Math.round((free / Math.max(issue.pages, 1)) * 100);
+  let action;
+  if (!live) action = <p className="mz-pay-note">Энэ дугаар удахгүй гарна</p>;
+  else if (!user) action = <Link href="/login" className="mz-pay-btn">Нэвтэрч үргэлжлүүлэх</Link>;
+  else if (wallet >= issue.price_mnt)
+    action = (
+      <form action={unlockIssue}>
+        <input type="hidden" name="iid" value={issue.id} />
+        <button className="mz-pay-btn">{fmtMnt(issue.price_mnt)}</button>
+      </form>
+    );
+  else action = <Link href="/wallet?topup=1" className="mz-pay-btn">Цэнэглээд унших · {fmtMnt(issue.price_mnt)}</Link>;
+  return (
+    <div className="mz-pay-card">
+      <Spark size={46} />
+      <b>Таны дэмжлэг дараагийн дугаарыг бүтээнэ</b>
+      <div className="mz-pay-prog" aria-label={`${issue.pages} хуудаснаас ${free}-г уншлаа`}><i style={{ width: `${pct}%` }} /></div>
+      <small className="mz-pay-count">{free} / {issue.pages} хуудас</small>
+      {action}
+    </div>
   );
 }
 
@@ -92,19 +118,12 @@ export default async function IssuePage({ params, searchParams }) {
               start={access && issue.unlocked ? issue.last_page : 1}
               saveProgress={!!issue.unlocked}
               ratio={ratio}
-              mark={me ? `${displayName(me)} · #${me.id}` : ""}
-              locked={
-                <>
-                  <b className="vg-h">Үргэлжлүүлэн уншина уу</b>
-                  <p className="vg-p">Эхний {free} хуудсыг үнэгүй уншлаа. Бүтэн дугаарыг уншиж, шинжлэх ухааны сэтгүүлийг дэмжээрэй.</p>
-                  {buy || <p className="vg-p">Энэ дугаар хараахан гараагүй байна.</p>}
-                </>
-              }
+              locked={<Paywall issue={issue} user={user} wallet={wallet} free={free} live={live} />}
             />
           ) : (
             <p className="ss-card vd-empty">Энэ дугаарын хуудсууд хараахан ороогүй байна.</p>
           )}
-          {issue.pages > 0 && me && <p className="mz-fine">Сэтгүүлийг зөвхөн сайт дээр уншина. Хуудас бүрт таны нэр бүдэг усан тэмдгээр харагдана, хуулж тараахыг хориглоно.</p>}
+          {issue.pages > 0 && <p className="mz-fine">Сэтгүүлийг зөвхөн сайт дээр уншина. {me ? "Хуудас бүрт таны нэр усан тэмдгээр шингэсэн" : "Хуудас бүрт Science Spark-ийн усан тэмдэг шингэсэн"}, хуулж тараахыг хориглоно.</p>}
         </section>
       </div>
     </Shell>

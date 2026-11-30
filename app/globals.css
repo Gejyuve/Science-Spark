@@ -4163,12 +4163,27 @@ a.as-row { text-decoration: none; }
 .mz-reader.full .mz-sheet { width: auto; height: calc(100vh - 80px); max-width: 100%; }
 .mz-reader.full .mz-zoom.two .mz-sheet { max-width: 50%; }
 .mz-sheet > img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; pointer-events: none; }
-.mz-mark { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-around; align-items: center; pointer-events: none; overflow: hidden; }
-.mz-mark i { color: rgba(15, 23, 42, .07); font-size: clamp(12px, 2.4vw, 22px); font-weight: 800; font-style: normal; white-space: nowrap; transform: rotate(-28deg); }
-.mz-lock { display: flex; flex-direction: column; justify-content: center; gap: 10px; height: 100%; padding: 24px; background: linear-gradient(180deg, #f8fafc, #ede9fe); color: #0f172a; }
-.mz-lock .vg-h { color: #0f172a; }
-.mz-lock .vg-opt:not(.main) { background: #fff; color: #0f172a; }
-.mz-lock form { margin: 0; }
+.mz-sheet > img.mz-blur { filter: saturate(.85) brightness(.97); }
+/* Түгжээтэй хуудсан дээрх «дэмжиж унших» карт: хос хуудасны түгжээтэй талын голд */
+.mz-pay { --half: min(25%, 310px, calc((100vh - 130px) * var(--r, .707) / 2)); position: absolute; top: 50%; left: 50%; z-index: 3; width: min(340px, calc(100% - 32px)); transform: translate(-50%, -50%); animation: mz-pay-in .45s cubic-bezier(.2, .8, .25, 1) .15s both; }
+.mz-pay.at-r, .mz-pay.at-l { width: min(320px, calc(var(--half) * 2 - 28px)); }
+.mz-pay.at-r { left: calc(50% + var(--half)); }
+.mz-pay.at-l { left: calc(50% - var(--half)); }
+.mz-reader.full .mz-pay { --half: min(25%, calc((100vh - 80px) * var(--r, .707) / 2)); }
+@keyframes mz-pay-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .mz-pay { animation: none; } }
+.mz-pay-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 22px 20px; border-radius: 22px; text-align: center; color: #f8fafc; background: radial-gradient(120% 80% at 50% 0%, rgba(45, 212, 191, .22), transparent 60%), rgba(12, 20, 33, .78); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.mz-pay-card .spk { filter: drop-shadow(0 0 14px rgba(45, 212, 191, .55)); margin-bottom: 2px; }
+.mz-pay-card b { font-size: 19px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; }
+.mz-pay-card p { margin: 0; font-size: 14px; color: rgba(226, 232, 240, .78); }
+.mz-pay-prog { width: 100%; height: 5px; margin-top: 8px; border-radius: 99px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.mz-pay-prog i { display: block; height: 100%; min-width: 6%; border-radius: inherit; background: linear-gradient(90deg, #5eead4, #14b8a6); box-shadow: 0 0 10px rgba(94, 234, 212, .6); }
+.mz-pay-count { align-self: flex-end; margin-top: -4px; font-size: 11.5px; color: rgba(226, 232, 240, .55); font-variant-numeric: tabular-nums; }
+.mz-pay-card form { width: 100%; margin: 4px 0 0; }
+.mz-pay-btn { display: block; width: 100%; margin-top: 4px; padding: 13px 18px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 800; color: #04211d; text-decoration: none; cursor: pointer; background: linear-gradient(135deg, #7ee8dd, #2dd4bf 45%, #14b8a6); box-shadow: 0 10px 26px rgba(20, 184, 166, .38); transition: transform .15s, box-shadow .15s; }
+.mz-pay-card form .mz-pay-btn { margin-top: 0; }
+.mz-pay-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(20, 184, 166, .5); color: #04211d; text-decoration: none; }
+.mz-pay-note { margin: 0; font-size: 12px; color: rgba(226, 232, 240, .6); }
 .mz-side { position: absolute; top: 0; bottom: 0; z-index: 2; width: 18%; border: 0; background: transparent; cursor: pointer; }
 .mz-side.l { left: 0; cursor: w-resize; }
 .mz-side.r { right: 0; cursor: e-resize; }
