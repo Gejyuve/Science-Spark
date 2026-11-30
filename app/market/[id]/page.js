@@ -10,6 +10,7 @@ import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, fmtMnt } from "@/lib/market-sh
 import Shell from "../../components/Shell";
 import MongolPost from "../MongolPost";
 import Gallery from "../Gallery";
+import MagMock from "../MagMock";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function ProductPage({ params, searchParams }) {
           <p className="mc-flash warn">Урьдчилж харах · {PRODUCT_STATUS[p.status]?.[0]}{owner ? <> · <Link href={`/market/${p.id}/edit`}>Засах</Link></> : null}</p>
         )}
         <div className="mk-top">
-          <Gallery srcs={p.images} title={p.title} label={p.kind === "membership" ? `${p.months || 12} сар` : null} />
+          {p.issues?.length ? <div className="mk-gal mock"><MagMock issues={p.issues} big /></div> : <Gallery srcs={p.images} title={p.title} label={p.kind === "membership" ? `${p.months || 12} сар` : null} />}
           <section className="pf-card mk-buy">
             <small className="mk-type">{p.type}</small>
             <h1>{p.title}</h1>
