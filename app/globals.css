@@ -4684,3 +4684,4 @@ a.as-row { text-decoration: none; }
   .mk-sizes { gap: 6px; }
   .mk-tabs .mk-mine { margin-left: 0; }
 }
+.mka-hint { margin: 0; padding: 12px 18px; font-size: 13px; border-bottom: 1px solid var(--border); }
