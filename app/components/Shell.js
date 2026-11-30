@@ -26,6 +26,7 @@ import { NAV } from "./navItems";
 import { loadSettings } from "@/lib/settings";
 import { VIDEO_PUBLIC } from "@/lib/video-shared";
 import { MAGAZINE_PUBLIC } from "@/lib/magazine-shared";
+import { MERCHANT_OPEN } from "@/lib/merchant-shared";
 
 const I = (name, size = 22, alt = "") => (
   <img className={/^(flame|chev|logo)$/.test(name) ? "" : "ic"} src={`/icons/${name}.svg`} width={size} height={size} alt={alt} />
@@ -62,7 +63,7 @@ function Sidebar({ user, active }) {
         <input name="q" placeholder="Хайх" aria-label="Хайх" />
       </form>
       <nav className="ss-nav">
-        {NAV.filter((n) => (n.href && (!n.superOnly || (n.superOnly === "video" ? VIDEO_PUBLIC : MAGAZINE_PUBLIC))) || soon).map((n) =>
+        {NAV.filter((n) => (n.href && (!n.superOnly || ({ video: VIDEO_PUBLIC, magazine: MAGAZINE_PUBLIC, market: MERCHANT_OPEN })[n.superOnly])) || soon).map((n) =>
           n.href ? (
             <Link key={n.label} href={n.href} className={"ss-nav-item" + (active === n.href ? " on" : "")}>
               {I(n.icon, 24)}
@@ -97,7 +98,7 @@ async function Header({ user, compact, compose, composeError, active, acting }) 
   return (
     <header className={"ss-header" + (compact ? " compact" : "")}>
       <NavRow active={active} menu me={user ? <Avatar user={user} size={34} /> : <img src="/icons/flamew.svg" width={20} height={20} alt="" />} />
-      {!compact && <Composer loggedIn={!!user} me={user ? <Avatar user={user} size={32} /> : null} initial={compose} error={composeError} wallet={wallet}
+      {!compact && <Composer market={MERCHANT_OPEN || isSuperAdmin(user)} loggedIn={!!user} me={user ? <Avatar user={user} size={32} /> : null} initial={compose} error={composeError} wallet={wallet}
         as={acting?.as || null} club={ent ? { name: ent.name } : null} clubAv={ent ? <ClubAv c={ent} size={32} /> : null} />}
     </header>
   );

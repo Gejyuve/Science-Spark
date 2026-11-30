@@ -5,11 +5,12 @@ export const NAV = [
   { icon: "event", label: "Эвент", href: "/events" },
   { icon: "club", label: "Клуб", href: "/clubs" },
   { icon: "prize", label: "Шагнал", href: "/san" },
-  // superOnly: Админ > Видео-оос нийтэд нээтэл зөвхөн супер админд харагдана. Сэтгүүл байнга нээлттэй (MAGAZINE_PUBLIC = true)
+  // superOnly: Админ > Видео / Мерчант-аас нийтэд нээтэл зөвхөн супер админд харагдана. Сэтгүүл байнга нээлттэй (MAGAZINE_PUBLIC = true)
   { icon: "video", label: "Видео", href: "/video", superOnly: "video" },
   { icon: "magazine", label: "Сэтгүүл", href: "/magazine", superOnly: "magazine" },
   { icon: "game", label: "Тоглоом" },
-  { icon: "market", label: "Маркет" },
+  // Маркет: бүтээгдэхүүн (Админ > Мерчант-аас нийтэд нээтэл зөвхөн супер админд)
+  { icon: "market", label: "Маркет", href: "/market", superOnly: "market" },
 ];
 
 export const LIVE_NAV = NAV.filter((n) => n.href && !n.superOnly);
