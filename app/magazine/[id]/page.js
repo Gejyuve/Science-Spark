@@ -125,7 +125,7 @@ export default async function IssuePage({ params, searchParams }) {
           ) : (
             <p className="ss-card vd-empty">Энэ дугаарын хуудсууд хараахан ороогүй байна.</p>
           )}
-          {issue.pages > 0 && <p className="mz-fine">Сэтгүүлийг зөвхөн сайт дээр уншина. {me ? "Хуудас бүрт таны нэртэй тамга дарагдсан" : "Хуудас бүрт Science Spark-ийн тамга дарагдсан"}, хуулж тараахыг хориглоно.</p>}
+          {issue.pages > 0 && <p className="mz-fine">Сэтгүүлийг зөвхөн сайт дээр уншина. {me ? "Хуудас бүрт таны нэр усан тэмдгээр шингэсэн" : "Хуудас бүрт Science Spark-ийн усан тэмдэг шингэсэн"}, хуулж тараахыг хориглоно.</p>}
         </section>
       </div>
     </Shell>
