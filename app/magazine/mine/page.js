@@ -33,14 +33,14 @@ export default async function MyMagazine({ searchParams }) {
     <Shell user={user} active="/magazine" header={false}>
       <div className="mz-page">
         <PageHero tone="magazine" title="Миний сэтгүүл" text="Таны уншдаг дугаарууд, биет хувийн захиалга, сэтгүүлд байршуулах хүсэлтүүд.">
-          <Link href="/magazine" className="ph-btn">Бүх дугаар</Link>
+          <Link href="/" className="ph-btn">Бүх дугаар</Link>
         </PageHero>
         {sp.ok && <p className="adm-flash ok">{sp.ok}</p>}
 
         <section className="vd-sec">
           <h2 className="vd-h">Уншдаг дугаарууд</h2>
           {issues.length === 0 ? (
-            <p className="ss-card vd-empty">Та одоогоор дугаар худалдаж аваагүй байна. <Link href="/magazine">Дугаарууд</Link></p>
+            <p className="ss-card vd-empty">Та одоогоор дугаар худалдаж аваагүй байна. <Link href="/">Дугаарууд</Link></p>
           ) : (
             <div className="mz-grid">
               {issues.map((i) => (

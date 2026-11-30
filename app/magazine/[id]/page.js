@@ -87,7 +87,7 @@ export default async function IssuePage({ params, searchParams }) {
         <section className="ss-card mz-head">
           <IssueMock issue={issue} eager size="big" />
           <div className="mz-info">
-            <Link href="/magazine" className="mz-crumb">Сэтгүүл</Link>
+            <Link href="/" className="mz-crumb">Сэтгүүл</Link>
             <h1>Дугаар {issue.number} · {issue.title}</h1>
             <ul className="mz-meta">
               {issue.issued_on && <li><span>Хэвлэгдсэн огноо:</span> {day(issue.issued_on)}</li>}

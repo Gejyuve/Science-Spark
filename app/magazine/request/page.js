@@ -23,7 +23,7 @@ export default async function RequestPage({ searchParams }) {
     <Shell user={user} active="/magazine" header={false}>
       <div className="mz-page">
         <PageHero tone="magazine" title="Нийтлэл, зар байршуулах" text="Дараагийн дугаарт нийтлэлээ хэвлүүлэх эсвэл байгууллагынхаа баннер зарыг байршуулах хүсэлтээ илгээгээрэй. Редакц танд хариу өгч, нөхцөлийг утсаар тохирно.">
-          <Link href="/magazine" className="ph-btn">Сэтгүүл рүү буцах</Link>
+          <Link href="/" className="ph-btn">Буцах</Link>
         </PageHero>
         {sp.error && <p className="adm-flash bad">{sp.error}</p>}
         <RequestForm issues={next} sizes={BANNER_SIZES} name={displayName(user)} email={user.email || ""} kind={sp.kind === "banner" ? "banner" : "article"} />

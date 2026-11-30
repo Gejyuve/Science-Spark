@@ -5,9 +5,8 @@ export const NAV = [
   { icon: "event", label: "Эвент", href: "/events" },
   { icon: "club", label: "Клуб", href: "/clubs" },
   { icon: "prize", label: "Шагнал", href: "/san" },
-  // superOnly: Админ > Видео / Мерчант-аас нийтэд нээтэл зөвхөн супер админд харагдана. Сэтгүүл байнга нээлттэй (MAGAZINE_PUBLIC = true)
+  // superOnly: Админ > Видео / Мерчант-аас нийтэд нээтэл зөвхөн супер админд харагдана. Сэтгүүл цэсэнд байхгүй: нүүр хуудасны дээд талд үзэсгэлэн болж гарна
   { icon: "video", label: "Видео", href: "/video", superOnly: "video" },
-  { icon: "magazine", label: "Сэтгүүл", href: "/magazine", superOnly: "magazine" },
   { icon: "game", label: "Тоглоом" },
   // Маркет: бүтээгдэхүүн (Админ > Мерчант-аас нийтэд нээтэл зөвхөн супер админд)
   { icon: "market", label: "Маркет", href: "/market", superOnly: "market" },
