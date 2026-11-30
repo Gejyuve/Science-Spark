@@ -31,6 +31,10 @@ export default function ProductForm({ p, tariff, stage, canDraft = true }) {
   const top = useRef(null);
   const errors = state?.errors || {};
   const post = needsPost(type);
+  const platform = !!p?.platform;
+  const bundle = p?.kind === "bundle";
+  const member = p?.kind === "membership";
+  const autoImgs = !imgs.length && (p?.issue_id || bundle) ? p?.images || [] : [];
   useEffect(() => { if (state) top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [state]);
 
   const addFiles = async (list) => {
@@ -82,7 +86,9 @@ export default function ProductForm({ p, tariff, stage, canDraft = true }) {
       <section className="pf-card">
         <h2>2. Зураг</h2>
         <p className="pf-sub">{MAX_IMAGES} хүртэл зураг · дөрвөлжин (1:1) болж тайрагдана · эхний зураг нүүр зураг болно</p>
+        {autoImgs.length > 0 && <p className="mc-note">Зураг оруулаагүй тул {bundle ? "багцад орсон дугааруудын" : "сэтгүүлийн"} нүүр хуудсыг харуулна.</p>}
         <div className="mk-imgs">
+          {autoImgs.map((src) => <div key={src} className="mk-img auto"><img src={src} alt="" /></div>)}
           {imgs.map((id, i) => (
             <div key={id} className="mk-img">
               <img src={`/img/${id}`} alt="" />
@@ -114,18 +120,30 @@ export default function ProductForm({ p, tariff, stage, canDraft = true }) {
             <input type="hidden" name="price" value={price} />
             <Err e={errors.price} />
           </div>
-          <div className="mc-field">
-            <label className="pf-label" htmlFor="pr-stock"><span>Борлуулах тоо ширхэг<i>*</i></span></label>
-            <div className={"pf-input" + (errors.stock ? " bad" : "")}><input id="pr-stock" name="stock" inputMode="numeric" defaultValue={p?.stock ?? ""} placeholder="10" maxLength={6} /><span>ш</span></div>
-            <Err e={errors.stock} />
-          </div>
+          {bundle ? (
+            <div className="mc-field">
+              <div className="pf-label"><span>Үлдэгдэл</span></div>
+              <p className="mk-bstock"><b>{p.stockLeft ?? 0} багц</b><small>Багцад орсон дугааруудын хамгийн бага үлдэгдлээр тооцно</small></p>
+            </div>
+          ) : (
+            <div className="mc-field">
+              <label className="pf-label" htmlFor="pr-stock"><span>{member ? "Гишүүнчлэлийн тоо (хоосон бол хязгааргүй)" : "Борлуулах тоо ширхэг"}{!member && <i>*</i>}</span></label>
+              <div className={"pf-input" + (errors.stock ? " bad" : "")}><input id="pr-stock" name="stock" inputMode="numeric" defaultValue={p?.stock ?? ""} placeholder={member ? "Хязгааргүй" : "10"} maxLength={6} /><span>ш</span></div>
+              <Err e={errors.stock} />
+            </div>
+          )}
         </div>
-        <dl className="mk-calc">
+        {bundle && p.items?.length > 0 && (
+          <ul className="mk-bitems">
+            {p.items.map((c) => <li key={c.id}><span>{c.title}</span><small>{c.status === "published" ? `${c.stock ?? 0} ш үлдсэн` : "нийтлээгүй"}</small></li>)}
+          </ul>
+        )}
+        {!platform && <dl className="mk-calc">
           <div><dt>Худалдан авагч төлөх</dt><dd>{price ? fmtMnt(price) : "—"}</dd></div>
           <div><dt>Зуучлалын шимтгэл {COMMISSION_PCT}%</dt><dd>{price ? `−${fmtMnt(feeOf(price))}` : "—"}</dd></div>
           <div className="tot"><dt>Таны авах дүн</dt><dd>{price ? fmtMnt(Number(price) - feeOf(price)) : "—"}</dd></div>
-        </dl>
-        <p className="mc-note">Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө. Мерчантын авах дүнг сар бүрийн тооцоогоор банкны дансанд шилжүүлнэ.</p>
+        </dl>}
+        <p className="mc-note">{platform ? "Платформ өөрөө борлуулна, зуучлалын шимтгэл хамаарахгүй. Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө." : "Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө. Мерчантын авах дүнг сар бүрийн тооцоогоор банкны дансанд шилжүүлнэ."}</p>
       </section>
 
       <section className="pf-card">
@@ -186,10 +204,11 @@ export default function ProductForm({ p, tariff, stage, canDraft = true }) {
       </section>
 
       <section className="pf-card pf-foot mc-foot" id="send">
-        {stage !== "ready" && <span className="mk-next">Дараагийн алхам: мерчантын гэрээ</span>}
+        {stage !== "ready" && !platform && <span className="mk-next">Дараагийн алхам: мерчантын гэрээ</span>}
+        {platform && <span className="mk-next">Платформын бүтээгдэхүүн · борлуулагч: {p.seller}</span>}
         <span className="pf-grow" />
-        {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}Ноорог хадгалах</button>}
-        <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}Редакц руу илгээх</button>
+        {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}{platform ? "Хадгалах" : "Ноорог хадгалах"}</button>}
+        <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}{platform ? "Маркетад нийтлэх" : "Редакц руу илгээх"}</button>
       </section>
     </form>
   );

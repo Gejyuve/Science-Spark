@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
-import { getUser, needsName } from "@/lib/auth";
+import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { audit } from "@/lib/admin";
 import { ownImage } from "@/lib/images";
 import { notifyProduct } from "@/lib/notify";
@@ -29,7 +29,7 @@ const int = (f, k) => {
 };
 
 // Маягтыг уншиж, талбар бүрийн алдааг цуглуулна. strict: редакц руу илгээх үед бүгд заавал.
-async function readProduct(f, userId, strict) {
+async function readProduct(f, userId, strict, p = null) {
   const e = {};
   const title = txt(f, "title", 120);
   const type = PRODUCT_TYPES.includes(String(f.get("type"))) ? String(f.get("type")) : null;
@@ -57,9 +57,11 @@ async function readProduct(f, userId, strict) {
     if (!title) e.title = "Бүтээгдэхүүний нэрээ бичнэ үү";
     if (!type) e.type = "Төрлөө сонгоно уу";
     if (description.length < 30) e.description = "Тайлбараа дор хаяж 30 тэмдэгтээр бичнэ үү";
-    if (!ids.length) e.images = "Дор хаяж 1 зураг оруулна уу";
+    // Сэтгүүлийн дугаар, багц нь нүүр зурагтай, гишүүнчлэл «12 сар» тэмдэгтэй тул зураг заавал биш
+    if (!ids.length && !p?.issue_id && !["bundle", "membership"].includes(p?.kind)) e.images = "Дор хаяж 1 зураг оруулна уу";
     if (price === null) e.price = e.price || "Үнээ бичнэ үү";
-    if (stock === null || stock < 1) e.stock = e.stock || "Борлуулах тоо ширхэгээ бичнэ үү";
+    // Багцын үлдэгдлийг доторх бүтээгдэхүүнээс тооцно; гишүүнчлэлд хоосон = хязгааргүй
+    if ((!p || p.kind === "item") && (stock === null || stock < 1)) e.stock = e.stock || "Борлуулах тоо ширхэгээ бичнэ үү";
     if (post) {
       if (weight === null) e.weight = e.weight || "Илгээмжийн жинг бичнэ үү";
       if (!size) e.size = "Хайрцгийн хэмжээг сонгоно уу";
@@ -79,10 +81,12 @@ export async function saveProduct(prev, f) {
   let p = null;
   if (pid) {
     p = await loadProduct(pid);
-    if (!p || p.user_id !== user.id) return { error: "Бүтээгдэхүүн олдсонгүй" };
+    const mine = p && (p.platform ? isSuperAdmin(user) : p.user_id === user.id);
+    if (!mine) return { error: "Бүтээгдэхүүн олдсонгүй" };
     if (!PRODUCT_EDITABLE.includes(p.status)) return { error: "Редакц шалгаж байх үед засах боломжгүй" };
   }
-  const { e, row: r } = await readProduct(f, user.id, submit);
+  const { e, row: r } = await readProduct(f, user.id, submit, p);
+  if (p?.kind === "bundle") r.stock = null;
   if (Object.keys(e).length && submit) return { error: "Улаанаар тэмдэглэсэн талбарыг засна уу", errors: e };
   // Ноорогт буруу утгыг хадгалахгүй
   if (e.price) r.price = null;
@@ -91,6 +95,18 @@ export async function saveProduct(prev, f) {
   // Нийтлэгдсэн бүтээгдэхүүнийг засвал дахин шалгуулна (ноорог болж маркетаас түр алга болно)
   const status = p?.status === "revision_required" ? "revision_required" : "draft";
   let id = pid;
+  // Платформын бүтээгдэхүүн: супер админ хадгалахад нийтлэгдсэн хэвээр, «Нийтлэх»-д шууд нийтлэгдэнэ (мерчантын гэрээ хамаарахгүй)
+  if (p?.platform) {
+    const st = submit ? "published" : p.status === "published" ? "published" : "draft";
+    await sql`UPDATE products SET title = ${r.title}, type = ${r.type}, description = ${r.description}, image_ids = ${r.ids}, price = ${r.price}, stock = ${r.stock},
+                delivery = ${JSON.stringify(r.delivery)}::jsonb, return_policy = ${r.returnPolicy}, status = ${st},
+                published_at = CASE WHEN ${st} = 'published' THEN COALESCE(published_at, now()) ELSE published_at END, reviewed_by = ${user.id}, updated_at = now()
+              WHERE id = ${pid}`;
+    await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн ${submit ? "нийтэлсэн" : "хадгалсан"}: ${r.title}`, targetType: "product", targetId: pid });
+    revalidatePath("/market", "layout");
+    if (submit) redirect(`/market/${pid}?ok=${encodeURIComponent("Маркетад нийтэллээ")}`);
+    return { ok: "Хадгалагдлаа", errors: e };
+  }
   if (p) {
     await sql`UPDATE products SET title = ${r.title}, type = ${r.type}, description = ${r.description}, image_ids = ${r.ids}, price = ${r.price}, stock = ${r.stock},
                 delivery = ${JSON.stringify(r.delivery)}::jsonb, return_policy = ${r.returnPolicy}, status = ${status}, updated_at = now()
@@ -129,16 +145,28 @@ export async function ownerProduct(f) {
   const id = Number(f.get("pid")) || 0;
   const act = String(f.get("act"));
   const p = await loadProduct(id);
-  if (!p || p.user_id !== user.id) redirect("/market?tab=mine");
+  if (!p || !(p.platform ? isSuperAdmin(user) : p.user_id === user.id)) redirect("/market?tab=mine");
   if (act === "hide" && p.status === "published") {
     await sql`UPDATE products SET status = 'hidden', updated_at = now() WHERE id = ${id}`;
     revalidatePath("/market");
     redirect(`/market/${id}/edit?ok=${encodeURIComponent("Маркетаас авлаа. Засаад дахин илгээж болно")}`);
   }
   if (act === "delete" && ["draft", "rejected", "hidden", "revision_required"].includes(p.status)) {
-    await sql`DELETE FROM products WHERE id = ${id} AND user_id = ${user.id}`;
+    await sql`DELETE FROM products WHERE id = ${id}`;
+    if (p.platform) await sql`UPDATE products SET bundle_ids = array_remove(bundle_ids, ${id}) WHERE kind = 'bundle'`;
     revalidatePath("/market");
     redirect(`/market?tab=mine&ok=${encodeURIComponent("Устгалаа")}`);
   }
   redirect(`/market/${id}/edit`);
+}
+
+// Супер админ: сэтгүүлийн дугааруудаас бүтээгдэхүүн, багц, жилийн гишүүнчлэл үүсгэнэ (ноорог)
+export async function seedPlatform() {
+  const user = await me();
+  if (!isSuperAdmin(user)) redirect("/market");
+  const { seedPlatformProducts } = await import("@/lib/market");
+  const n = await seedPlatformProducts(user.id);
+  await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн үүсгэсэн: ${n}` });
+  revalidatePath("/admin/products");
+  redirect(`/admin/products?st=platform&ok=${encodeURIComponent(n ? `${n} бүтээгдэхүүн ноорог болгон үүсгэлээ. Үнэ, үлдэгдлийг бөглөөд нийтэлнэ үү` : "Шинээр үүсгэх зүйл алга")}`);
 }

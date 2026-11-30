@@ -6,6 +6,8 @@ import { marketOpenFor } from "@/lib/merchant";
 import { listPublished, listMine } from "@/lib/market";
 import { PRODUCT_TYPES, PRODUCT_STATUS, fmtMnt } from "@/lib/market-shared";
 import Shell from "../components/Shell";
+import PageHero from "../components/PageHero";
+import MagMock from "./MagMock";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Маркет · Science Spark" };
@@ -25,13 +27,13 @@ export default async function MarketPage({ searchParams }) {
     <Shell user={user} header="nav">
       <div className="mk-page">
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
-        <section className="pf-card mk-head">
-          <div>
-            <h1>Маркет</h1>
-            <p className="mc-note">Шинжлэх ухааны ном, хэрэгсэл, тасалбар. Монгол шуудангаар хүргэнэ.</p>
-          </div>
-          <Link href={add} className="mc-btn">Бүтээгдэхүүн байршуулах</Link>
-        </section>
+        <PageHero tone="market" title="Маркет">
+          <Link href={add} className="ph-btn mk-sell">
+            <span className="e" aria-hidden="true">🛍️</span>
+            <b>Бүтээгдэхүүн байршуулах</b>
+            <small>→</small>
+          </Link>
+        </PageHero>
         <nav className="mk-tabs" aria-label="Ангилал">
           <Link href="/market" className={!mine && !type ? "on" : ""}>Бүгд</Link>
           {PRODUCT_TYPES.map((t) => <Link key={t} href={`/market?t=${encodeURIComponent(t)}`} className={type === t ? "on" : ""}>{t}</Link>)}
@@ -43,11 +45,21 @@ export default async function MarketPage({ searchParams }) {
           <div className="mk-grid">
             {rows.map((p) => (
               <Link key={p.id} href={mine ? `/market/${p.id}/edit` : `/market/${p.id}`} className="mk-card">
-                <span className="mk-card-img">{p.image_ids?.[0] ? <img src={`/img/${p.image_ids[0]}`} alt="" loading="lazy" /> : null}</span>
+                {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} />{p.kind === "bundle" && <em className="mk-tag">Багц</em>}</span> : (
+                  <span className={"mk-card-img" + (p.kind === "bundle" && p.images.length > 1 ? " grid" : "") + (p.issue_id || p.kind === "bundle" ? " cover" : "")}>
+                  {(p.kind === "bundle" ? p.images.slice(0, 4) : p.images.slice(0, 1)).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
+                  {!p.images.length && p.kind === "membership" && <span className="mk-ph">{p.months || 12} сар</span>}
+                  {p.kind === "bundle" && <em className="mk-tag">Багц</em>}
+                </span>)}
                 <span className="mk-card-body">
                   <b>{p.title || "Нэргүй"}</b>
                   <strong>{p.price ? fmtMnt(p.price) : "—"}</strong>
-                  {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : <small>{p.shop_name || p.seller}</small>}
+                  {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : (
+                    <>
+                      <span className={"mk-left" + (p.stockLeft !== null && p.stockLeft < 1 ? " out" : "")}>{p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : p.stockLeft < 1 ? "Дууссан" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ш"} үлдсэн`}</span>
+                      <small>{p.shop_name || p.seller}</small>
+                    </>
+                  )}
                 </span>
               </Link>
             ))}
