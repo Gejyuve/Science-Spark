@@ -6,6 +6,7 @@ import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
 import { merchantStage } from "@/lib/market";
 import Shell from "../../components/Shell";
 import ProductForm from "../ProductForm";
+import { typesOf } from "@/lib/market-shared";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Бүтээгдэхүүн байршуулах · Science Spark" };
@@ -21,7 +22,7 @@ export default async function NewProduct() {
     <Shell user={user} header="nav">
       <div className="mc-page mk-page">
         <section className="pf-card mk-title"><small>Маркет</small><h1>Бүтээгдэхүүн байршуулах</h1></section>
-        <ProductForm p={null} tariff={s.mongolPost || {}} stage={merchantStage(m)} />
+        <ProductForm p={null} tariff={s.mongolPost || {}} types={typesOf(s)} stage={merchantStage(m)} />
       </div>
     </Shell>
   );

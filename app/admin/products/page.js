@@ -3,7 +3,9 @@ import { sql } from "@/lib/db";
 import { requireSection } from "@/lib/admin";
 import { listForReview, listPlatform } from "@/lib/market";
 import { seedPlatform } from "@/app/market/actions";
-import { PRODUCT_STATUS, fmtMnt } from "@/lib/market-shared";
+import { saveMarketSetup } from "./actions";
+import { loadSettings } from "@/lib/settings";
+import { PRODUCT_STATUS, fmtMnt, typesOf } from "@/lib/market-shared";
 import Head, { Chip, Flash } from "../_c/Head";
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
@@ -14,11 +16,11 @@ export default async function AdminProducts({ searchParams }) {
   const user = await requireSection("products");
   const { st = "pending_review", ok, error } = await searchParams;
   const sup = user.role === "superadmin";
-  const tabs = sup ? [...TABS, ["platform", "Платформын"]] : TABS;
+  const tabs = sup ? [...TABS, ["platform", "Платформын"], ["setup", "Ангилал, борлуулагч"]] : TABS;
   const tab = tabs.some(([k]) => k === st) ? st : "pending_review";
   const [counts, rows] = await Promise.all([
     sql`SELECT status, COUNT(*)::int AS n FROM products WHERE seller = 'merchant' GROUP BY status`,
-    tab === "platform" ? listPlatform() : listForReview(tab),
+    tab === "platform" ? listPlatform() : tab === "setup" ? [] : listForReview(tab),
   ]);
   const c = Object.fromEntries(counts.map((r) => [r.status, r.n]));
   return (
@@ -28,7 +30,7 @@ export default async function AdminProducts({ searchParams }) {
       <nav className="vd-tabs" aria-label="Төлөв">
         {tabs.map(([k, l]) => <Link key={k} href={`/admin/products?st=${k}`} className={tab === k ? "on" : ""}>{l}{c[k] ? <em className="mz-badge">{c[k]}</em> : null}</Link>)}
       </nav>
-      {tab === "platform" ? <Platform rows={rows} /> : <section className="adm-card flush">
+      {tab === "setup" ? <Setup s={await loadSettings()} /> : tab === "platform" ? <Platform rows={rows} /> : <section className="adm-card flush">
         {rows.length === 0 ? <p className="adm-empty">Энд одоогоор бүтээгдэхүүн алга.</p> : (
           <table className="adm-table">
             <thead><tr><th></th><th>Бүтээгдэхүүн</th><th>Үнэ</th><th>Борлуулагч</th><th>Мерчант</th><th>Илгээсэн</th><th></th></tr></thead>
@@ -82,5 +84,31 @@ function Platform({ rows }) {
         </table>
       )}
     </section>
+  );
+}
+
+// Маркетын ангилал, платформын борлуулагчийн нэр. Хоосон нэр = устгах. Нэр өөрчлөхөд бүтээгдэхүүн нь дагаж шилжинэ.
+function Setup({ s }) {
+  const types = typesOf(s);
+  const rows = [...types, ...Array.from({ length: 4 }, () => ({ name: "", digital: false }))];
+  return (
+    <form action={saveMarketSetup} className="adm-card adm-set">
+      <div className="adm-card-head"><b>Борлуулагч</b></div>
+      <label className="mka-seller">Платформын өөрийн бүтээгдэхүүний борлуулагч
+        <input name="seller" defaultValue={s.marketSeller || "Unread Media"} maxLength={80} />
+      </label>
+      <div className="adm-card-head"><b>Ангилал</b></div>
+      <p className="adm-muted small">Маркетын шүүлтүүрт бүтээгдэхүүнтэй ангилал л харагдана. Нэрийг арилгавал ангилал устна. Хүргэлтгүй ангиллын бүтээгдэхүүнд Монгол шуудан шаардахгүй.</p>
+      <div className="mka-types">
+        {rows.map((t, i) => (
+          <div key={i} className="mka-type">
+            <input name={`t_${i}`} defaultValue={t.name} maxLength={40} placeholder="Шинэ ангилал" />
+            <input type="hidden" name={`o_${i}`} value={t.name} />
+            <label><input type="checkbox" name={`d_${i}`} defaultChecked={!!t.digital} /> Хүргэлтгүй</label>
+          </div>
+        ))}
+      </div>
+      <button className="adm-btn dark" style={{ justifySelf: "start" }}>Хадгалах</button>
+    </form>
   );
 }

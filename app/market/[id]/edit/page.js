@@ -5,7 +5,7 @@ import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
 import { loadProduct, merchantStage } from "@/lib/market";
-import { PRODUCT_STATUS, PRODUCT_EDITABLE } from "@/lib/market-shared";
+import { PRODUCT_STATUS, PRODUCT_EDITABLE, typesOf } from "@/lib/market-shared";
 import Shell from "../../../components/Shell";
 import ProductForm from "../../ProductForm";
 import AgreementStep from "../../AgreementStep";
@@ -51,7 +51,7 @@ export default async function EditProduct({ params, searchParams }) {
           </div>
         </section>
         {editable ? (
-          <ProductForm p={p} tariff={s.mongolPost || {}} stage={p.platform ? "ready" : stage} canDraft={p.platform || p.status !== "published"} />
+          <ProductForm p={p} tariff={s.mongolPost || {}} types={typesOf(s)} stage={p.platform ? "ready" : stage} canDraft={p.platform || p.status !== "published"} />
         ) : (
           <section className="pf-card"><p className="mc-note">Редакц шалгаж байна. Шийдвэр гармагц мэдэгдэл очно.</p></section>
         )}

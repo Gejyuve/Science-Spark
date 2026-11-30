@@ -8,7 +8,8 @@ import { realUser } from "@/lib/auth";
 import { notifyProduct } from "@/lib/notify";
 import { loadMerchant, canSell } from "@/lib/merchant";
 import { loadProduct } from "@/lib/market";
-import { PRODUCT_STATUS } from "@/lib/market-shared";
+import { PRODUCT_STATUS, MAX_TYPES } from "@/lib/market-shared";
+import { loadSettings, saveSettings } from "@/lib/settings";
 
 const back = (path, key, msg) => redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
 
@@ -47,4 +48,32 @@ export async function decideProduct(f) {
   revalidatePath("/admin/products", "layout");
   revalidatePath("/market", "layout");
   back(path, "ok", `${p.title}: ${PRODUCT_STATUS[to][0]}`);
+}
+
+// Супер админ: маркетын ангилал (нэр, хүргэлтгүй эсэх), платформын борлуулагчийн нэр
+export async function saveMarketSetup(f) {
+  const me = realUser(await requireSection("products"));
+  const path = "/admin/products";
+  if (me.role !== "superadmin") redirect(`${path}?error=${encodeURIComponent("Зөвхөн супер админ")}`);
+  const prev = await loadSettings();
+  const seen = new Set();
+  const types = [];
+  const renames = [];
+  for (let i = 0; i < 60; i++) {
+    if (!f.has(`t_${i}`)) continue;
+    const name = String(f.get(`t_${i}`) || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const old = String(f.get(`o_${i}`) || "");
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    types.push({ name, digital: f.get(`d_${i}`) === "on" });
+    if (old && old !== name) renames.push([old, name]);
+  }
+  if (!types.length) redirect(`${path}?st=setup&error=${encodeURIComponent("Дор хаяж нэг ангилал үлдээнэ үү")}`);
+  const seller = String(f.get("seller") || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Unread Media";
+  // Нэр өөрчилсөн ангиллын бүтээгдэхүүнийг шинэ нэр рүү шилжүүлнэ
+  for (const [a, b] of renames) await sql`UPDATE products SET type = ${b}, updated_at = now() WHERE type = ${a}`;
+  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: seller });
+  await audit({ actorId: me.id, category: "settings", action: `Маркетын ангилал, борлуулагч хадгалсан (${types.length} ангилал)` });
+  revalidatePath("/market", "layout");
+  redirect(`${path}?st=setup&ok=${encodeURIComponent("Хадгалагдлаа")}`);
 }

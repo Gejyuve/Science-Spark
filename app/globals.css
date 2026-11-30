@@ -4693,3 +4693,10 @@ a.as-row { text-decoration: none; }
   .mk-tabs .mk-mine { margin-left: 0; }
 }
 .mka-hint { margin: 0; padding: 12px 18px; font-size: 13px; border-bottom: 1px solid var(--border); }
+.mka-seller { display: flex; flex-direction: column; gap: 6px; max-width: 420px; font-size: 13px; color: var(--muted); }
+.mka-seller input, .mka-type input:not([type]) { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+.mka-types { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.mka-type { display: flex; align-items: center; gap: 12px; }
+.mka-type input:not([type]) { flex: 1; }
+.adm-set .mka-type input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+.adm-set .mka-type label { display: flex; flex-direction: row; margin: 0; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }

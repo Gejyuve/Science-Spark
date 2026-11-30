@@ -6,7 +6,7 @@ import { uploadImageFile } from "../components/ImageInput";
 import Spark from "../components/Spark";
 import MongolPost from "./MongolPost";
 import {
-  PRODUCT_TYPES, MAX_IMAGES, PARCEL_SIZES, POST_FROM, PREP_DAYS, COMMISSION_PCT, needsPost, feeOf, fmtMnt,
+  MAX_IMAGES, PARCEL_SIZES, POST_FROM, PREP_DAYS, COMMISSION_PCT, needsPost, feeOf, fmtMnt,
 } from "@/lib/market-shared";
 
 const Err = ({ e }) => (e ? <small className="mc-err">{e}</small> : null);
@@ -14,7 +14,9 @@ const digits = (v) => String(v || "").replace(/\D/g, "").slice(0, 9);
 const group = (v) => (v ? Number(v).toLocaleString("en-US") : "");
 
 // Бүтээгдэхүүн байршуулах маягт: мэдээлэл, зураг, үнэ, Монгол шуудангийн хүргэлт
-export default function ProductForm({ p, tariff, stage, canDraft = true }) {
+export default function ProductForm({ p, tariff, stage, canDraft = true, types: allTypes = [] }) {
+  // Ангиллыг супер админ засна; устгагдсан ангилалтай бүтээгдэхүүнд хуучин ангилал нь харагдана
+  const types = p?.type && !allTypes.some((t) => t.name === p.type) ? [...allTypes, { name: p.type }] : allTypes;
   const [state, action, pending] = useActionState(saveProduct, null);
   const [intent, setIntent] = useState("");
   const [type, setType] = useState(p?.type || "");
@@ -30,7 +32,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true }) {
   const file = useRef(null);
   const top = useRef(null);
   const errors = state?.errors || {};
-  const post = needsPost(type);
+  const post = needsPost(type, types);
   const platform = !!p?.platform;
   const bundle = p?.kind === "bundle";
   const member = p?.kind === "membership";
@@ -70,7 +72,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true }) {
         <Err e={errors.title} />
         <div className="pf-label"><span>Төрөл<i>*</i></span></div>
         <div className="mc-chips">
-          {PRODUCT_TYPES.map((t) => (
+          {types.map(({ name: t }) => (
             <label key={t} className="pf-chip"><input type="radio" name="type" value={t} checked={type === t} onChange={() => setType(t)} /><span>{t}</span></label>
           ))}
         </div>
