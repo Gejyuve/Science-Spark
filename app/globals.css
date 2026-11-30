@@ -4169,6 +4169,9 @@ a.as-row { text-decoration: none; }
 .mz-zoom.two .mz-sheet:first-of-type { border-radius: 4px 0 0 4px; }
 .mz-zoom.two .mz-sheet:last-of-type { border-radius: 0 4px 4px 0; }
 .mz-zoom.two .mz-sheet { width: min(50%, 620px, calc((100vh - 130px) * var(--r, .707))); }
+/* Хоёр нүүр: хуудас бүрийн сүүдэр хөршөө бүрхэж голд бараан зурвас үүсгэдэг тул сүүдрийг нийт хос хуудсанд нэг удаа өгнө */
+.mz-zoom.two .mz-sheet { box-shadow: none; }
+.mz-zoom.two .mz-pages { filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .4)); }
 .mz-reader.full .mz-sheet { width: auto; height: calc(100vh - 80px); max-width: 100%; }
 .mz-reader.full .mz-zoom.two .mz-sheet { max-width: 50%; }
 .mz-sheet > img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; pointer-events: none; }
