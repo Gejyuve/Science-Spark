@@ -48,19 +48,17 @@ function Paywall({ issue, user, wallet, free, live }) {
     action = (
       <form action={unlockIssue}>
         <input type="hidden" name="iid" value={issue.id} />
-        <button className="mz-pay-btn">{fmtMnt(issue.price_mnt)} · Дэмжиж унших</button>
+        <button className="mz-pay-btn">{fmtMnt(issue.price_mnt)}</button>
       </form>
     );
   else action = <Link href="/wallet?topup=1" className="mz-pay-btn">Цэнэглээд унших · {fmtMnt(issue.price_mnt)}</Link>;
   return (
     <div className="mz-pay-card">
       <Spark size={46} />
-      <b>Сонирхол чинь зогсох ёсгүй</b>
-      <p>Таны дэмжлэг дараагийн дугаарыг бүтээнэ</p>
+      <b>Таны дэмжлэг дараагийн дугаарыг бүтээнэ</b>
       <div className="mz-pay-prog" aria-label={`${issue.pages} хуудаснаас ${free}-г уншлаа`}><i style={{ width: `${pct}%` }} /></div>
       <small className="mz-pay-count">{free} / {issue.pages} хуудас</small>
       {action}
-      {live && <small className="mz-pay-note">Нэг удаа төлөөд үргэлж уншина</small>}
     </div>
   );
 }
