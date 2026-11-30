@@ -43,11 +43,20 @@ export default async function MarketPage({ searchParams }) {
           <div className="mk-grid">
             {rows.map((p) => (
               <Link key={p.id} href={mine ? `/market/${p.id}/edit` : `/market/${p.id}`} className="mk-card">
-                <span className="mk-card-img">{p.image_ids?.[0] ? <img src={`/img/${p.image_ids[0]}`} alt="" loading="lazy" /> : null}</span>
+                <span className={"mk-card-img" + (p.kind === "bundle" && p.images.length > 1 ? " grid" : "") + (p.issue_id || p.kind === "bundle" ? " cover" : "")}>
+                  {(p.kind === "bundle" ? p.images.slice(0, 4) : p.images.slice(0, 1)).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
+                  {!p.images.length && p.kind === "membership" && <span className="mk-ph">{p.months || 12} сар</span>}
+                  {p.kind === "bundle" && <em className="mk-tag">Багц</em>}
+                </span>
                 <span className="mk-card-body">
                   <b>{p.title || "Нэргүй"}</b>
                   <strong>{p.price ? fmtMnt(p.price) : "—"}</strong>
-                  {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : <small>{p.shop_name || p.seller}</small>}
+                  {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : (
+                    <>
+                      <span className={"mk-left" + (p.stockLeft !== null && p.stockLeft < 1 ? " out" : "")}>{p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : p.stockLeft < 1 ? "Дууссан" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ш"} үлдсэн`}</span>
+                      <small>{p.shop_name || p.seller}</small>
+                    </>
+                  )}
                 </span>
               </Link>
             ))}

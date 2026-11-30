@@ -51,7 +51,7 @@ export default async function AdminProduct({ params, searchParams }) {
       <div className="adm-grid2">
         <section className="adm-card">
           <div className="adm-card-head"><b>Мэдээлэл</b></div>
-          <div className="mka-imgs">{p.image_ids.map((i) => <a key={i} href={`/img/${i}`} target="_blank" rel="noopener"><img src={`/img/${i}`} alt="" /></a>)}</div>
+          <div className="mka-imgs">{p.images.map((src) => <a key={src} href={src} target="_blank" rel="noopener"><img src={src} alt="" /></a>)}</div>
           <dl className="mca-dl">
             <div><dt>Үнэ</dt><dd>{p.price ? `${fmtMnt(p.price)} (шимтгэл ${fmtMnt(feeOf(p.price))})` : "—"}</dd></div>
             <div><dt>Тоо ширхэг</dt><dd>{p.stock ?? "—"}</dd></div>
