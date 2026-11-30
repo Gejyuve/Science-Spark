@@ -21,6 +21,8 @@ export async function enter(prev, formData) {
 
   const rows = await sql`SELECT id, password_hash FROM users WHERE email = ${email}`;
   if (rows.length) {
+    // «Бүртгүүлэх» горимоос бүртгэлтэй имэйл ирвэл нэвтрүүлэхгүй, зөвхөн сануулна
+    if (formData.get("mode") === "signup") return fail("Энэ имэйл бүртгэлтэй байна. «Нэвтрэх» дээр дарж нэвтэрнэ үү");
     // 15 минутад 5-аас олон буруу оролдлого хийвэл түр хаана.
     const recent = await sql`SELECT COUNT(*)::int AS n FROM login_attempts
                              WHERE email = ${email} AND created_at > now() - interval '15 minutes'`;

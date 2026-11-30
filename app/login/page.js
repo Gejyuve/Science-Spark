@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
+import { loadSettings } from "@/lib/settings";
 import LoginForm from "./LoginForm";
 
 export const metadata = { title: "Нэвтрэх · Science Spark" };
@@ -14,5 +15,5 @@ const NOTICES = {
 export default async function LoginPage({ searchParams }) {
   if (await getUser()) redirect("/");
   const { verify } = await searchParams;
-  return <LoginForm notice={NOTICES[verify] || null} />;
+  return <LoginForm notice={NOTICES[verify] || null} open={(await loadSettings()).registrationOpen} />;
 }
