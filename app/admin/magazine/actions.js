@@ -33,7 +33,7 @@ async function issueFields(formData, id = null) {
     copyright: clean(formData.get("copyright"), 120) || null,
     issuedOn: /^\d{4}-\d{2}-\d{2}$/.test(String(formData.get("issued_on") || "")) ? formData.get("issued_on") : null,
     price: mnt(formData.get("price_mnt")),
-    preview: Math.min(50, Math.max(0, Math.round(Number(formData.get("preview_pages")) || 0))),
+    preview: Math.min(50, Math.max(10, Math.round(Number(formData.get("preview_pages")) || 0))),
     print: mnt(formData.get("print_price")),
     fee: mnt(formData.get("delivery_fee")),
   };

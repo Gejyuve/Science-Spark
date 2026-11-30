@@ -14,12 +14,14 @@ const spreadOf = (p, two, pages) => {
 };
 
 // Сэтгүүл уншигч: хуудсыг нэг нэгээр (компьютер дээр хос хуудсаар) харуулна.
-// Хуудас бүр зураг тул файл татах зүйл алга; баруун товч, чирэх, сонгохыг хааж, уншигчийн нэрийг усан тэмдэг болгон тавина.
-// Эрхгүй хуудсанд хүрэхэд `locked` (худалдаж авах хэсэг) гарна.
+// Хуудас бүр зураг тул файл татах зүйл алга; баруун товч, чирэх, сонгохыг хаана. Уншигчийн нэртэй тамгыг сервер зурагт нь шингээнэ.
+// Эрхгүй хуудсыг сервер бүдгэрүүлж өгнө; тийм хуудсан дээр `locked` (дэмжиж унших хэсэг) гарна.
 // Хуудас солиход цаас эргэх мэт эргэнэ; нүүр, сүүлийн ганц хуудас руу (эсвэл тэндээс) шилжихэд зөөлөн гулсана.
 // Томруулах товч, хулганы дугуй, давхар дарахаар ойртуулж, чирж харна.
-export default function Reader({ issueId, pages, free, access, start = 1, ratio = 0.707, mark = "", locked = null, saveProgress = false }) {
+export default function Reader({ issueId, pages, free, access, start = 1, ratio = 0.707, locked = null, saveProgress = false }) {
   const last = access ? pages : Math.min(free, pages);
+  const isLocked = (p) => p > last && p !== pages;
+  const src = (p) => `/api/magazine/page?i=${issueId}&p=${p}${isLocked(p) ? "&l=1" : ""}`;
   const [page, setPage] = useState(Math.min(Math.max(1, start), pages));
   const [wide, setWide] = useState(false);
   const [full, setFull] = useState(false);
@@ -141,11 +143,11 @@ export default function Reader({ issueId, pages, free, access, start = 1, ratio 
 
   // Дараагийн хуудсуудыг урьдчилж ачаална
   useEffect(() => {
-    for (let p = end + 1; p <= Math.min(last, end + 2); p++) {
+    for (let p = end + 1; p <= Math.min(pages, end + 2); p++) {
       const img = new Image();
-      img.src = `/api/magazine/page?i=${issueId}&p=${p}`;
+      img.src = src(p);
     }
-  }, [issueId, end, last]);
+  }, [issueId, end, pages]);
 
   // Худалдаж авсан бол хаана хүртэл уншсаныг хадгална (хуудас эргүүлэхээ зогсоосны дараа)
   // Хуудаснаас гарахад хадгалаагүй үлдсэнийг тэр даруй илгээнэ
@@ -180,16 +182,13 @@ export default function Reader({ issueId, pages, free, access, start = 1, ratio 
     else prev();
   };
 
-  // Нэг хуудасны агуулга (зураг + усан тэмдэг, эсвэл түгжээ)
-  const content = (p, locks) => (p <= last || p === pages ? (
-    <>
-      <img src={`/api/magazine/page?i=${issueId}&p=${p}`} alt={`${p}-р хуудас`} draggable={false} />
-      {mark && <span className="mz-mark" aria-hidden="true">{Array.from({ length: 6 }, (_, k) => <i key={k}>{mark}</i>)}</span>}
-    </>
-  ) : (
-    // Хос хуудас хоёулаа түгжээтэй бол худалдаж авах хэсгийг нэг л удаа харуулна
-    <div className="mz-lock">{p === locks.find((q) => q > last && q !== pages) && locked}</div>
-  ));
+  // Нэг хуудасны зураг: түгжээтэй бол серверээс бүдгэрүүлсэн хувилбар
+  const content = (p) => (
+    <img src={src(p)} alt={`${p}-р хуудас`} draggable={false} className={isLocked(p) ? "mz-blur" : undefined} />
+  );
+  // Харагдаж буй хос хуудасны аль нь түгжээтэй вэ: дэмжих хэсгийг тэр хуудсуудын дээр нэг удаа гаргана
+  const lockedShown = shown.filter(isLocked);
+  const payAt = !locked || !lockedShown.length ? null : lockedShown.length === shown.length ? "all" : shown[0] === lockedShown[0] ? "l" : "r";
 
   // Цаас эргэх үед: доор нь хуучин, шинэ хуудсуудын хольц, дээр нь эргэж буй хуудас (урд нь хуучин, ар нь шинэ)
   const flip = anim?.kind === "flip" ? anim : null;
@@ -234,17 +233,18 @@ export default function Reader({ issueId, pages, free, access, start = 1, ratio 
           <div key={slide ? slide.key : "s"} className={"mz-pages" + (slide ? (slide.fwd ? " in-f" : " in-b") : "")}>
             {base.map((p, i) => (
               <div key={i} className={"mz-sheet" + (i === flipAt ? " flipping" : "")} style={{ aspectRatio: String(ratio), "--r": ratio }}>
-                {content(p, base)}
+                {content(p)}
                 {i === flipAt && (
                   <span key={flip.key} className={"mz-flip " + (wide ? (flip.fwd ? "fw" : "bw") : flip.fwd ? "sf" : "sb")} aria-hidden="true">
-                    <span className="mz-pf f">{content(front, [front])}</span>
-                    {wide && <span className="mz-pf b">{content(back, [back])}</span>}
+                    <span className="mz-pf f">{content(front)}</span>
+                    {wide && <span className="mz-pf b">{content(back)}</span>}
                   </span>
                 )}
               </div>
             ))}
           </div>
         </div>
+        {payAt && !anim && zoom.z === 1 && <div className={"mz-pay at-" + payAt} style={{ "--r": ratio }} key={shown[0]}>{locked}</div>}
         {zoom.z === 1 && <button type="button" className="mz-side r" onClick={next} disabled={end >= pages} aria-label="Дараагийн хуудас" />}
       </div>
     </div>

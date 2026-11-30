@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import Spark from "../components/Spark";
 import { unlockIssue } from "./actions";
 import { frontSrc, backSrc, thick, useSpineColor } from "./Mock";
+import { freePages } from "@/lib/magazine-shared";
 
 
 // Нэг дугаарын 3D бие: нүүр, ар тал, нуруу, хуудасны ирмэг, дээд, доод ирмэг
@@ -52,7 +53,7 @@ function BuyPopup({ issue, loggedIn, wallet, onClose }) {
     return () => document.removeEventListener("keydown", key);
   }, [onClose]);
   const enough = wallet >= issue.price_mnt;
-  const free = Math.max(1, issue.preview_pages || 0);
+  const free = freePages(issue);
   return (
     <div className="mzs-modal" role="dialog" aria-modal="true" aria-label="Онлайнаар унших" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="mzs-pop">
