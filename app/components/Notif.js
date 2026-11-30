@@ -16,7 +16,7 @@ const ICON = {
   video_ready: ["video", "ok"], video_error: ["video", "bad"], video_new: ["video", "ok"],
   mag_new: ["magazine", "ok"], mag_order_sent: ["magazine", "ok"], mag_order_done: ["magazine", "ok"], mag_order_cancel: ["wallet", "gray"],
   mag_req_ok: ["magazine", "ok"], mag_req_no: ["magazine", "gray"], mag_req_done: ["magazine", "ok"],
-  welcome: ["pts", "ok"], pw_changed: ["shield", "warn"],
+  welcome: ["pts", "ok"], email_ok: ["f_shield", "ok"], pw_changed: ["shield", "warn"],
   merchant_ok: ["f_shield", "ok"], merchant_fix: ["logic", "warn"], merchant_no: ["logic", "gray"], merchant_suspended: ["logic", "bad"],
   merchant_reinstated: ["f_shield", "ok"], merchant_terminated: ["logic", "gray"], merchant_bank_ok: ["wallet", "ok"], merchant_bank_no: ["wallet", "gray"],
   merchant_new: ["wallet", "ok"], merchant_bank: ["wallet", "warn"], agreement_signed: ["f_shield", "warn"], agreement_active: ["f_shield", "ok"],
