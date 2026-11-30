@@ -58,7 +58,7 @@ export async function updateSettings(f) {
 
   // Видео хэсгийг Админ > Видео хуудаснаас нээнэ, энд хадгалсан утгыг нь хэвээр үлдээнэ
   s.videoPublic = !!prev.videoPublic;
-  s.magazinePublic = !!prev.magazinePublic;
+  delete s.magazinePublic;
   s.merchantOpen = !!prev.merchantOpen;
   s.company = prev.company || {};
   s.mongolPost = prev.mongolPost || {};

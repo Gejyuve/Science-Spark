@@ -5,7 +5,7 @@ export const NAV = [
   { icon: "event", label: "Эвент", href: "/events" },
   { icon: "club", label: "Клуб", href: "/clubs" },
   { icon: "prize", label: "Шагнал", href: "/san" },
-  // superOnly: Админ > Видео / Сэтгүүл / Мерчант-аас нийтэд нээтэл зөвхөн супер админд харагдана
+  // superOnly: Админ > Видео / Мерчант-аас нийтэд нээтэл зөвхөн супер админд харагдана. Сэтгүүл байнга нээлттэй (MAGAZINE_PUBLIC = true)
   { icon: "video", label: "Видео", href: "/video", superOnly: "video" },
   { icon: "magazine", label: "Сэтгүүл", href: "/magazine", superOnly: "magazine" },
   { icon: "game", label: "Тоглоом" },

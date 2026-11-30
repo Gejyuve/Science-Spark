@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
-import { loadSettings, saveSettings } from "@/lib/settings";
 import { notify } from "@/lib/notify";
 import { notifyNewIssue, refundOrder, sendToCourier, deletePages } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
@@ -120,21 +119,6 @@ export async function deleteIssue(formData) {
   await audit({ actorId: me.id, category: "content", action: "Сэтгүүлийн дугаар устгасан", targetType: "magazine", targetId: id, targetLabel: `№${i.number} ${i.title}` });
   refresh();
   back("/admin/magazine", "ok", `№${i.number} дугаарыг устгалаа`);
-}
-
-export async function setMagazinePublic(formData) {
-  const me = await requireSuper();
-  const on = formData.get("on") === "1";
-  const s = await loadSettings();
-  await saveSettings({ ...s, magazinePublic: on });
-  // Нээхэд хамгийн сүүлийн дугаарыг бүх хэрэглэгчид нэг удаа мэдэгдэнэ
-  if (on) {
-    const [latest] = await sql`SELECT * FROM magazine_issues WHERE status = 'published' ORDER BY number DESC, id DESC LIMIT 1`;
-    if (latest) await notifyNewIssue(latest);
-  }
-  await audit({ actorId: me.id, category: "settings", action: on ? "Сэтгүүл хэсгийг нийтэд нээсэн" : "Сэтгүүл хэсгийг нийтээс хаасан" });
-  revalidatePath("/", "layout");
-  back("/admin/magazine", "ok", on ? "Сэтгүүл хэсэг бүх хэрэглэгчид нээгдлээ" : "Сэтгүүл хэсгийг хаалаа. Одоо зөвхөн танд харагдана");
 }
 
 // Захиалгын төлөв: хүргэлтэд өгсөн, хүргэгдсэн, цуцлах (мөнгө буцаана), хүргэлтийн систем рүү дахин илгээх

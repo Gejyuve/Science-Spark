@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { walletBalance } from "@/lib/money";
 import { ensureSchema } from "@/lib/db";
 import { canSeeMagazine, listIssues, hasIssueAccess } from "@/lib/magazine";
-import { MAGAZINE_PUBLIC } from "@/lib/magazine-shared";
 import Shell from "../components/Shell";
 import Showcase from "./Showcase";
 
@@ -27,7 +25,6 @@ export default async function MagazinePage() {
   return (
     <Shell user={user} active="/magazine" header={false}>
       <div className="mz-page">
-        {!MAGAZINE_PUBLIC && <p className="vd-note">Сэтгүүл хэсэг одоогоор зөвхөн супер админд харагдаж байна. <Link href="/admin/magazine">Админ &gt; Сэтгүүл</Link>-ээс нийтэд нээнэ.</p>}
         {issues.length === 0
           ? <p className="ss-card vd-empty">Одоогоор дугаар алга. Удахгүй нэмэгдэнэ.</p>
           : <Showcase issues={issues} loggedIn={!!user} wallet={wallet} />}

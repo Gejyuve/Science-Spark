@@ -2,24 +2,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { requireSection } from "@/lib/admin";
-import { loadSettings } from "@/lib/settings";
 import { courierOn } from "@/lib/magazine";
 import { ISSUE_STATUS, ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND } from "@/lib/magazine-shared";
 import { fmtMnt } from "@/lib/money";
 import Head, { Chip, Flash, Stat, who } from "../_c/Head";
 import { phoneFmt } from "../../magazine/Bits";
-import { setMagazinePublic, orderAction, requestAction } from "./actions";
+import { orderAction, requestAction } from "./actions";
 import NewIssue from "./NewIssue";
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 
-// Админ > Сэтгүүл: дугаарууд, биет хувийн захиалга, байршуулах хүсэлт, нийтэд нээх. Зөвхөн супер админ.
+// Админ > Сэтгүүл: дугаарууд, биет хувийн захиалга, байршуулах хүсэлт. Зөвхөн супер админ.
 export default async function AdminMagazine({ searchParams }) {
   const user = await requireSection("magazine");
   if (user.role !== "superadmin") redirect("/admin");
   const { tab = "", ok, error, st = "" } = await searchParams;
-  const settings = await loadSettings();
   const [c] = await sql`SELECT (SELECT COUNT(*) FROM magazine_orders WHERE status = 'paid')::int AS orders,
                                (SELECT COUNT(*) FROM magazine_requests WHERE status = 'new')::int AS requests`;
   const tabs = [["", "Дугаарууд"], ["orders", "Захиалга", c.orders || null], ["requests", "Хүсэлт", c.requests || null]];
@@ -28,20 +26,6 @@ export default async function AdminMagazine({ searchParams }) {
     <>
       <Head user={user} title="Сэтгүүл" sub="Дугаар нэмэх, PDF оруулах, онлайн унших үнэ, биет хувийн захиалга, нийтлэл, баннер байршуулах хүсэлт." />
       <Flash ok={ok} error={error} />
-
-      <section className={"adm-card vd-pub" + (settings.magazinePublic ? " on" : "")}>
-        <span className="vd-pub-dot" aria-hidden="true" />
-        <div>
-          <b>{settings.magazinePublic ? "Сэтгүүл хэсэг бүх хэрэглэгчид нээлттэй" : "Сэтгүүл хэсэг одоогоор зөвхөн танд харагдаж байна"}</b>
-          <p className="adm-muted">{settings.magazinePublic ? "Зүүн цэсэнд «Сэтгүүл» харагдана. Шинэ дугаар нийтлэхэд бүх хэрэглэгчид мэдэгдэл очно." : "Бэлэн болмогц нээгээрэй. Нээхэд зүүн цэсэнд «Сэтгүүл» гарч, хэрэглэгчид уншиж, захиалж эхэлнэ."}</p>
-        </div>
-        <span className="ss-grow" />
-        <Link href="/magazine" className="adm-btn">Сайт дээр харах</Link>
-        <form action={setMagazinePublic}>
-          <input type="hidden" name="on" value={settings.magazinePublic ? "0" : "1"} />
-          <button className={"adm-btn " + (settings.magazinePublic ? "danger" : "teal")}>{settings.magazinePublic ? "Нийтээс хаах" : "Нийтэд нээх"}</button>
-        </form>
-      </section>
 
       <nav className="vd-tabs" aria-label="Сэтгүүл">
         {tabs.map(([k, label, badge]) => <Link key={k} href={k ? `/admin/magazine?tab=${k}` : "/admin/magazine"} className={tab === k ? "on" : ""}>{label}{badge && <em className="mz-badge">{badge}</em>}</Link>)}
