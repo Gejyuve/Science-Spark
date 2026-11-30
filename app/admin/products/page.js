@@ -60,9 +60,10 @@ function Platform({ rows }) {
     <section className="adm-card flush">
       <div className="adm-card-head">
         <b>Платформын бүтээгдэхүүн</b>
-        <form action={seedPlatform}><button className="adm-btn">Сэтгүүлийн дугааруудаас үүсгэх</button></form>
+        <form action={seedPlatform}><button className="adm-btn teal">Шинэ дугааруудыг маркетад гаргах</button></form>
       </div>
-      {rows.length === 0 ? <p className="adm-empty">Одоогоор алга. Дээрх товчоор нийтлэгдсэн дугаар бүрийг бүтээгдэхүүн, бүгдийг нь багц, жилийн гишүүнчлэлийг ноорог болгон үүсгэнэ.</p> : (
+      <p className="adm-muted mka-hint">Нийтлэгдсэн сэтгүүлийн дугаар бүр хэвлэмэл үнээрээ, 100 ширхэг үлдэгдэлтэйгээр маркетад автоматаар гарна. Багцын үнэ нь дугааруудын үнийн нийлбэр. Үнэ, үлдэгдлийг «Засах»-аар өөрчилнө.</p>
+      {rows.length === 0 ? <p className="adm-empty">Одоогоор алга.</p> : (
         <table className="adm-table">
           <thead><tr><th></th><th>Бүтээгдэхүүн</th><th>Төрөл</th><th>Үнэ</th><th>Үлдэгдэл</th><th>Төлөв</th><th></th></tr></thead>
           <tbody>

@@ -165,8 +165,8 @@ export async function seedPlatform() {
   const user = await me();
   if (!isSuperAdmin(user)) redirect("/market");
   const { seedPlatformProducts } = await import("@/lib/market");
-  const n = await seedPlatformProducts(user.id);
+  const n = await seedPlatformProducts();
   await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн үүсгэсэн: ${n}` });
   revalidatePath("/admin/products");
-  redirect(`/admin/products?st=platform&ok=${encodeURIComponent(n ? `${n} бүтээгдэхүүн ноорог болгон үүсгэлээ. Үнэ, үлдэгдлийг бөглөөд нийтэлнэ үү` : "Шинээр үүсгэх зүйл алга")}`);
+  redirect(`/admin/products?st=platform&ok=${encodeURIComponent(n ? `${n} бүтээгдэхүүнийг маркетад нийтэллээ` : "Шинээр нийтлэх дугаар алга")}`);
 }
