@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, displayName } from "@/lib/auth";
-import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, placeOrder, sendToCourier, notifySupers, courierOn, createCheckout, directPayOn } from "@/lib/magazine";
+import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet } from "@/lib/magazine";
 import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice } from "@/lib/magazine-shared";
 import { loadSettings } from "@/lib/settings";
 import { inMongolia } from "@/lib/geo";
@@ -61,7 +61,6 @@ export async function orderPrint(formData) {
   const back = String(formData.get("back") || "");
   const path = /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
-  const pay = user && formData.get("pay") === "wallet" ? "wallet" : "qpay";
   const qty = Math.round(Number(formData.get("qty")));
   // Гишүүний нэрийг профайлаас авна (маягтад асуухгүй)
   const name = user ? clean(user.first_name, 60) : clean(formData.get("name"), 60);
@@ -88,35 +87,39 @@ export async function orderPrint(formData) {
   const total = qty * unit + fee;
   // Хуудсанд харуулсан дүнгээс өөр бол (тариф шинэчлэгдсэн г.м.) төлөхгүй, дахин харуулна
   if (Number(formData.get("expect")) !== total) go(path, "error", `Үнэ шинэчлэгдсэн байна. Нийт дүн ${fmtMnt(total)} боллоо, шалгаад дахин захиална уу`);
-  if (pay === "wallet") {
-    const bal = Number(await walletBalance(user.id));
-    if (bal < total) go(path, "error", `Хэтэвчинд ${fmtMnt(total)} хэрэгтэй, танд ${fmtMnt(bal)} байна. QPay-ээр шууд төлж болно`);
-  } else if (!directPayOn()) {
-    go(path, "error", user ? "QPay-ээр шууд төлөх боломж түр алга. Хэтэвчээсээ төлнө үү" : "QPay-ээр төлөх боломж түр алга байна. Удахгүй дахин оролдоорой");
-  }
+  if (!user && !directPayOn()) go(path, "error", "QPay-ээр төлөх боломж түр алга байна. Удахгүй дахин оролдоорой");
   // UBCab-ийн хаягийн API холбогдсон бол цэгээс хаягийн нэр, шуудангийн кодыг авна (алдаа гарвал алгасна)
   const ua = await reverseAddress(pt.lat, pt.lng);
   const o = {
     qty, unit, fee, name, lastName, phone, city, district: district || null, khoroo, address, note: note || null,
     lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,
   };
-  if (pay === "qpay") {
-    // Төлөгдөөгүй нэхэмжлэх хэт олон үүсгэхгүй (нэг утсанд цагт 5)
-    const [p] = await sql`SELECT COUNT(*)::int AS n FROM magazine_checkouts WHERE data->>'phone' = ${phone} AND status = 'pending' AND created_at > now() - interval '1 hour'`;
-    if (p.n >= 5) go(path, "error", "Төлөгдөөгүй захиалга олон байна. Өмнөх QPay нэхэмжлэхээ төлөх эсвэл түр хүлээгээд дахин оролдоно уу");
-    const code = await createCheckout(user?.id || null, issue, o);
-    if (!code) go(path, "error", "QPay нэхэмжлэх үүсгэж чадсангүй. Түр хүлээгээд дахин оролдоно уу");
-    redirect(`/magazine/pay/${code}`);
-  }
-  const id = await placeOrder(user.id, issue, o, currentPeriod());
-  if (!id) go(path, "error", "Захиалж чадсангүй. Үлдэгдлээ шалгаад дахин оролдоно уу");
-  // Хүргэлтийн систем холбогдсон бол шууд илгээнэ, үгүй бол редакц жагсаалтаас хүргэлтэд өгнө
-  const sent = await sendToCourier(id);
-  await notifySupers({ kind: "mag_order", actorId: user.id, note: `№${issue.number} · ${qty} хувь · ${city}${sent && sent !== "sent" ? " · хүргэлт рүү илгээж чадсангүй" : ""}`, magId: issue.id });
+  // Төлөгдөөгүй нэхэмжлэх хэт олон үүсгэхгүй (нэг утсанд цагт 5)
+  const [p] = await sql`SELECT COUNT(*)::int AS n FROM magazine_checkouts WHERE data->>'phone' = ${phone} AND status = 'pending' AND created_at > now() - interval '1 hour'`;
+  if (p.n >= 5) go(path, "error", "Төлөгдөөгүй захиалга олон байна. Өмнөх төлбөрөө төлөх эсвэл түр хүлээгээд дахин оролдоно уу");
+  // Захиалах дармагц төлбөрийн хуудас (QPay QR, гишүүнд хэтэвчээр төлөх товч)
+  const code = await createCheckout(user?.id || null, issue, o);
+  if (!code) go(path, "error", "QPay нэхэмжлэх үүсгэж чадсангүй. Түр хүлээгээд дахин оролдоно уу");
+  redirect(`/magazine/pay/${code}`);
+}
+
+// Төлбөрийн хуудаснаас гишүүн хэтэвчээрээ төлнө
+export async function payWithWallet(formData) {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  await ensureSchema();
+  const c = await getCheckout(String(formData.get("code") || ""));
+  if (!c || c.user_id !== user.id) redirect("/");
+  const path = `/magazine/pay/${c.code}`;
+  if (c.status !== "pending") redirect(path);
+  const bal = Number(await walletBalance(user.id));
+  if (bal < c.amount) go(path, "error", `Хэтэвчинд ${fmtMnt(c.amount)} хэрэгтэй, танд ${fmtMnt(bal)} байна`);
+  const id = await payCheckoutWallet(c, user.id);
+  if (!id) go(path, "error", "Төлж чадсангүй. Үлдэгдлээ шалгаад дахин оролдоно уу");
   revalidatePath("/magazine/mine");
-  go("/magazine/mine", "ok", courierOn() && sent === "sent"
+  go("/magazine/mine", "ok", courierOn()
     ? `Захиалга №${id} UBCab-ийн хүргэлтэд бүртгэгдлээ. Хүргэгч гарахад танд мэдэгдэл очно`
-    : `Захиалга №${id} хүлээн авлаа. Редакц хүргэлтэд өгөхөд танд мэдэгдэл очно`);
+    : `Захиалга №${id} хүлээн авлаа. Редакц хүргэлтэд өгөхөд танд мэдэгдэл очно`, "#orders");
 }
 
 // Дараагийн дугаарт нийтлэл, баннер байршуулах хүсэлт

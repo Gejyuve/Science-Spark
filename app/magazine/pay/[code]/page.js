@@ -4,7 +4,8 @@ import { getUser } from "@/lib/auth";
 import { ensureSchema } from "@/lib/db";
 import { getCheckout, syncCheckout } from "@/lib/magazine";
 import { ORDER_STATUS, MEMBER_DISCOUNT, ORDER_SPARK } from "@/lib/magazine-shared";
-import { fmtMnt } from "@/lib/money";
+import { fmtMnt, walletBalance } from "@/lib/money";
+import { payWithWallet } from "../../actions";
 import { shipLabel } from "@/lib/ubcab";
 import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
@@ -14,8 +15,8 @@ export const metadata = { title: "Сэтгүүлийн төлбөр · Science S
 
 // Сэтгүүлийн шууд (QPay) төлбөр. Төлөгдсөний дараа энэ хуудас захиалгын явцыг харуулна:
 // бүртгэлгүй зочин энэ холбоосоор л захиалгаа хянана.
-export default async function MagazinePay({ params }) {
-  const { code } = await params;
+export default async function MagazinePay({ params, searchParams }) {
+  const [{ code }, sp] = await Promise.all([params, searchParams]);
   const user = await getUser();
   await ensureSchema();
   let c = await getCheckout(String(code));
@@ -27,11 +28,14 @@ export default async function MagazinePay({ params }) {
   const guest = !c.user_id;
   const os = c.order_status ? ORDER_STATUS[c.order_status] : null;
   const pct = Math.round(MEMBER_DISCOUNT * 100);
+  const mine = user && c.user_id === user.id;
+  const wallet = mine && c.status === "pending" ? Number(await walletBalance(user.id)) : 0;
 
   return (
     <Shell user={user} active="/magazine" header="nav">
       <div className="ss-card och san">
-        <h1>{paid ? "Баярлалаа! 💚" : c.status === "cancelled" ? "Нэхэмжлэх хүчингүй" : "QPay-ээр төлнө үү"}</h1>
+        <h1>{paid ? "Баярлалаа! 💚" : c.status === "cancelled" ? "Нэхэмжлэх хүчингүй" : "Төлбөрөө төлнө үү"}</h1>
+        {sp.error && <p className="adm-flash bad">{sp.error}</p>}
         <p className="och-sub">
           {paid
             ? "Төлбөр орж, захиалга тань хүргэлтэд бүртгэгдлээ. Шинжлэх ухааны сэтгүүлийг дэмжсэнд баярлалаа."
@@ -39,7 +43,19 @@ export default async function MagazinePay({ params }) {
               ? "Энэ нэхэмжлэх үүсээгүй эсвэл цуцлагдсан байна. Дахин захиална уу."
               : "Төлбөр ормогц захиалга тэр дор нь баталгаажиж UBCab-ийн хүргэлтэд бүртгэгдэнэ."}
         </p>
+        {c.status === "pending" && (
+          <p className="mz-total"><span>{d.qty} × {fmtMnt(d.unit)}{d.fee > 0 ? ` + UBCab хүргэлт ${fmtMnt(d.fee)}` : ""}</span><b>{fmtMnt(c.amount)}</b></p>
+        )}
         {c.status === "pending" && c.qpay && <QpayBox code={c.code} qpay={c.qpay} statusUrl="/api/magazine/checkout" />}
+        {c.status === "pending" && mine && (
+          wallet >= c.amount ? (
+            <form action={payWithWallet} className="san-cta">
+              <input type="hidden" name="code" value={c.code} />
+              <button className="mz-btn">{fmtMnt(c.amount)} хэтэвчнээс төлөх</button>
+              <small className="mz-fine">Хэтэвчинд: {fmtMnt(wallet)}</small>
+            </form>
+          ) : !c.qpay && <Link href="/wallet?topup=1" className="mz-btn">Хэтэвч цэнэглэх · {fmtMnt(c.amount - wallet)} дутуу</Link>
+        )}
         <div className="san-pay">
           <div><small>Захиалга</small><b>№{c.number} {c.title} · {d.qty} хувь</b></div>
           <div><small>Дүн</small><b>{fmtMnt(c.amount)}</b></div>
