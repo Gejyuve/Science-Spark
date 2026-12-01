@@ -110,7 +110,7 @@ export default async function Settings({ searchParams }) {
           <div><dt>Хаягийн API</dt><dd>{addressOn() ? "Холбогдсон" : "Холбогдоогүй (заавал биш)"}</dd></div>
         </dl>
         <div className="adm-co-grid">
-          {[["ub", "Улаанбаатар дотор, 1 кг хүртэл (₮)"], ["aimag", "Орон нутаг руу, 1 кг хүртэл (₮)"], ["perKg", "Нэмэлт кг тутам (₮)"], ["ubDays", "Хүргэх хугацаа, Улаанбаатар (өдөр)"], ["aimagDays", "Хүргэх хугацаа, орон нутаг (өдөр)"]].map(([k, label]) => (
+          {[["ub", "Улаанбаатар дотор, 1 кг хүртэл (₮)"], ["aimag", "Орон нутаг руу, 1 кг хүртэл (₮)"], ["perKg", "Нэмэлт кг тутам (₮)"], ["ubDays", "Хүргэх хугацаа, Улаанбаатар (цаг, хоосон бол 24)"], ["aimagDays", "Хүргэх хугацаа, орон нутаг (цаг, хоосон бол 72)"]].map(([k, label]) => (
             <label key={k}>{label}
               <input type="text" inputMode="numeric" name={`uc_${k}`} defaultValue={s.ubcab?.[k] || ""} maxLength={9} disabled={!sup} />
             </label>
