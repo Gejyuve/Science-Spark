@@ -165,7 +165,8 @@ export default function Showcase({ issues, loggedIn = false, wallet = 0 }) {
 
   return (
     <section className="mzs" aria-label="Сэтгүүлийн дугаарууд">
-      <div className="mzs-sky" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+      <div className="mzs-glow" aria-hidden="true" />
+      <div className="mzs-sky" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} />)}</div>
       <div ref={box} className={"mzs-stage" + (drag ? " drag" : "")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
         {issues.map((it, i) => {
           const d = dist(i);
