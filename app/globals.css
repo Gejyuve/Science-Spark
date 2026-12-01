@@ -4264,28 +4264,15 @@ a.as-row { text-decoration: none; }
 /* Арын зураг: ESA/Hubble & NASA — «A Hubble Sky Full of Stars», бөмбөрцөг бөөгнөрөл NGC 4833 (images.nasa.gov, GSFC_20171208_Archive_e000256) */
 .mzs { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, rgba(4, 6, 16, .62), rgba(4, 6, 16, .5) 45%, rgba(4, 6, 16, .88)), url(/magazine/space-bg.webp) center / cover no-repeat, #0b1020; color: #e2e8f0; box-shadow: var(--card-shadow); }
 .mzs::before { content: ""; position: absolute; inset: auto -20% -40% -20%; height: 60%; background: radial-gradient(50% 50% at 50% 50%, rgba(19, 184, 166, .22), transparent 70%); pointer-events: none; }
-/* Цацарч буй одод: төв гэрэл + 4 туяа, анивчиж томорно */
+/* Анивчих одод: олон жижиг од зөөлөн анивчина, хааяа нэг нь туяа цацруулж гэрэлтэнэ */
 .mzs-sky { position: absolute; inset: 0; pointer-events: none; }
-.mzs-sky i { position: absolute; width: var(--s, 14px); height: var(--s, 14px); margin: calc(var(--s, 14px) / -2) 0 0 calc(var(--s, 14px) / -2); opacity: 0; animation: mzs-tw 4s ease-in-out infinite; }
-.mzs-sky i::before, .mzs-sky i::after { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, #fff 0, rgba(255, 255, 255, .95) 10%, rgba(170, 225, 255, .55) 30%, transparent 72%); filter: drop-shadow(0 0 3px rgba(190, 235, 255, .9)); clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); }
-.mzs-sky i::after { transform: rotate(45deg) scale(.55); opacity: .7; }
-.mzs-sky i:nth-child(1) { left: 6%; top: 14%; --s: 26px; animation-duration: 5.1s; animation-delay: -2.0s; }
-.mzs-sky i:nth-child(2) { left: 15%; top: 62%; --s: 18px; animation-duration: 2.8s; animation-delay: -2.7s; }
-.mzs-sky i:nth-child(3) { left: 24%; top: 26%; --s: 26px; animation-duration: 4.1s; animation-delay: -4.5s; }
-.mzs-sky i:nth-child(4) { left: 33%; top: 78%; --s: 22px; animation-duration: 2.7s; animation-delay: -2.2s; }
-.mzs-sky i:nth-child(5) { left: 40%; top: 10%; --s: 18px; animation-duration: 3.2s; animation-delay: -2.8s; }
-.mzs-sky i:nth-child(6) { left: 47%; top: 52%; --s: 18px; animation-duration: 4.7s; animation-delay: -0.6s; }
-.mzs-sky i:nth-child(7) { left: 58%; top: 20%; --s: 22px; animation-duration: 4.2s; animation-delay: -2.9s; }
-.mzs-sky i:nth-child(8) { left: 64%; top: 70%; --s: 18px; animation-duration: 4.1s; animation-delay: -2.0s; }
-.mzs-sky i:nth-child(9) { left: 71%; top: 36%; --s: 22px; animation-duration: 2.7s; animation-delay: -4.3s; }
-.mzs-sky i:nth-child(10) { left: 79%; top: 12%; --s: 26px; animation-duration: 3.7s; animation-delay: -2.7s; }
-.mzs-sky i:nth-child(11) { left: 86%; top: 58%; --s: 40px; animation-duration: 3.4s; animation-delay: -4.1s; }
-.mzs-sky i:nth-child(12) { left: 93%; top: 28%; --s: 22px; animation-duration: 2.9s; animation-delay: -2.9s; }
-.mzs-sky i:nth-child(13) { left: 11%; top: 40%; --s: 22px; animation-duration: 3.6s; animation-delay: -2.7s; }
-.mzs-sky i:nth-child(14) { left: 52%; top: 86%; --s: 18px; animation-duration: 4.1s; animation-delay: -3.1s; }
-.mzs-sky i:nth-child(15) { left: 89%; top: 82%; --s: 32px; animation-duration: 4.4s; animation-delay: -2.1s; }
-.mzs-sky i:nth-child(16) { left: 28%; top: 50%; --s: 26px; animation-duration: 3.8s; animation-delay: -4.6s; }
-@keyframes mzs-tw { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(20deg); } 60% { opacity: .85; transform: scale(.8) rotate(30deg); } }
+.mzs-sky i { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: #fff; box-shadow: 0 0 calc(var(--s) * 2) calc(var(--s) / 2) rgba(190, 225, 255, .55); opacity: .15; animation: mzs-tw var(--d) ease-in-out var(--l) infinite; }
+@keyframes mzs-tw { 0%, 100% { opacity: .12; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+.mzs-sky i.g { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 0; background: none; box-shadow: none; opacity: 0; animation-name: mzs-glint; }
+.mzs-sky i.g::before, .mzs-sky i.g::after { content: ""; position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); background: linear-gradient(90deg, transparent, rgba(220, 240, 255, .95), transparent); }
+.mzs-sky i.g::before { width: 100%; height: 1.5px; }
+.mzs-sky i.g::after { width: 1.5px; height: 100%; background: linear-gradient(0deg, transparent, rgba(220, 240, 255, .95), transparent); }
+@keyframes mzs-glint { 0%, 70%, 100% { opacity: 0; transform: scale(.3); } 82% { opacity: 1; transform: scale(1); } }
 .mzs-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 55% at 50% 42%, rgba(160, 210, 255, .16), transparent 70%); animation: mzs-glow 6s ease-in-out infinite; }
 @keyframes mzs-glow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
 .mzs-stage { --w: min(160px, 40vw); --top: 22px; position: relative; height: calc(var(--top) + var(--w) * 1.4143 + 30px); perspective: 1300px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -4362,7 +4349,7 @@ a.as-row { text-decoration: none; }
 .mzs-dots { display: flex; gap: 8px; margin-top: 4px; }
 .mzs-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .25); cursor: pointer; }
 .mzs-dots button.on { width: 22px; border-radius: 999px; background: #13b8a6; }
-@media (prefers-reduced-motion: reduce) { .mzs-float, .mzs-floor, .mzs-glow { animation: none; } .mzs-sky i { animation: none; opacity: .6; transform: scale(.6); } .mzs-obj.ease, .mzs-slot { transition: none; } .mzs-info { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mzs-float, .mzs-floor, .mzs-glow { animation: none; } .mzs-sky i { animation: none; opacity: .5; } .mzs-sky i.g { opacity: 0; } .mzs-obj.ease, .mzs-slot { transition: none; } .mzs-info { animation: none; } }
 @media (max-width: 720px) {
   .mzs { border-radius: 18px; }
   .mzs-stage { --w: min(130px, 36vw); --top: 18px; }
