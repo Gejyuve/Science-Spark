@@ -98,7 +98,7 @@ function Setup({ s }) {
         <input name="seller" defaultValue={s.marketSeller || "Unread Media"} maxLength={80} />
       </label>
       <div className="adm-card-head"><b>Ангилал</b></div>
-      <p className="adm-muted small">Маркетын шүүлтүүрт бүтээгдэхүүнтэй ангилал л харагдана. Нэрийг арилгавал ангилал устна. Хүргэлтгүй ангиллын бүтээгдэхүүнд Монгол шуудан шаардахгүй.</p>
+      <p className="adm-muted small">Маркетын шүүлтүүрт бүтээгдэхүүнтэй ангилал л харагдана. Нэрийг арилгавал ангилал устна. Хүргэлтгүй ангиллын бүтээгдэхүүнд UBCab хүргэлт шаардахгүй.</p>
       <div className="mka-types">
         {rows.map((t, i) => (
           <div key={i} className="mka-type">

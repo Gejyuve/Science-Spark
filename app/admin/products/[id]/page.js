@@ -7,7 +7,7 @@ import { loadProduct } from "@/lib/market";
 import { MERCHANT_STATUS } from "@/lib/merchant-shared";
 import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, typesOf, fmtMnt, feeOf } from "@/lib/market-shared";
 import Head, { Chip, Flash } from "../../_c/Head";
-import MongolPost from "@/app/market/MongolPost";
+import Delivery from "@/app/market/Delivery";
 import { decideProduct } from "../actions";
 
 const ACTS = [
@@ -63,7 +63,7 @@ export default async function AdminProduct({ params, searchParams }) {
           <div className="adm-card-head"><b>Хүргэлт</b></div>
           {needsPost(p.type, typesOf(s)) ? (
             <>
-              <MongolPost tariff={s.mongolPost || {}} weight={d.weight} />
+              <Delivery tariff={s.ubcab || {}} weight={d.weight} />
               <dl className="mca-dl">
                 <div><dt>Жин</dt><dd>{d.weight ? `${d.weight} кг` : "—"}</dd></div>
                 <div><dt>Хайрцаг</dt><dd>{PARCEL_SIZES.find(([k]) => k === d.size)?.slice(1).join(" · ") || "—"}</dd></div>

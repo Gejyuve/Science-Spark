@@ -134,7 +134,8 @@ export async function orderAction(formData) {
   const label = `Захиалга №${o.id} · №${o.number}`;
   if (act === "courier") {
     const s = await sendToCourier(id);
-    back(path, s === "sent" ? "ok" : "error", s === "sent" ? "Хүргэлтийн систем рүү илгээлээ" : s ? "Хүргэлтийн систем хүлээж авсангүй. Дараа дахин оролдоно уу" : "Хүргэлтийн систем холбогдоогүй байна");
+    refresh();
+    back(path, s === "sent" ? "ok" : "error", s === "sent" ? "UBCab руу илгээлээ" : s ? `UBCab хүлээж авсангүй (${s.replace(/^failed: ?/, "")}). Хаягийг шалгаад дахин оролдоно уу` : "UBCab холбогдоогүй эсвэл захиалга хаагдсан байна");
   }
   if (act === "cancel") {
     const r = await refundOrder(id, currentPeriod());

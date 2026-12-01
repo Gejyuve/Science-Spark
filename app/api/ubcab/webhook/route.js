@@ -1,0 +1,43 @@
+import { timingSafeEqual } from "node:crypto";
+import { ensureSchema } from "@/lib/db";
+import { notify } from "@/lib/notify";
+import { notifySupers } from "@/lib/magazine";
+import { applyStatus, shipLabel, WEBHOOK_HEADER } from "@/lib/ubcab";
+
+export const dynamic = "force-dynamic";
+
+const json = (body, status = 200) => Response.json(body, { status });
+
+// UBCab Express хүргэлтийн төлөв өөрчлөгдөх бүрт энэ хаяг руу POST илгээнэ:
+// { trackingNumber, status, description?, user?: { name, email, phone } }
+// Нууц үгийг X-Webhook-Token толгойд (UBCAB_WEBHOOK_SECRET) шалгана.
+export async function POST(req) {
+  const secret = process.env.UBCAB_WEBHOOK_SECRET;
+  if (!secret) return json({ success: false, message: "Webhook not configured" }, 503);
+  const got = Buffer.from(req.headers.get(WEBHOOK_HEADER) || "");
+  const want = Buffer.from(secret);
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return json({ success: false, message: "Unauthorized" }, 401);
+
+  let body;
+  try { body = await req.json(); } catch (e) { return json({ success: false, message: "Bad JSON" }, 400); }
+  await ensureSchema();
+  const r = await applyStatus(body || {});
+  if (!r.ok) return json({ success: false, message: r.code === 404 ? "Unknown trackingNumber" : "Bad Request" }, r.code);
+
+  const { order: o, changed, driver } = r;
+  if (changed) {
+    const label = `Захиалга №${o.id} · №${o.number}`;
+    const st = body.status;
+    const who = driver ? [driver.name, driver.phone].filter(Boolean).join(", ") : "";
+    if (st === "OUT_FOR_DELIVERY") {
+      await notify({ userId: o.user_id, kind: "mag_order_sent", note: who ? `${label} · хүргэгч ${who}` : label, magId: o.issue_id });
+    } else if (st === "DELIVERED" || st === "PICKED_UP") {
+      await notify({ userId: o.user_id, kind: "mag_order_done", note: label, magId: o.issue_id });
+    } else if (st === "DELIVERY_FAILED" || st === "DELIVERY_FAILED_RETURN") {
+      const why = shipLabel(st, body.description);
+      await notify({ userId: o.user_id, kind: "mag_order_fail", note: `${label} · ${why}`, magId: o.issue_id });
+      await notifySupers({ kind: "mag_ship_fail", note: `${label} · ${why}`, magId: o.issue_id });
+    }
+  }
+  return json({ success: true });
+}

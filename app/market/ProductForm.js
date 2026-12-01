@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState, startTransition } from "re
 import { saveProduct } from "./actions";
 import { uploadImageFile } from "../components/ImageInput";
 import Spark from "../components/Spark";
-import MongolPost from "./MongolPost";
+import Delivery from "./Delivery";
 import {
   MAX_IMAGES, PARCEL_SIZES, POST_FROM, PREP_DAYS, COMMISSION_PCT, needsPost, feeOf, fmtMnt,
 } from "@/lib/market-shared";
@@ -13,7 +13,7 @@ const Err = ({ e }) => (e ? <small className="mc-err">{e}</small> : null);
 const digits = (v) => String(v || "").replace(/\D/g, "").slice(0, 9);
 const group = (v) => (v ? Number(v).toLocaleString("en-US") : "");
 
-// Бүтээгдэхүүн байршуулах маягт: мэдээлэл, зураг, үнэ, Монгол шуудангийн хүргэлт
+// Бүтээгдэхүүн байршуулах маягт: мэдээлэл, зураг, үнэ, UBCab хүргэлт
 export default function ProductForm({ p, tariff, stage, canDraft = true, types: allTypes = [] }) {
   // Ангиллыг супер админ засна; устгагдсан ангилалтай бүтээгдэхүүнд хуучин ангилал нь харагдана
   const types = p?.type && !allTypes.some((t) => t.name === p.type) ? [...allTypes, { name: p.type }] : allTypes;
@@ -156,7 +156,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
           <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>{type}: худалдан авагч сайтаас болон и-мэйлээр хүлээн авна.</span></div>
         ) : (
           <div className="mk-post">
-            <MongolPost tariff={tariff} weight={weight} />
+            <Delivery tariff={tariff} weight={weight} />
             <div className="pf-grid2">
               <div className="mc-field">
                 <label className="pf-label" htmlFor="pr-w"><span>Илгээмжийн жин (савлагаатай)<i>*</i></span></label>
@@ -192,7 +192,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
               ))}
             </div>
             <Err e={errors.prep} />
-            <p className="mc-note">Захиалга орж ирэхэд хаяг, илгээмжийн шошгыг автоматаар бэлдэнэ. Та илгээмжийг ойрын шуудангийн салбарт хүлээлгэн өгч, илгээмжийн дугаарыг оруулна.</p>
+            <p className="mc-note">Захиалга орж ирэхэд хүлээн авагчийн хаягийг UBCab-ийн хүргэлтийн системд автоматаар бүртгэнэ. Та илгээмжээ UBCab-д хүлээлгэн өгнө.</p>
           </div>
         )}
       </section>

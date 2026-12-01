@@ -5,7 +5,8 @@ import { requireSection } from "@/lib/admin";
 import { loadSettings } from "@/lib/settings";
 import { MERCHANT_TYPES, MERCHANT_STATUS, merchantName } from "@/lib/merchant-shared";
 import Head, { Chip, Flash, Stat } from "../_c/Head";
-import { setMerchantOpen } from "./actions";
+import { setMerchantOpen, updateCompany } from "./actions";
+import { COMPANY_FIELDS, companyMissing } from "@/lib/company";
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
 // Шийдвэр хүлээж буйг эхэнд
@@ -95,6 +96,18 @@ export default async function AdminMerchants({ searchParams }) {
           </table>
         )}
       </section>
+      <form action={updateCompany} className="adm-card adm-set" id="company">
+        <div className="adm-card-head"><b>Компанийн мэдээлэл</b></div>
+        <p className="adm-muted small">Мерчантын гэрээ, тооцоо нийлэх актын «Платформ» талд орно. {companyMissing(settings.company).length ? `Дутуу: ${companyMissing(settings.company).join(", ")}.` : "Гэрээнд шаардлагатай мэдээлэл бүрэн."}</p>
+        <div className="adm-co-grid">
+          {COMPANY_FIELDS.map(([k, label, req]) => (
+            <label key={k}>{label}{req ? " *" : ""}
+              <input type="text" name={`c_${k}`} defaultValue={settings.company?.[k] || ""} maxLength={200} />
+            </label>
+          ))}
+        </div>
+        <button className="adm-btn dark" style={{ justifySelf: "start" }}>Компанийн мэдээлэл хадгалах</button>
+      </form>
     </>
   );
 }

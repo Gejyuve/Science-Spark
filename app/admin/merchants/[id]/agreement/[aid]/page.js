@@ -47,7 +47,7 @@ export default async function AdminAgreement({ params, searchParams }) {
         )}
         {a.status === "pending_platform" && (
           missing.length ? (
-            <p className="adm-muted">Платформын нэрийн өмнөөс баталгаажуулахын өмнө <Link href="/admin/settings#company">Тохиргоо › Компанийн мэдээлэл</Link>-ийг бөглөнө үү: {missing.join(", ")}.</p>
+            <p className="adm-muted">Платформын нэрийн өмнөөс баталгаажуулахын өмнө <Link href="/admin/merchants#company">Мерчант › Компанийн мэдээлэл</Link>-ийг бөглөнө үү: {missing.join(", ")}.</p>
           ) : (
             <form action={signPlatform} className="mca-acts">
               <input type="hidden" name="mid" value={a.merchant_id} />

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { orderPrint } from "../../actions";
 import Spark from "../../../components/Spark";
 import { useFormStatus } from "react-dom";
+import PinMap from "./PinMap";
+import { CITY_CENTER } from "@/lib/geo";
+import { magDeliveryFee } from "@/lib/magazine-shared";
 
 const mnt = (n) => `${Math.round(n).toLocaleString("en-US")}₮`;
 
@@ -14,19 +17,26 @@ function Submit({ total, enough }) {
   return <button className="mz-btn" disabled={pending}>{pending ? <Spark mono size={16} /> : null}{mnt(total)} төлж захиалах</button>;
 }
 
-export default function OrderForm({ issueId, price, fee, wallet, maxQty, cities, districts, init }) {
+export default function OrderForm({ issueId, price, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(init.city || "Улаанбаатар");
+  const fee = magDeliveryFee(tariff, city, qty, oldFee);
+  const ub = city === "Улаанбаатар";
+  const days = ub ? tariff.ubDays : tariff.aimagDays;
   const total = qty * price + fee;
+  const same = init.city === city;
+  const pin = same && init.lat != null ? { lat: init.lat, lng: init.lng } : null;
   const enough = wallet >= total;
   return (
     <form action={orderPrint} className="ss-card mz-form">
       <input type="hidden" name="iid" value={issueId} />
+      <input type="hidden" name="expect" value={total} />
       <div className="vd-opts">
         <label><span>Тоо ширхэг</span>
           <input name="qty" type="number" min={1} max={maxQty} value={qty} onChange={(e) => setQty(Math.min(maxQty, Math.max(1, Number(e.target.value) || 1)))} required />
         </label>
-        <label><span>Хүлээн авах хүн</span><input name="name" defaultValue={init.name || ""} maxLength={80} required autoComplete="name" /></label>
+        <label><span>Овог</span><input name="last_name" defaultValue={init.last_name || ""} maxLength={60} required autoComplete="family-name" /></label>
+        <label><span>Нэр</span><input name="name" defaultValue={init.name || ""} maxLength={60} minLength={2} required autoComplete="given-name" /></label>
         <label><span>Утас</span><input name="phone" defaultValue={init.phone || ""} inputMode="tel" placeholder="99112233" maxLength={14} required autoComplete="tel" /></label>
       </div>
       <div className="vd-opts">
@@ -43,23 +53,25 @@ export default function OrderForm({ issueId, price, fee, wallet, maxQty, cities,
             </select>
           </label>
         ) : (
-          <label><span>Сум</span><input name="district" defaultValue={init.city === city ? init.district || "" : ""} maxLength={60} /></label>
+          <label><span>Сум</span><input key={city} name="district" defaultValue={same ? init.district || "" : ""} maxLength={60} required placeholder="Жишээ: Эрдэнэбулган" /></label>
         )}
+        <label><span>{ub ? "Хороо" : "Баг"}</span><input key={"k" + city} name="khoroo" defaultValue={same ? init.khoroo || "" : ""} maxLength={60} required placeholder={ub ? "Жишээ: 1-р хороо" : "Жишээ: 2-р баг эсвэл сумын төв"} /></label>
       </div>
+      <PinMap key={city} center={CITY_CENTER[city] || CITY_CENTER["Улаанбаатар"]} init={pin} />
       <label className="vd-f"><span>Дэлгэрэнгүй хаяг</span>
-        <textarea name="address" className="vd-in" rows={3} maxLength={400} required defaultValue={init.address || ""} placeholder="Хороо, хороолол, байр, орц, давхар, тоот. Хүргэгч олоход хялбар байхаар бичнэ үү" />
+        <textarea name="address" className="vd-in" rows={3} maxLength={400} required defaultValue={same ? init.address || "" : ""} placeholder="Хороолол, байр, орц, давхар, тоот. Хүргэгч олоход хялбар байхаар бичнэ үү" />
       </label>
       <label className="vd-f"><span>Нэмэлт тайлбар</span>
         <input name="note" className="vd-in" maxLength={300} placeholder="Жишээ: оройн 18 цагаас хойш хүргэнэ үү (заавал биш)" />
       </label>
       <div className="mz-total">
-        <span>{qty} × {mnt(price)}{fee > 0 ? ` + хүргэлт ${mnt(fee)}` : ""}</span>
+        <span>{qty} × {mnt(price)}{fee > 0 ? ` + UBCab хүргэлт ${mnt(fee)}` : " · хүргэлт үнэгүй"}{days ? ` · ${days} өдөрт` : ""}</span>
         <b>{mnt(total)}</b>
         <small>Хэтэвчинд: {mnt(wallet)}</small>
       </div>
       {!enough && <Link href="/wallet?topup=1" className="mz-btn">💳 Хэтэвч цэнэглэх (QPay) · {mnt(total - wallet)} дутуу</Link>}
       <Submit total={total} enough={enough} />
-      <p className="mz-fine">Төлбөр төлөгдмөгц захиалга хүргэлтэд бүртгэгдэж, хүргэлтэд гарах, хүргэгдэх үед танд мэдэгдэл очно. Хүргэлт эхлээгүй бол редакц цуцалж, мөнгийг хэтэвчинд тань буцаана.</p>
+      <p className="mz-fine">Сэтгүүлийг UBCab хот дотор болон орон нутагт хүргэнэ. Төлбөр төлөгдмөгц захиалга UBCab-д бүртгэгдэж, хүргэгч гарах, хүргэгдэх үед танд мэдэгдэл очно. Хүргэлт эхлээгүй бол редакц цуцалж, мөнгийг хэтэвчинд тань буцаана.</p>
     </form>
   );
 }

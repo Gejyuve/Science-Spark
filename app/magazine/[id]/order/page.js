@@ -6,6 +6,7 @@ import { canSeeMagazine, getIssue } from "@/lib/magazine";
 import { MAX_ORDER_QTY, UB_DISTRICTS } from "@/lib/magazine-shared";
 import { MN_CITIES } from "@/lib/profile";
 import { walletBalance, fmtMnt } from "@/lib/money";
+import { loadSettings } from "@/lib/settings";
 import Shell from "../../../components/Shell";
 import { IssueMock } from "../../Bits";
 import OrderForm from "./OrderForm";
@@ -23,9 +24,10 @@ export default async function OrderPage({ params, searchParams }) {
   const issue = await getIssue(id, user);
   if (!issue || issue.status !== "published" || !issue.print_price) notFound();
   // Өмнөх захиалгын хаягийг дахин бөглөнө
-  const [[prev], wallet] = await Promise.all([
-    sql`SELECT name, phone, city, district, address FROM magazine_orders WHERE user_id = ${user.id} ORDER BY id DESC LIMIT 1`,
+  const [[prev], wallet, s] = await Promise.all([
+    sql`SELECT name, last_name, phone, city, district, khoroo, address, lat, lng FROM magazine_orders WHERE user_id = ${user.id} ORDER BY id DESC LIMIT 1`,
     walletBalance(user.id),
+    loadSettings(),
   ]);
   return (
     <Shell user={user} active="/magazine" header={false}>
@@ -35,19 +37,20 @@ export default async function OrderPage({ params, searchParams }) {
           <div className="mz-info">
             <Link href={`/magazine/${issue.id}`} className="mz-crumb">№{issue.number} дугаар</Link>
             <h1>Биет хувь захиалах</h1>
-            <p className="mz-meta">{issue.title} · нэг хувь {fmtMnt(issue.print_price)}{issue.delivery_fee > 0 ? ` · хүргэлт ${fmtMnt(issue.delivery_fee)}` : " · хүргэлт үнэгүй"}</p>
+            <p className="mz-meta">{issue.title} · нэг хувь {fmtMnt(issue.print_price)} · UBCab хүргэлт</p>
           </div>
         </section>
         {sp.error && <p className="adm-flash bad">{sp.error}</p>}
         <OrderForm
           issueId={issue.id}
           price={issue.print_price}
-          fee={issue.delivery_fee}
+          tariff={s.ubcab || {}}
+          oldFee={issue.delivery_fee}
           wallet={wallet}
           maxQty={MAX_ORDER_QTY}
           cities={MN_CITIES}
           districts={UB_DISTRICTS}
-          init={prev || { name: displayName(user), city: "Улаанбаатар" }}
+          init={prev || { name: user.first_name || displayName(user), last_name: user.surname || "", city: "Улаанбаатар" }}
         />
       </div>
     </Shell>

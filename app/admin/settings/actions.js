@@ -8,7 +8,6 @@ import { LEVELS } from "@/lib/levels";
 import { ACT_REWARD, LIMIT_KEYS } from "@/lib/limits";
 import { realUser } from "@/lib/auth";
 import { resetSite } from "@/lib/reset";
-import { COMPANY_FIELDS } from "@/lib/company";
 
 const back = (msg, ok) => redirect(`/admin/settings?${ok ? "ok" : "error"}=${encodeURIComponent(msg)}`);
 const int = (f, k) => {
@@ -61,7 +60,8 @@ export async function updateSettings(f) {
   delete s.magazinePublic;
   s.merchantOpen = !!prev.merchantOpen;
   s.company = prev.company || {};
-  s.mongolPost = prev.mongolPost || {};
+  s.ubcab = prev.ubcab || {};
+  delete s.mongolPost;
   await saveSettings(s);
   const changed = Object.keys(s).filter((k) => JSON.stringify(s[k]) !== JSON.stringify(prev[k]));
   if (changed.length) await audit({ actorId: me.id, category: "settings", action: `Тохиргоо өөрчилсөн: ${changed.join(", ")}` });
@@ -69,20 +69,8 @@ export async function updateSettings(f) {
   back(changed.length ? "Тохиргоо хадгалагдлаа" : "Өөрчлөлт алга", true);
 }
 
-// Супер админ: платформыг эзэмшигч компанийн мэдээлэл (мерчантын гэрээ, тооцооны актад орно)
-export async function updateCompany(f) {
-  const me = await requireSection("settings");
-  if (me.role !== "superadmin") back("Зөвхөн супер админ");
-  const prev = await loadSettings();
-  const company = Object.fromEntries(COMPANY_FIELDS.map(([k]) => [k, String(f.get(`c_${k}`) || "").trim().replace(/\s+/g, " ").slice(0, 200)]));
-  await saveSettings({ ...prev, company });
-  const changed = COMPANY_FIELDS.filter(([k]) => (prev.company || {})[k] !== company[k]).map(([, l]) => l);
-  if (changed.length) await audit({ actorId: me.id, category: "settings", action: `Компанийн мэдээлэл өөрчилсөн: ${changed.join(", ")}` });
-  back(changed.length ? "Компанийн мэдээлэл хадгалагдлаа" : "Өөрчлөлт алга", true);
-}
-
-// Монгол шуудангийн тариф (маркетын хүргэлтийн үнэ). Хоосон бол «тарифаар тооцно» гэж харагдана.
-export async function updateMongolPost(f) {
+// UBCab хүргэлтийн тариф (маркет, сэтгүүлийн биет хувийн хүргэлтийн үнэ). Хоосон бол «тарифаар тооцно» гэж харагдана.
+export async function updateUbcab(f) {
   const me = await requireSection("settings");
   if (me.role !== "superadmin") back("Зөвхөн супер админ");
   const prev = await loadSettings();
@@ -90,12 +78,13 @@ export async function updateMongolPost(f) {
     const v = Math.round(Number(String(f.get(k) || "").replace(/[^\d]/g, "")) || 0);
     return v > 0 && v <= max ? v : null;
   };
-  const mongolPost = { ub: num("mp_ub", 1000000), aimag: num("mp_aimag", 1000000), perKg: num("mp_perKg", 1000000), ubDays: num("mp_ubDays", 60), aimagDays: num("mp_aimagDays", 60) };
-  await saveSettings({ ...prev, mongolPost });
-  const changed = JSON.stringify(prev.mongolPost || {}) !== JSON.stringify(mongolPost);
-  if (changed) await audit({ actorId: me.id, category: "settings", action: "Монгол шуудангийн тариф өөрчилсөн" });
-  revalidatePath("/market", "layout");
-  back(changed ? "Монгол шуудангийн тариф хадгалагдлаа" : "Өөрчлөлт алга", true);
+  const ubcab = { ub: num("uc_ub", 1000000), aimag: num("uc_aimag", 1000000), perKg: num("uc_perKg", 1000000), ubDays: num("uc_ubDays", 60), aimagDays: num("uc_aimagDays", 60) };
+  const { mongolPost, ...rest } = prev;
+  await saveSettings({ ...rest, ubcab });
+  const changed = JSON.stringify(prev.ubcab || {}) !== JSON.stringify(ubcab);
+  if (changed) await audit({ actorId: me.id, category: "settings", action: "UBCab хүргэлтийн тариф өөрчилсөн" });
+  revalidatePath("/", "layout");
+  back(changed ? "UBCab хүргэлтийн тариф хадгалагдлаа" : "Өөрчлөлт алга", true);
 }
 
 // Супер админ: нээлтийн өмнө сайтыг шинээр эхлүүлнэ. «УСТГА» гэж бичсэн үед л ажиллана.

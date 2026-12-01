@@ -22,7 +22,7 @@ export default async function NewProduct() {
     <Shell user={user} header="nav">
       <div className="mc-page mk-page">
         <section className="pf-card mk-title"><small>Маркет</small><h1>Бүтээгдэхүүн байршуулах</h1></section>
-        <ProductForm p={null} tariff={s.mongolPost || {}} types={typesOf(s)} stage={merchantStage(m)} />
+        <ProductForm p={null} tariff={s.ubcab || {}} types={typesOf(s)} stage={merchantStage(m)} />
       </div>
     </Shell>
   );

@@ -6,8 +6,8 @@ import { PREMIUM_PLANS, fmtMnt } from "@/lib/money";
 import { qpayOn } from "@/lib/qpay";
 import { realUser } from "@/lib/auth";
 import { resetPreview } from "@/lib/reset";
-import { updateSettings, resetSiteAction, updateCompany, updateMongolPost } from "./actions";
-import { COMPANY_FIELDS, companyMissing } from "@/lib/company";
+import { updateSettings, resetSiteAction, updateUbcab } from "./actions";
+import { ubcabOn, ubcabTest, webhookOn, addressOn, apiUrl, WEBHOOK_HEADER } from "@/lib/ubcab";
 import Head, { Flash } from "../_c/Head";
 
 // Супер админы тохиргоо: оч ба түвшин, санхүү, сайт
@@ -98,26 +98,21 @@ export default async function Settings({ searchParams }) {
         {sup && <button className="adm-btn dark" style={{ justifySelf: "start" }}>Тохиргоог хадгалах</button>}
       </form>
 
-      <form action={updateCompany} className="adm-card adm-set" id="company">
-        <div className="adm-card-head"><b>Компанийн мэдээлэл</b></div>
-        <p className="adm-muted small">Мерчантын гэрээ, тооцоо нийлэх актын «Платформ» талд орно. {companyMissing(s.company).length ? `Дутуу: ${companyMissing(s.company).join(", ")}.` : "Гэрээнд шаардлагатай мэдээлэл бүрэн."}</p>
-        <div className="adm-co-grid">
-          {COMPANY_FIELDS.map(([k, label, req]) => (
-            <label key={k}>{label}{req ? " *" : ""}
-              <input type="text" name={`c_${k}`} defaultValue={s.company?.[k] || ""} maxLength={200} disabled={!sup} />
-            </label>
-          ))}
-        </div>
-        {sup && <button className="adm-btn dark" style={{ justifySelf: "start" }}>Компанийн мэдээлэл хадгалах</button>}
-      </form>
 
-      <form action={updateMongolPost} className="adm-card adm-set" id="mongolpost">
-        <div className="adm-card-head"><b>Монгол шуудан</b></div>
-        <p className="adm-muted small">Маркетын хүргэлтийн үнийг Монгол шуудангийн албан ёсны тарифаар бөглөнө. Хоосон бол худалдан авагчид «тарифаар тооцно» гэж харагдана.</p>
+      <form action={updateUbcab} className="adm-card adm-set" id="ubcab">
+        <div className="adm-card-head"><b>UBCab хүргэлт</b></div>
+        <p className="adm-muted small">Маркет болон сэтгүүлийн биет хувийн хүргэлтийн үнийг UBCab-тай тохирсон тарифаар бөглөнө. Хоосон бол худалдан авагчид «тарифаар» гэж харагдана.</p>
+        <dl className="adm-ubcab">
+          <div><dt>Захиалга илгээх</dt><dd>{ubcabOn() ? <>Холбогдсон{ubcabTest() ? " · туршилтын сервер" : ""}</> : <>Холбогдоогүй. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулна уу</>}</dd></div>
+          {sup && <div><dt>Сервер</dt><dd><code>{apiUrl()}</code></dd></div>}
+          <div><dt>Төлөв хүлээн авах</dt><dd>{webhookOn() ? "Тохируулсан" : <>Тохируулаагүй. Vercel-д <code>UBCAB_WEBHOOK_SECRET</code> оруулна уу</>}</dd></div>
+          {sup && <div><dt>UBCab-д өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code> · толгой <code>{WEBHOOK_HEADER}</code></dd></div>}
+          <div><dt>Хаягийн API</dt><dd>{addressOn() ? "Холбогдсон" : "Холбогдоогүй (заавал биш)"}</dd></div>
+        </dl>
         <div className="adm-co-grid">
           {[["ub", "Улаанбаатар дотор, 1 кг хүртэл (₮)"], ["aimag", "Орон нутаг руу, 1 кг хүртэл (₮)"], ["perKg", "Нэмэлт кг тутам (₮)"], ["ubDays", "Хүргэх хугацаа, Улаанбаатар (өдөр)"], ["aimagDays", "Хүргэх хугацаа, орон нутаг (өдөр)"]].map(([k, label]) => (
             <label key={k}>{label}
-              <input type="text" inputMode="numeric" name={`mp_${k}`} defaultValue={s.mongolPost?.[k] || ""} maxLength={9} disabled={!sup} />
+              <input type="text" inputMode="numeric" name={`uc_${k}`} defaultValue={s.ubcab?.[k] || ""} maxLength={9} disabled={!sup} />
             </label>
           ))}
         </div>

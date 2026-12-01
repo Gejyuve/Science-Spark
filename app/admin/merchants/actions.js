@@ -8,7 +8,7 @@ import { realUser } from "@/lib/auth";
 import { loadSettings, saveSettings } from "@/lib/settings";
 import { loadMerchant, logStatus, notifyMerchant } from "@/lib/merchant";
 import { MERCHANT_STATUS, merchantName } from "@/lib/merchant-shared";
-import { companyReady, companyMissing } from "@/lib/company";
+import { companyReady, companyMissing, COMPANY_FIELDS } from "@/lib/company";
 import { ensureAgreement, getAgreement, hashContent } from "@/lib/merchant-agreement";
 
 // Мерчантыг зөвхөн супер админ шалгаж батална (Админ > Мерчант)
@@ -149,4 +149,16 @@ export async function signPlatform(formData) {
   refresh(id);
   revalidatePath("/merchant/agreement");
   back(path, "ok", `Гэрээ ${a.number} хүчин төгөлдөр боллоо`);
+}
+
+// Супер админ: платформыг эзэмшигч компанийн мэдээлэл (мерчантын гэрээ, тооцооны актад орно)
+export async function updateCompany(f) {
+  const me = await requireSuper();
+  const prev = await loadSettings();
+  const company = Object.fromEntries(COMPANY_FIELDS.map(([k]) => [k, String(f.get(`c_${k}`) || "").trim().replace(/\s+/g, " ").slice(0, 200)]));
+  await saveSettings({ ...prev, company });
+  const changed = COMPANY_FIELDS.filter(([k]) => (prev.company || {})[k] !== company[k]).map(([, l]) => l);
+  if (changed.length) await audit({ actorId: me.id, category: "settings", action: `Компанийн мэдээлэл өөрчилсөн: ${changed.join(", ")}` });
+  refresh();
+  back("/admin/merchants", "ok", changed.length ? "Компанийн мэдээлэл хадгалагдлаа" : "Өөрчлөлт алга");
 }
