@@ -92,7 +92,7 @@ export default async function AdminMerchant({ params, searchParams }) {
 
         <section className="adm-card">
           <div className="adm-card-head"><b>Гэрээ</b></div>
-          {missing.length > 0 && <p className="adm-muted">Гэрээ үүсгэхэд <Link href="/admin/settings#company">компанийн мэдээлэл</Link> дутуу: {missing.join(", ")}.</p>}
+          {missing.length > 0 && <p className="adm-muted">Гэрээ үүсгэхэд <Link href="/admin/merchants#company">компанийн мэдээлэл</Link> дутуу: {missing.join(", ")}.</p>}
           {agreements.length === 0 && <p className="adm-empty">{m.status === "approved" ? "Мерчант гэрээгээ нээгээгүй байна." : "Бүртгэл баталгаажсаны дараа гэрээ үүснэ."}</p>}
           <ul className="mca-banks">
             {agreements.map((g) => (
