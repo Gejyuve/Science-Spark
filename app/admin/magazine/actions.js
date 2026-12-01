@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { resolveLatLng } from "@/lib/pickup";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
@@ -188,9 +189,11 @@ export async function savePickup(f) {
   for (let i = 0; i < 40; i++) {
     if (!f.has(`pp_name_${i}`) || !one("name", i, 80)) continue;
     const map = one("map", i, 300);
-    pickupPoints.push({ name: one("name", i, 80), address: one("address", i, 200), hours: one("hours", i, 80), phone: one("phone", i, 40),
-      map: /^https:\/\//i.test(map) || /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(map) ? map : "" });
+    const ok = /^https:\/\//i.test(map) || /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(map);
+    pickupPoints.push({ name: one("name", i, 80), address: one("address", i, 200), hours: one("hours", i, 80), phone: one("phone", i, 40), map: ok ? map : "" });
   }
+  // Газрын зурагт харуулах координат (богино Google Maps холбоосыг дагаж тайлна)
+  await Promise.all(pickupPoints.map(async (p) => { const c = await resolveLatLng(p.map); if (c) Object.assign(p, c); }));
   await saveSettings({ ...(await loadSettings()), pickupPoints: pickupPoints.slice(0, 20) });
   await audit({ actorId: me.id, category: "settings", action: `Сэтгүүл очиж авах цэг хадгалсан (${pickupPoints.length})` });
   revalidatePath("/market", "layout");
