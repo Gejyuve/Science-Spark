@@ -8,7 +8,7 @@ import { loadProduct } from "@/lib/market";
 import { MERCHANT_TYPES } from "@/lib/merchant-shared";
 import { PRODUCT_STATUS, PARCEL_SIZES, needsPost, typesOf, fmtMnt } from "@/lib/market-shared";
 import Shell from "../../components/Shell";
-import MongolPost from "../MongolPost";
+import Delivery from "../Delivery";
 import Gallery from "../Gallery";
 import MagMock from "../MagMock";
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }) {
   return { title: "Маркет · Science Spark" };
 }
 
-// Бүтээгдэхүүний хуудас: зураг, үнэ, борлуулагчийн мэдээлэл, Монгол шуудангийн хүргэлт
+// Бүтээгдэхүүний хуудас: зураг, үнэ, борлуулагчийн мэдээлэл, UBCab хүргэлт
 export default async function ProductPage({ params, searchParams }) {
   const { id } = await params;
   const sp = await searchParams;
@@ -56,7 +56,7 @@ export default async function ProductPage({ params, searchParams }) {
             <b className="mk-price">{p.price ? fmtMnt(p.price) : "—"}</b>
             <p className={"mk-stock" + (soldOut ? " out" : "")}>{soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
             <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>
-            {post ? <MongolPost tariff={s.mongolPost || {}} weight={d.weight} compact /> : <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>Сайтаас болон и-мэйлээр хүлээн авна.</span></div>}
+            {post ? <Delivery tariff={s.ubcab || {}} weight={d.weight} compact /> : <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>Сайтаас болон и-мэйлээр хүлээн авна.</span></div>}
             {post && d.prep ? <p className="mc-note">Захиалгаас хойш {d.prep} өдөрт илгээнэ · {d.from}-аас</p> : null}
           </section>
         </div>

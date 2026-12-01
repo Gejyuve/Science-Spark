@@ -5,7 +5,10 @@ import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, displayName } from "@/lib/auth";
 import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, placeOrder, sendToCourier, notifySupers, courierOn } from "@/lib/magazine";
-import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS } from "@/lib/magazine-shared";
+import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, magDeliveryFee } from "@/lib/magazine-shared";
+import { loadSettings } from "@/lib/settings";
+import { inMongolia } from "@/lib/geo";
+import { reverseAddress } from "@/lib/ubcab";
 import { MN_CITIES } from "@/lib/profile";
 import { walletBalance, fmtMnt } from "@/lib/money";
 import { currentPeriod } from "@/lib/spark";
@@ -55,29 +58,44 @@ export async function orderPrint(formData) {
   const path = `/magazine/${issue.id}/order`;
   if (user.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const qty = Math.round(Number(formData.get("qty")));
-  const name = clean(formData.get("name"), 80);
+  const name = clean(formData.get("name"), 60);
+  const lastName = clean(formData.get("last_name"), 60);
   const phone = phoneOf(formData.get("phone"));
   const city = clean(formData.get("city"), 40);
   const district = clean(formData.get("district"), 60);
+  const khoroo = clean(formData.get("khoroo"), 60);
   const address = text(formData.get("address"), 400);
+  const pt = { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
   const note = text(formData.get("note"), 300);
   if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1–${MAX_ORDER_QTY} хооронд байна`);
   if (name.length < 2) go(path, "error", "Хүлээн авах хүний нэрийг бичнэ үү");
+  if (lastName.length < 1) go(path, "error", "Хүлээн авах хүний овгийг бичнэ үү");
   if (!phone) go(path, "error", "Утасны дугаараа 8 оронтойгоор бичнэ үү");
   if (!MN_CITIES.includes(city)) go(path, "error", "Хот, аймгаа сонгоно уу");
   if (city === "Улаанбаатар" && !UB_DISTRICTS.includes(district)) go(path, "error", "Дүүргээ сонгоно уу");
-  if (address.length < 8) go(path, "error", "Хороо, байр, орц, тоот зэргийг дэлгэрэнгүй бичнэ үү");
-  const total = qty * issue.print_price + issue.delivery_fee;
+  if (city !== "Улаанбаатар" && district.length < 2) go(path, "error", "Сумаа бичнэ үү");
+  if (khoroo.length < 1) go(path, "error", city === "Улаанбаатар" ? "Хороогоо бичнэ үү" : "Баг эсвэл сумын төвөө бичнэ үү");
+  if (address.length < 8) go(path, "error", "Байр, орц, давхар, тоот зэргийг дэлгэрэнгүй бичнэ үү");
+  if (!Number.isFinite(pt.lat) || !Number.isFinite(pt.lng) || !inMongolia(pt)) go(path, "error", "Газрын зураг дээр хүргүүлэх байршлаа тэмдэглэнэ үү");
+  const fee = magDeliveryFee((await loadSettings()).ubcab, city, qty, issue.delivery_fee);
+  const total = qty * issue.print_price + fee;
+  // Хуудсанд харуулсан дүнгээс өөр бол (тариф шинэчлэгдсэн г.м.) төлөхгүй, дахин харуулна
+  if (Number(formData.get("expect")) !== total) go(path, "error", `Хүргэлтийн үнэ шинэчлэгдсэн байна. Нийт дүн ${fmtMnt(total)} боллоо, шалгаад дахин захиална уу`);
   const bal = Number(await walletBalance(user.id));
   if (bal < total) go(path, "error", `Хэтэвчинд ${fmtMnt(total)} хэрэгтэй, танд ${fmtMnt(bal)} байна. Хэтэвчээ цэнэглээд дахин оролдоорой`);
-  const id = await placeOrder(user.id, issue, { qty, name, phone, city, district: city === "Улаанбаатар" ? district : district || null, address, note: note || null }, currentPeriod());
+  // UBCab-ийн хаягийн API холбогдсон бол цэгээс хаягийн нэр, шуудангийн кодыг авна (алдаа гарвал алгасна)
+  const ua = await reverseAddress(pt.lat, pt.lng);
+  const id = await placeOrder(user.id, issue, {
+    qty, fee, name, lastName, phone, city, district: district || null, khoroo, address, note: note || null,
+    lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,
+  }, currentPeriod());
   if (!id) go(path, "error", "Захиалж чадсангүй. Үлдэгдлээ шалгаад дахин оролдоно уу");
   // Хүргэлтийн систем холбогдсон бол шууд илгээнэ, үгүй бол редакц жагсаалтаас хүргэлтэд өгнө
   const sent = await sendToCourier(id);
   await notifySupers({ kind: "mag_order", actorId: user.id, note: `№${issue.number} · ${qty} хувь · ${city}${sent && sent !== "sent" ? " · хүргэлт рүү илгээж чадсангүй" : ""}`, magId: issue.id });
   revalidatePath("/magazine/mine");
   go("/magazine/mine", "ok", courierOn() && sent === "sent"
-    ? `Захиалга №${id} хүргэлтийн системд бүртгэгдлээ. Удахгүй хүргэгч тантай холбогдоно`
+    ? `Захиалга №${id} UBCab-ийн хүргэлтэд бүртгэгдлээ. Хүргэгч гарахад танд мэдэгдэл очно`
     : `Захиалга №${id} хүлээн авлаа. Редакц хүргэлтэд өгөхөд танд мэдэгдэл очно`);
 }
 

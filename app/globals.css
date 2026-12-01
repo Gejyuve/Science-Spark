@@ -4193,6 +4193,16 @@ a.as-row { text-decoration: none; }
 .mz-form .vd-opts label:not(.adm-check) { flex: 1 1 190px; }
 .mz-form input:not([type="radio"]):not([type="range"]), .mz-form select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
 .mz-form .mz-btn { align-self: flex-start; }
+.mz-pin { display: flex; flex-direction: column; gap: 6px; }
+.mz-pin-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.mz-pin-head i { color: var(--danger, #e5484d); font-style: normal; margin-left: 2px; }
+.mz-pin-me { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.mz-pin-map { position: relative; height: 280px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.mz-pin-map .mm-map { position: absolute; inset: 0; }
+.mz-pin > small { color: var(--muted); font-size: 12px; }
+.mz-pin > small.ok { color: var(--teal, #14b8a6); }
+.mz-ship { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 720px) { .mz-pin-map { height: 240px; } }
 .mz-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 13.5px; }
 .mz-total b { color: var(--ink); font-size: 20px; }
 .mz-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -4524,6 +4534,11 @@ a.as-row { text-decoration: none; }
 }
 .mc-page .mc-foot { position: static; box-shadow: none; }
 .adm-co-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px 14px; }
+.adm-ubcab { margin: 0 0 12px; display: grid; gap: 4px; font-size: 13px; }
+.adm-ubcab div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.adm-ubcab dt { color: var(--muted); }
+.adm-ubcab dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .adm-ubcab div { grid-template-columns: 1fr; gap: 0; } }
 
 /* Мерчантын гэрээ (ag-): гэрээний эх, баталгаажуулалт, A4 хэвлэлт */
 .ag-page .ag-doc { width: 100%; max-width: none; margin: 0; box-sizing: border-box; }
@@ -4564,7 +4579,7 @@ a.as-row { text-decoration: none; }
   .ss-tabs.four .ss-sell::before { display: none; }
 }
 
-/* Маркет (mk-): жагсаалт, бүтээгдэхүүн, байршуулах маягт, Монгол шуудан */
+/* Маркет (mk-): жагсаалт, бүтээгдэхүүн, байршуулах маягт, UBCab хүргэлт */
 .mk-page { display: flex; flex-direction: column; gap: 16px; }
 .mk-page .pf-card { border: 1px solid var(--border); border-radius: 14px; box-shadow: none; padding: 24px 26px; }
 .mk-page .pf-card h1 { margin: 0; font-size: 20px; color: var(--ink); }

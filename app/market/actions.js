@@ -73,7 +73,7 @@ async function readProduct(f, userId, strict, p = null) {
       if (!prep) e.prep = "Бэлтгэх хугацаагаа сонгоно уу";
     }
   }
-  const delivery = post ? { method: "mongol_post", weight, size, from, prep } : { method: "digital" };
+  const delivery = post ? { method: "ubcab", weight, size, from, prep } : { method: "digital" };
   return { e, row: { title, type, description, ids, price, stock, delivery, returnPolicy } };
 }
 
