@@ -115,7 +115,7 @@ async function Orders({ st }) {
               <div className="mz-order-top">
                 <b>№{o.id} · Сэтгүүл №{o.number} · {o.qty} хувь · {fmtMnt(o.total)}</b>
                 <Chip tone={ORDER_STATUS[o.status]?.[1]}>{ORDER_STATUS[o.status]?.[0]}</Chip>
-                <small>{when(o.created_at)} · захиалсан: {who(o)}</small>
+                <small>{when(o.created_at)} · захиалсан: {o.user_id ? who(o) : "зочин (бүртгэлгүй)"} · {o.paid_via === "qpay" ? "QPay" : "хэтэвч"}{o.unit_price && o.unit_price < o.total ? ` · нэгж ${fmtMnt(o.unit_price)}` : ""}</small>
               </div>
               <div className="mz-addr">
                 <span><small>Хүлээн авагч</small><b>{[o.last_name, o.name].filter(Boolean).join(" ")}</b><a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a></span>
@@ -130,7 +130,7 @@ async function Orders({ st }) {
                 {(o.status === "paid" || o.status === "sent") && <button className="adm-btn teal" name="act" value="delivered">Хүргэгдсэн</button>}
                 {courierOn() && o.status !== "cancelled" && o.status !== "delivered" && <button className="adm-btn" name="act" value="courier">{o.courier_status === "sent" ? "UBCab руу дахин илгээх" : "UBCab руу илгээх"}</button>}
                 <button className="adm-btn" name="act" value="note">Тэмдэглэл хадгалах</button>
-                {(o.status === "paid" || o.status === "sent") && <button className="adm-btn danger" name="act" value="cancel">Цуцалж мөнгө буцаах</button>}
+                {(o.status === "paid" || o.status === "sent") && <button className="adm-btn danger" name="act" value="cancel">{o.user_id ? "Цуцалж мөнгө буцаах" : "Цуцлах (мөнгийг гараар буцаана)"}</button>}
               </div>
             </form>
           ))}

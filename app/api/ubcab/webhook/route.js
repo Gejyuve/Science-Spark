@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { ensureSchema } from "@/lib/db";
 import { notify } from "@/lib/notify";
-import { notifySupers } from "@/lib/magazine";
+import { notifySupers, awardOrderSpark } from "@/lib/magazine";
 import { applyStatus, shipLabel, WEBHOOK_HEADER } from "@/lib/ubcab";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +33,7 @@ export async function POST(req) {
       await notify({ userId: o.user_id, kind: "mag_order_sent", note: who ? `${label} · хүргэгч ${who}` : label, magId: o.issue_id });
     } else if (st === "DELIVERED" || st === "PICKED_UP") {
       await notify({ userId: o.user_id, kind: "mag_order_done", note: label, magId: o.issue_id });
+      await awardOrderSpark(o.id);
     } else if (st === "DELIVERY_FAILED" || st === "DELIVERY_FAILED_RETURN") {
       const why = shipLabel(st, body.description);
       await notify({ userId: o.user_id, kind: "mag_order_fail", note: `${label} · ${why}`, magId: o.issue_id });

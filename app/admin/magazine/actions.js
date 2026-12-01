@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
 import { notify } from "@/lib/notify";
-import { notifyNewIssue, refundOrder, sendToCourier, deletePages } from "@/lib/magazine";
+import { notifyNewIssue, refundOrder, sendToCourier, deletePages, awardOrderSpark } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { currentPeriod } from "@/lib/spark";
 
@@ -142,9 +142,10 @@ export async function orderAction(formData) {
     if (!r) back(path, "error", "Энэ захиалгыг цуцлах боломжгүй");
     if (note) await sql`UPDATE magazine_orders SET staff_note = ${note} WHERE id = ${id}`;
     await notify({ userId: o.user_id, kind: "mag_order_cancel", actorId: me.id, note: label, magId: o.issue_id });
+    // Зочин (бүртгэлгүй, QPay-ээр төлсөн): хэтэвч байхгүй тул мөнгийг редакц утсаар холбогдож гараар буцаана
     await audit({ actorId: me.id, category: "settings", action: "Сэтгүүлийн захиалга цуцалж мөнгө буцаасан", targetType: "magazine_order", targetId: id, targetLabel: label });
     refresh();
-    back(path, "ok", `${label} цуцалж, мөнгийг хэтэвчинд буцаалаа`);
+    back(path, "ok", o.user_id ? `${label} цуцалж, мөнгийг хэтэвчинд буцаалаа` : `${label} цуцаллаа. Зочин тул ${o.phone} дугаараар холбогдож ${o.total.toLocaleString("en-US")}₮-ийг гараар буцаана уу`);
   }
   const next = act === "sent" ? "sent" : act === "delivered" ? "delivered" : null;
   if (!next) {
@@ -156,6 +157,7 @@ export async function orderAction(formData) {
                         WHERE id = ${id} AND status IN ('paid', 'sent') AND status <> ${next} RETURNING id`;
   if (!u) back(path, "error", "Төлөв өөрчлөх боломжгүй");
   await notify({ userId: o.user_id, kind: next === "sent" ? "mag_order_sent" : "mag_order_done", actorId: me.id, note: label, magId: o.issue_id });
+  if (next === "delivered") await awardOrderSpark(id);
   refresh();
   back(path, "ok", next === "sent" ? `${label} хүргэлтэд гарлаа` : `${label} хүргэгдлээ`);
 }
