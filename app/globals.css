@@ -4261,8 +4261,8 @@ a.as-row { text-decoration: none; }
 @media (max-width: 720px) { .mz-head .mz-3d { width: 56%; justify-self: center; } .mz-head.small .mz-3d { width: 100%; margin: 2px 4px 10px 8px; } }
 
 /* Сэтгүүлийн үзэсгэлэн: агаарт хөвж буй, чирж эргүүлдэг 3D дугаарууд */
-/* Арын зураг: ESA/Hubble & NASA — «A Hubble Sky Full of Stars», бөмбөрцөг бөөгнөрөл NGC 4833 (images.nasa.gov, GSFC_20171208_Archive_e000256) */
-.mzs { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, rgba(4, 6, 16, .62), rgba(4, 6, 16, .5) 45%, rgba(4, 6, 16, .88)), url(/magazine/space-bg.webp) center / cover no-repeat, #0b1020; color: #e2e8f0; box-shadow: var(--card-shadow); }
+/* Арын зураг: ESA/Hubble & NASA — «Hubble Sees a Legion of Galaxies» (images.nasa.gov, GSFC_20171208_Archive_e000394) */
+.mzs { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, rgba(4, 6, 16, .35), rgba(4, 6, 16, .2) 45%, rgba(4, 6, 16, .8)), url(/magazine/space-bg.webp) center / cover no-repeat, #0b1020; color: #e2e8f0; box-shadow: var(--card-shadow); }
 .mzs::before { content: ""; position: absolute; inset: auto -20% -40% -20%; height: 60%; background: radial-gradient(50% 50% at 50% 50%, rgba(19, 184, 166, .22), transparent 70%); pointer-events: none; }
 /* Анивчих одод: олон жижиг од зөөлөн анивчина, хааяа нэг нь туяа цацруулж гэрэлтэнэ */
 .mzs-sky { position: absolute; inset: 0; pointer-events: none; }
