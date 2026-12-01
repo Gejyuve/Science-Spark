@@ -15,7 +15,7 @@ import { currentPeriod } from "@/lib/spark";
 
 const clean = (v, n) => String(v || "").trim().replace(/\s+/g, " ").slice(0, n);
 const text = (v, n) => String(v || "").trim().slice(0, n);
-const go = (path, key, msg, hash = "") => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}${hash}`);
+const go = (path, key, msg, hash = path.startsWith("/market/") ? "#order" : "") => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}${hash}`);
 // Монгол утасны дугаар: 8 оронтой (зай, зураас, +976-ийг хасна)
 const phoneOf = (v) => {
   const d = String(v || "").replace(/[\s\-()]/g, "").replace(/^\+?976/, "");
@@ -57,7 +57,9 @@ export async function orderPrint(formData) {
   await ensureSchema();
   const issue = await getIssue(formData.get("iid"), user);
   if (!issue || issue.status !== "published" || !issue.print_price) redirect("/");
-  const path = `/magazine/${issue.id}/order`;
+  // Маркетын бүтээгдэхүүний хуудаснаас захиалсан бол алдааг тэнд нь харуулна
+  const back = String(formData.get("back") || "");
+  const path = /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const pay = user && formData.get("pay") === "wallet" ? "wallet" : "qpay";
   const qty = Math.round(Number(formData.get("qty")));

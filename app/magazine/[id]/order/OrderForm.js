@@ -16,7 +16,7 @@ function Submit({ total, label }) {
   return <button className="mz-btn" disabled={pending}>{pending ? <Spark mono size={16} /> : null}{label || `${mnt(total)} төлж захиалах`}</button>;
 }
 
-export default function OrderForm({ issueId, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
+export default function OrderForm({ issueId, back, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(init.city || "Улаанбаатар");
   const fee = magDeliveryFee(tariff, city, qty, oldFee);
@@ -32,6 +32,7 @@ export default function OrderForm({ issueId, price, member, qpay, tariff, oldFee
   return (
     <form action={orderPrint} className="ss-card mz-form">
       <input type="hidden" name="iid" value={issueId} />
+      {back && <input type="hidden" name="back" value={back} />}
       <input type="hidden" name="expect" value={total} />
       <input type="hidden" name="pay" value={way} />
       <div className="vd-opts">
