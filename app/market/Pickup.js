@@ -29,7 +29,7 @@ export default function Pickup({ points = [], className = "mc-btn ghost mk-cta" 
         <div className="tm-overlay" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="tm-modal mk-pick" role="dialog" aria-modal="true" aria-labelledby="mk-pick-h">
             <div className="mk-pick-head">
-              <h2 id="mk-pick-h">Очиж авах газрууд</h2>
+              <h2 id="mk-pick-h">Очиж авах боломжтой газрууд</h2>
               <button type="button" className="mk-pick-x" onClick={() => setOpen(false)} aria-label="Хаах">×</button>
             </div>
             {points.length === 0 ? (
