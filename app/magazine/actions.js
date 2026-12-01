@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, displayName } from "@/lib/auth";
 import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, placeOrder, sendToCourier, notifySupers, courierOn } from "@/lib/magazine";
-import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, magDeliveryFee } from "@/lib/magazine-shared";
+import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee } from "@/lib/magazine-shared";
 import { loadSettings } from "@/lib/settings";
 import { inMongolia } from "@/lib/geo";
 import { reverseAddress } from "@/lib/ubcab";
@@ -62,7 +62,8 @@ export async function orderPrint(formData) {
   const lastName = clean(formData.get("last_name"), 60);
   const phone = phoneOf(formData.get("phone"));
   const city = clean(formData.get("city"), 40);
-  const district = clean(formData.get("district"), 60);
+  // Аймагт: дүүргийн оронд аймгийн төв (сум руу хүргэхгүй)
+  const district = city === "Улаанбаатар" ? clean(formData.get("district"), 60) : AIMAG_CENTERS[city] || "";
   const khoroo = clean(formData.get("khoroo"), 60);
   const address = text(formData.get("address"), 400);
   const pt = { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
@@ -73,8 +74,7 @@ export async function orderPrint(formData) {
   if (!phone) go(path, "error", "Утасны дугаараа 8 оронтойгоор бичнэ үү");
   if (!MN_CITIES.includes(city)) go(path, "error", "Хот, аймгаа сонгоно уу");
   if (city === "Улаанбаатар" && !UB_DISTRICTS.includes(district)) go(path, "error", "Дүүргээ сонгоно уу");
-  if (city !== "Улаанбаатар" && district.length < 2) go(path, "error", "Сумаа бичнэ үү");
-  if (khoroo.length < 1) go(path, "error", city === "Улаанбаатар" ? "Хороогоо бичнэ үү" : "Баг эсвэл сумын төвөө бичнэ үү");
+  if (khoroo.length < 1) go(path, "error", city === "Улаанбаатар" ? "Хороогоо бичнэ үү" : "Аймгийн төвийн багаа бичнэ үү");
   if (address.length < 8) go(path, "error", "Байр, орц, давхар, тоот зэргийг дэлгэрэнгүй бичнэ үү");
   if (!Number.isFinite(pt.lat) || !Number.isFinite(pt.lng) || !inMongolia(pt)) go(path, "error", "Газрын зураг дээр хүргүүлэх байршлаа тэмдэглэнэ үү");
   const fee = magDeliveryFee((await loadSettings()).ubcab, city, qty, issue.delivery_fee);

@@ -7,7 +7,7 @@ import Spark from "../../../components/Spark";
 import { useFormStatus } from "react-dom";
 import PinMap from "./PinMap";
 import { CITY_CENTER } from "@/lib/geo";
-import { magDeliveryFee } from "@/lib/magazine-shared";
+import { magDeliveryFee, AIMAG_CENTERS } from "@/lib/magazine-shared";
 
 const mnt = (n) => `${Math.round(n).toLocaleString("en-US")}₮`;
 
@@ -53,13 +53,14 @@ export default function OrderForm({ issueId, price, tariff, oldFee, wallet, maxQ
             </select>
           </label>
         ) : (
-          <label><span>Сум</span><input key={city} name="district" defaultValue={same ? init.district || "" : ""} maxLength={60} required placeholder="Жишээ: Эрдэнэбулган" /></label>
+          <label><span>Аймгийн төв</span><input key={city} value={AIMAG_CENTERS[city] || ""} readOnly className="mz-ro" /></label>
         )}
-        <label><span>{ub ? "Хороо" : "Баг"}</span><input key={"k" + city} name="khoroo" defaultValue={same ? init.khoroo || "" : ""} maxLength={60} required placeholder={ub ? "Жишээ: 1-р хороо" : "Жишээ: 2-р баг эсвэл сумын төв"} /></label>
+        <label><span>{ub ? "Хороо" : "Баг"}</span><input key={"k" + city} name="khoroo" defaultValue={same ? init.khoroo || "" : ""} maxLength={60} required placeholder={ub ? "Жишээ: 1-р хороо" : "Жишээ: 3-р баг"} /></label>
       </div>
+      {!ub && <p className="mz-fine">Орон нутагт сэтгүүлийг зөвхөн аймгийн төв ({AIMAG_CENTERS[city]}) дотор хүргэнэ. Сум руу хүргэхгүй.</p>}
       <PinMap key={city} center={CITY_CENTER[city] || CITY_CENTER["Улаанбаатар"]} init={pin} />
-      <label className="vd-f"><span>Дэлгэрэнгүй хаяг</span>
-        <textarea name="address" className="vd-in" rows={3} maxLength={400} required defaultValue={same ? init.address || "" : ""} placeholder="Хороолол, байр, орц, давхар, тоот. Хүргэгч олоход хялбар байхаар бичнэ үү" />
+      <label className="vd-f"><span>{ub ? "Дэлгэрэнгүй хаяг" : `${AIMAG_CENTERS[city] || "Аймгийн төв"} доторх дэлгэрэнгүй хаяг`}</span>
+        <textarea name="address" className="vd-in" rows={3} maxLength={400} required defaultValue={same ? init.address || "" : ""} placeholder={ub ? "Хороолол, байр, орц, давхар, тоот. Хүргэгч олоход хялбар байхаар бичнэ үү" : "Гудамж, хороолол, байр, орц, давхар, тоот, ойролцоох тодорхой газар (дэлгүүр, сургууль гэх мэт)"} />
       </label>
       <label className="vd-f"><span>Нэмэлт тайлбар</span>
         <input name="note" className="vd-in" maxLength={300} placeholder="Жишээ: оройн 18 цагаас хойш хүргэнэ үү (заавал биш)" />
@@ -71,7 +72,7 @@ export default function OrderForm({ issueId, price, tariff, oldFee, wallet, maxQ
       </div>
       {!enough && <Link href="/wallet?topup=1" className="mz-btn">💳 Хэтэвч цэнэглэх (QPay) · {mnt(total - wallet)} дутуу</Link>}
       <Submit total={total} enough={enough} />
-      <p className="mz-fine">Сэтгүүлийг UBCab хот дотор болон орон нутагт хүргэнэ. Төлбөр төлөгдмөгц захиалга UBCab-д бүртгэгдэж, хүргэгч гарах, хүргэгдэх үед танд мэдэгдэл очно. Хүргэлт эхлээгүй бол редакц цуцалж, мөнгийг хэтэвчинд тань буцаана.</p>
+      <p className="mz-fine">Сэтгүүлийг UBCab Улаанбаатар хот болон аймгийн төвүүдэд хүргэнэ. Төлбөр төлөгдмөгц захиалга UBCab-д бүртгэгдэж, хүргэгч гарах, хүргэгдэх үед танд мэдэгдэл очно. Хүргэлт эхлээгүй бол редакц цуцалж, мөнгийг хэтэвчинд тань буцаана.</p>
     </form>
   );
 }
