@@ -10,8 +10,6 @@ import { CITY_CENTER } from "@/lib/geo";
 import { magDeliveryFee, AIMAG_CENTERS } from "@/lib/magazine-shared";
 import Pickup from "../../../market/Pickup";
 
-const mnt = (n) => `${Math.round(n).toLocaleString("en-US")}₮`;
-
 function Submit({ label }) {
   const { pending } = useFormStatus();
   return <button className="mz-btn" disabled={pending}>{pending ? <Spark mono size={16} /> : null}{label}</button>;
@@ -81,8 +79,7 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
       </div>
       {perks && (
         <p className="mz-perk-line">
-          Бүртгүүлбэл {perks.pct}% хямд ({mnt(perks.member)}), дараагийн дугааруудад ч {perks.pct}%, хүргэгдмэгц +{perks.spark} оч, буцаалт хэтэвчинд.
-          <Link href="/login" className="mz-perk-btn">Бүртгүүлэх</Link>
+          Бүртгүүлж захиалбал {perks.pct}% хямдрал +{perks.spark} оч авах боломжтой.
         </p>
       )}
     </form>
