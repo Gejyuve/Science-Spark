@@ -72,7 +72,16 @@ export async function saveMarketSetup(f) {
   const seller = String(f.get("seller") || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Unread Media";
   // Нэр өөрчилсөн ангиллын бүтээгдэхүүнийг шинэ нэр рүү шилжүүлнэ
   for (const [a, b] of renames) await sql`UPDATE products SET type = ${b}, updated_at = now() WHERE type = ${a}`;
-  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: seller });
+  // Очиж авах цэгүүд
+  const one = (k, i, n) => String(f.get(`pp_${k}_${i}`) || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const pickupPoints = [];
+  for (let i = 0; i < 40; i++) {
+    if (!f.has(`pp_name_${i}`) || !one("name", i, 80)) continue;
+    const map = one("map", i, 300);
+    pickupPoints.push({ name: one("name", i, 80), address: one("address", i, 200), hours: one("hours", i, 80), phone: one("phone", i, 40),
+      map: /^https:\/\//i.test(map) || /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(map) ? map : "" });
+  }
+  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: seller, pickupPoints: pickupPoints.slice(0, 20) });
   await audit({ actorId: me.id, category: "settings", action: `Маркетын ангилал, борлуулагч хадгалсан (${types.length} ангилал)` });
   revalidatePath("/market", "layout");
   redirect(`${path}?st=setup&ok=${encodeURIComponent("Хадгалагдлаа")}`);

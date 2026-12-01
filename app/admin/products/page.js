@@ -108,6 +108,19 @@ function Setup({ s }) {
           </div>
         ))}
       </div>
+      <div className="adm-card-head"><b>Очиж авах цэгүүд</b></div>
+      <p className="adm-muted small">Сэтгүүлийн хуудасны «Очиж авах» товчоор харагдана. Нэрийг арилгавал цэг устна. Газрын зурагт Google Maps-ын холбоос эсвэл «47.918, 106.917» гэж бичнэ.</p>
+      <div className="mka-points">
+        {[...(s.pickupPoints || []), ...Array.from({ length: 2 }, () => ({}))].map((pt, i) => (
+          <div key={i} className="mka-point">
+            <input name={`pp_name_${i}`} defaultValue={pt.name || ""} maxLength={80} placeholder="Нэр (жишээ: Номын их дэлгүүр)" />
+            <input name={`pp_address_${i}`} defaultValue={pt.address || ""} maxLength={200} placeholder="Хаяг" />
+            <input name={`pp_hours_${i}`} defaultValue={pt.hours || ""} maxLength={80} placeholder="Цагийн хуваарь" />
+            <input name={`pp_phone_${i}`} defaultValue={pt.phone || ""} maxLength={40} placeholder="Утас" />
+            <input name={`pp_map_${i}`} defaultValue={pt.map || ""} maxLength={300} placeholder="Газрын зураг" />
+          </div>
+        ))}
+      </div>
       <button className="adm-btn dark" style={{ justifySelf: "start" }}>Хадгалах</button>
     </form>
   );

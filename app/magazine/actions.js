@@ -63,8 +63,9 @@ export async function orderPrint(formData) {
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const pay = user && formData.get("pay") === "wallet" ? "wallet" : "qpay";
   const qty = Math.round(Number(formData.get("qty")));
-  const name = clean(formData.get("name"), 60);
-  const lastName = clean(formData.get("last_name"), 60);
+  // Гишүүний нэрийг профайлаас авна (маягтад асуухгүй)
+  const name = user ? clean(user.first_name, 60) : clean(formData.get("name"), 60);
+  const lastName = user ? clean(user.surname || user.initial, 60) : clean(formData.get("last_name"), 60);
   const phone = phoneOf(formData.get("phone"));
   const city = clean(formData.get("city"), 40);
   // Аймагт: дүүргийн оронд аймгийн төв (сум руу хүргэхгүй)
@@ -74,8 +75,8 @@ export async function orderPrint(formData) {
   const pt = { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
   const note = text(formData.get("note"), 300);
   if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1–${MAX_ORDER_QTY} хооронд байна`);
-  if (name.length < 2) go(path, "error", "Хүлээн авах хүний нэрийг бичнэ үү");
-  if (lastName.length < 1) go(path, "error", "Хүлээн авах хүний овгийг бичнэ үү");
+  if (!user && name.length < 2) go(path, "error", "Хүлээн авах хүний нэрийг бичнэ үү");
+  if (!user && lastName.length < 1) go(path, "error", "Хүлээн авах хүний овгийг бичнэ үү");
   if (!phone) go(path, "error", "Утасны дугаараа 8 оронтойгоор бичнэ үү");
   if (!MN_CITIES.includes(city)) go(path, "error", "Хот, аймгаа сонгоно уу");
   if (city === "Улаанбаатар" && !UB_DISTRICTS.includes(district)) go(path, "error", "Дүүргээ сонгоно уу");

@@ -19,10 +19,9 @@ export default async function OrderSection({ user, issue, back, error }) {
   const pct = Math.round(MEMBER_DISCOUNT * 100);
   return (
     <section className="mz-order-sec" id="order">
-      <h2>Захиалах</h2>
       {error && <p className="adm-flash bad">{error}</p>}
       {!user && (
-        <div className="ss-card mz-perks">
+        <div className="mz-perks">
           <b>Бүртгүүлээд захиалбал</b>
           <ul>
             <li>Энэ дугаарыг {pct}% хөнгөлөлттэй: {fmtMnt(unitPrice(issue, true))}</li>
@@ -30,12 +29,13 @@ export default async function OrderSection({ user, issue, back, error }) {
             <li>Сэтгүүл хүргэгдмэгц +{ORDER_SPARK} оч</li>
             <li>Цуцлагдвал мөнгө тань хэтэвчинд шууд буцна</li>
           </ul>
-          <Link href="/login" className="mz-btn ghost">Нэвтрэх, бүртгүүлэх</Link>
+          <Link href="/login" className="mz-btn">Бүртгүүлэх</Link>
         </div>
       )}
       <OrderForm
         issueId={issue.id}
         back={back}
+        readHref={issue.pages > 0 ? `/magazine/${issue.id}#read` : null}
         price={unitPrice(issue, !!user)}
         member={!!user}
         qpay={directPayOn()}
