@@ -4212,6 +4212,7 @@ a.as-row { text-decoration: none; }
 .mz-kind small { color: var(--muted); font-size: 12.5px; }
 .mz-kind.on { border-color: #7c3aed; background: rgba(124, 58, 237, .08); box-shadow: 0 0 0 1px #7c3aed; }
 .mz-list { display: flex; flex-direction: column; gap: 10px; }
+.mz-ro { background: var(--surface-2) !important; color: var(--muted) !important; cursor: default; }
 .mz-row { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; }
 .mz-row b { color: var(--ink); font-size: 14.5px; }
 .mz-row small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
