@@ -1,4 +1,5 @@
 import { displayName } from "@/lib/auth";
+import { withCoords } from "@/lib/pickup";
 import { sql } from "@/lib/db";
 import { directPayOn } from "@/lib/magazine";
 import { MAX_ORDER_QTY, UB_DISTRICTS, MEMBER_DISCOUNT, ORDER_SPARK, unitPrice } from "@/lib/magazine-shared";
@@ -23,7 +24,7 @@ export default async function OrderSection({ user, issue, back, error }) {
         issueId={issue.id}
         back={back}
         readHref={issue.pages > 0 ? `/magazine/${issue.id}#read` : null}
-        points={s.pickupPoints || []}
+        points={withCoords(s.pickupPoints || [])}
         perks={user ? null : { pct, member: unitPrice(issue, true), spark: ORDER_SPARK }}
         price={unitPrice(issue, !!user)}
         member={!!user}

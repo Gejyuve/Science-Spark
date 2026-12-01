@@ -4733,13 +4733,13 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mk-mp-logo { border-radius: 10px; object-fit: cover; flex: none; }
 .mk-mp-rows dd small { display: block; margin-top: 2px; }
 .mk-view .mk-mp { margin: 0; }
-.mk-pick { max-width: 520px; }
+.mk-pick { max-width: 640px; max-height: calc(100vh - 32px); overflow-y: auto; }
 .mk-pick-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .mk-pick-head h2 { margin: 0; font-size: 18px; }
 .mk-pick-x { border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; }
 .mk-pick-empty { color: var(--muted); }
 .mk-pick-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.mk-pick-list li { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; }
+.mk-pick-list li { scroll-margin: 8px; transition: border-color .15s, background .15s; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; }
 .mk-pick-list small { color: var(--muted); font-size: 12.5px; }
 .mk-pick-map { color: #0f8f84; font-size: 13px; font-weight: 600; }
 /* Захиалгын хэсэг: өнгөлөг хайрцаг */
@@ -4753,3 +4753,18 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mk-pick-list small a { color: inherit; }
 .mk-kind { align-self: flex-start; padding: 3px 10px; border: 1px solid #0f8f84; border-radius: 999px; color: #0f8f84; font-size: 12px; font-weight: 600; }
 .mz-perk-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+/* «Очиж авах» газрын зураг (клубийн газрын зурагтай ижил загвар) */
+.mk-pick-mapbox { height: 300px; margin-top: 14px; }
+.mk-pick-list li.geo { cursor: pointer; }
+.mk-pick-list li.geo:hover { border-color: #5bd6c8; }
+.mk-pick-list li.on { border-color: #00a89b; background: rgba(0, 168, 155, .07); box-shadow: inset 0 0 0 1px #00a89b; }
+.mk-pin { width: 40px; height: 40px; }
+.mk-pin img { width: 40px; height: 40px; }
+.mk-pin .cm-glow { width: 72px; height: 72px; }
+.mk-pin .cm-city { top: 42px; }
+.mk-pin.on { z-index: 2; }
+.mk-pin.on img { transform: scale(1.18); }
+.mk-pin.on .cm-city { color: #5bf0dc; }
+.mka-pt-st { grid-column: 1 / -1; color: #b7791f; font-size: 12px; }
+.mka-pt-st.ok { color: #0f8f84; }
+@media (max-width: 720px) { .mk-pick-mapbox { height: 230px; } }

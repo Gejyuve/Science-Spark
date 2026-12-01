@@ -198,6 +198,7 @@ async function Pickup() {
             <input name={`pp_hours_${i}`} defaultValue={pt.hours || ""} maxLength={80} placeholder="Цагийн хуваарь" />
             <input name={`pp_phone_${i}`} defaultValue={pt.phone || ""} maxLength={40} placeholder="Утас" />
             <input name={`pp_map_${i}`} defaultValue={pt.map || ""} maxLength={300} placeholder="Газрын зураг" />
+            {pt.name && <small className={"mka-pt-st" + (pt.lat != null ? " ok" : "")}>{pt.lat != null ? `📍 Газрын зураг дээр харагдана (${pt.lat}, ${pt.lng})` : "Байршил олдсонгүй: Google Maps-ын холбоос эсвэл «47.918, 106.917» гэж бичвэл газрын зураг дээр гарна"}</small>}
           </div>
         ))}
       </div>
