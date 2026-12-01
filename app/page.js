@@ -116,7 +116,7 @@ export default async function Home({ searchParams }) {
   const mag = latest ? await showcaseData(user).catch(() => null) : null;
   return (
     <Shell user={user} active={qa ? "qa" : top ? "top" : rand ? "rand" : "/"} compose={["Асуулт", "share", "Бодрол", "Эвент", "Зарлал"].includes(compose) ? compose : null} composeError={error}>
-      {mag?.issues.length > 0 && <Showcase issues={mag.issues} loggedIn={!!user} wallet={mag.wallet} />}
+      {mag?.issues.length > 0 && <Showcase issues={mag.issues} />}
       {(
         <nav className="ss-filters" aria-label="Шүүлтүүр">
           <div className="ss-fscroll">
