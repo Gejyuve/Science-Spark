@@ -81,8 +81,8 @@ export default async function ProductPage({ params, searchParams }) {
           </section>
         )}
 
-        {post ? <Delivery tariff={s.ubcab || {}} weight={d.weight} /> : <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>Сайтаас болон и-мэйлээр хүлээн авна.</span></div>}
         {canOrder && <OrderSection user={user} issue={issue} back={`/market/${p.id}`} error={sp.error} />}
+        {post ? <Delivery tariff={s.ubcab || {}} weight={d.weight} /> : <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>Сайтаас болон и-мэйлээр хүлээн авна.</span></div>}
       </div>
     </Shell>
   );
