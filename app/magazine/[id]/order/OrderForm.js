@@ -8,6 +8,7 @@ import { useFormStatus } from "react-dom";
 import PinMap from "./PinMap";
 import { CITY_CENTER } from "@/lib/geo";
 import { magDeliveryFee, AIMAG_CENTERS } from "@/lib/magazine-shared";
+import Pickup from "../../../market/Pickup";
 
 const mnt = (n) => `${Math.round(n).toLocaleString("en-US")}₮`;
 
@@ -17,7 +18,7 @@ function Submit({ label }) {
 }
 
 // Захиалгын маягт. Гишүүнд овог, нэр асуухгүй (профайлаас авна). «Захиалах» дармагц нийт үнэ, төлөх арга гарна.
-export default function OrderForm({ issueId, back, readHref, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
+export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
   const form = useRef(null);
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(init.city || "Улаанбаатар");
@@ -87,6 +88,7 @@ export default function OrderForm({ issueId, back, readHref, price, member, qpay
         <div className="mz-acts">
           <button type="button" className="mz-btn" onClick={next}>Захиалах</button>
           {readHref && <Link href={readHref} className="mz-btn ghost">Онлайнаар унших</Link>}
+          {points && <Pickup points={points} className="mz-btn ghost" />}
         </div>
       ) : (
         <div className="mz-confirm">
@@ -119,12 +121,12 @@ export default function OrderForm({ issueId, back, readHref, price, member, qpay
           </div>
         </div>
       )}
-      <p className="mz-fine">
-        Төлбөр төлөгдмөгц захиалга UBCab-д бүртгэгдэж, хүргэгч тантай утсаар холбогдоно.
-        {member
-          ? " Хүргэлт эхлээгүй бол цуцалж, мөнгийг хэтэвчинд тань буцаана."
-          : " Төлбөрийн хуудасны холбоосыг хадгалаарай: захиалгын явцыг тэндээс харна."}
-      </p>
+      {perks && (
+        <p className="mz-perk-line">
+          Бүртгүүлбэл {perks.pct}% хямд ({mnt(perks.member)}), дараагийн дугааруудад ч {perks.pct}%, хүргэгдмэгц +{perks.spark} оч, буцаалт хэтэвчинд.
+          <Link href="/login" className="mz-perk-btn">Бүртгүүлэх</Link>
+        </p>
+      )}
     </form>
   );
 }

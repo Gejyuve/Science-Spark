@@ -4751,3 +4751,7 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mz-order-sec .mz-total { background: var(--surface-2); }
 :root[data-theme="dark"] .mz-order-sec { border-color: #1d4a46; background: linear-gradient(160deg, #0f2a29 0%, #10202e 60%, #221d14 100%); }
 .mk-pick-list small a { color: inherit; }
+.mk-kind { align-self: flex-start; padding: 3px 10px; border: 1px solid #0f8f84; border-radius: 999px; color: #0f8f84; font-size: 12px; font-weight: 600; }
+.mz-perk-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.mz-perk-btn { padding: 4px 12px; border-radius: 999px; background: #00a89b; color: #fff; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+.mz-perk-btn:hover { filter: brightness(.95); }

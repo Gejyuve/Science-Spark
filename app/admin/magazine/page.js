@@ -8,7 +8,8 @@ import { ISSUE_STATUS, ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND } from "@/lib/
 import { fmtMnt } from "@/lib/money";
 import Head, { Chip, Flash, Stat, who } from "../_c/Head";
 import { phoneFmt } from "../../magazine/Bits";
-import { orderAction, requestAction } from "./actions";
+import { orderAction, requestAction, savePickup } from "./actions";
+import { loadSettings } from "@/lib/settings";
 import NewIssue from "./NewIssue";
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
@@ -21,7 +22,7 @@ export default async function AdminMagazine({ searchParams }) {
   const { tab = "", ok, error, st = "" } = await searchParams;
   const [c] = await sql`SELECT (SELECT COUNT(*) FROM magazine_orders WHERE status = 'paid')::int AS orders,
                                (SELECT COUNT(*) FROM magazine_requests WHERE status = 'new')::int AS requests`;
-  const tabs = [["", "Дугаарууд"], ["orders", "Захиалга", c.orders || null], ["requests", "Хүсэлт", c.requests || null]];
+  const tabs = [["", "Дугаарууд"], ["orders", "Захиалга", c.orders || null], ["requests", "Хүсэлт", c.requests || null], ["pickup", "Очиж авах"]];
 
   return (
     <>
@@ -32,7 +33,7 @@ export default async function AdminMagazine({ searchParams }) {
         {tabs.map(([k, label, badge]) => <Link key={k} href={k ? `/admin/magazine?tab=${k}` : "/admin/magazine"} className={tab === k ? "on" : ""}>{label}{badge && <em className="mz-badge">{badge}</em>}</Link>)}
       </nav>
 
-      {tab === "orders" ? <Orders st={st} /> : tab === "requests" ? <Requests st={st} /> : <Issues />}
+      {tab === "orders" ? <Orders st={st} /> : tab === "requests" ? <Requests st={st} /> : tab === "pickup" ? <Pickup /> : <Issues />}
     </>
   );
 }
@@ -178,5 +179,29 @@ async function Requests({ st }) {
         </div>
       )}
     </>
+  );
+}
+
+// Сэтгүүл очиж авах цэгүүд: маркетын сэтгүүлийн хуудасны «Очиж авах» товчоор харагдана
+async function Pickup() {
+  const s = await loadSettings();
+  const pts = [...(s.pickupPoints || []), ...Array.from({ length: 3 }, () => ({}))];
+  return (
+    <form action={savePickup} className="adm-card adm-set">
+      <div className="adm-card-head"><b>Очиж авах цэгүүд</b></div>
+      <p className="adm-muted small">Сэтгүүл борлуулдаг газрууд. Нэрийг арилгавал цэг устна. Газрын зурагт Google Maps-ын холбоос эсвэл «47.918, 106.917» гэж бичнэ.</p>
+      <div className="mka-points">
+        {pts.map((pt, i) => (
+          <div key={i} className="mka-point">
+            <input name={`pp_name_${i}`} defaultValue={pt.name || ""} maxLength={80} placeholder="Нэр (жишээ: Номын их дэлгүүр)" />
+            <input name={`pp_address_${i}`} defaultValue={pt.address || ""} maxLength={200} placeholder="Хаяг" />
+            <input name={`pp_hours_${i}`} defaultValue={pt.hours || ""} maxLength={80} placeholder="Цагийн хуваарь" />
+            <input name={`pp_phone_${i}`} defaultValue={pt.phone || ""} maxLength={40} placeholder="Утас" />
+            <input name={`pp_map_${i}`} defaultValue={pt.map || ""} maxLength={300} placeholder="Газрын зураг" />
+          </div>
+        ))}
+      </div>
+      <button className="adm-btn dark" style={{ justifySelf: "start" }}>Хадгалах</button>
+    </form>
   );
 }

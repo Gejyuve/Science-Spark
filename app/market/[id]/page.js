@@ -14,7 +14,6 @@ import { getIssue } from "@/lib/magazine";
 import { unitPrice } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
 import { ClubAv } from "../../components/ClubBits";
-import Pickup from "../Pickup";
 
 export const dynamic = "force-dynamic";
 
@@ -62,13 +61,11 @@ export default async function ProductPage({ params, searchParams }) {
         <div className="mk-top">
           {p.issues?.length ? <div className="mk-gal mock"><MagMock issues={p.issues} big /></div> : <Gallery srcs={p.images} title={p.title} label={p.kind === "membership" ? `${p.months || 12} сар` : null} />}
           <section className="pf-card mk-buy">
-            <small className="mk-type">{p.type}</small>
+            <small className="mk-kind">{p.type}</small>
             <h1>{p.title}</h1>
             <b className="mk-price">{price ? fmtMnt(price) : "—"}</b>
             <p className={"mk-stock" + (soldOut ? " out" : "")}>{soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
-            {canOrder ? <a href="#order" className="mc-btn mk-cta">Захиалах</a> : !issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
-            {issue && issue.pages > 0 && <Link href={`/magazine/${issue.id}#read`} className="mc-btn ghost mk-cta">Онлайнаар унших</Link>}
-            {issue && <Pickup points={s.pickupPoints || []} />}
+            {!issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
             <Seller p={p} />
           </section>
         </div>

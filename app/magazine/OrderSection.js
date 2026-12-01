@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { displayName } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { directPayOn } from "@/lib/magazine";
@@ -20,22 +19,12 @@ export default async function OrderSection({ user, issue, back, error }) {
   return (
     <section className="mz-order-sec" id="order">
       {error && <p className="adm-flash bad">{error}</p>}
-      {!user && (
-        <div className="mz-perks">
-          <b>Бүртгүүлээд захиалбал</b>
-          <ul>
-            <li>Энэ дугаарыг {pct}% хөнгөлөлттэй: {fmtMnt(unitPrice(issue, true))}</li>
-            <li>Дараагийн дугааруудыг ч {pct}% хөнгөлөлттэй</li>
-            <li>Сэтгүүл хүргэгдмэгц +{ORDER_SPARK} оч</li>
-            <li>Цуцлагдвал мөнгө тань хэтэвчинд шууд буцна</li>
-          </ul>
-          <Link href="/login" className="mz-btn">Бүртгүүлэх</Link>
-        </div>
-      )}
       <OrderForm
         issueId={issue.id}
         back={back}
         readHref={issue.pages > 0 ? `/magazine/${issue.id}#read` : null}
+        points={s.pickupPoints || []}
+        perks={user ? null : { pct, member: unitPrice(issue, true), spark: ORDER_SPARK }}
         price={unitPrice(issue, !!user)}
         member={!!user}
         qpay={directPayOn()}

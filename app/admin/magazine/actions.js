@@ -8,6 +8,7 @@ import { notify } from "@/lib/notify";
 import { notifyNewIssue, refundOrder, sendToCourier, deletePages, awardOrderSpark } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { currentPeriod } from "@/lib/spark";
+import { loadSettings, saveSettings } from "@/lib/settings";
 
 // Сэтгүүлийг зөвхөн супер админ удирдана (Админ > Сэтгүүл)
 async function requireSuper() {
@@ -177,4 +178,21 @@ export async function requestAction(formData) {
   await notify({ userId: r.user_id, kind: next === "accepted" ? "mag_req_ok" : next === "declined" ? "mag_req_no" : "mag_req_done", actorId: me.id, note: reply, magId: r.issue_id });
   refresh();
   back(path, "ok", "Хүсэлтийн хариуг илгээлээ");
+}
+
+// Очиж авах цэгүүд (маркетын сэтгүүлийн хуудасны «Очиж авах» товч)
+export async function savePickup(f) {
+  const me = await requireSuper();
+  const one = (k, i, n) => String(f.get(`pp_${k}_${i}`) || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const pickupPoints = [];
+  for (let i = 0; i < 40; i++) {
+    if (!f.has(`pp_name_${i}`) || !one("name", i, 80)) continue;
+    const map = one("map", i, 300);
+    pickupPoints.push({ name: one("name", i, 80), address: one("address", i, 200), hours: one("hours", i, 80), phone: one("phone", i, 40),
+      map: /^https:\/\//i.test(map) || /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(map) ? map : "" });
+  }
+  await saveSettings({ ...(await loadSettings()), pickupPoints: pickupPoints.slice(0, 20) });
+  await audit({ actorId: me.id, category: "settings", action: `Сэтгүүл очиж авах цэг хадгалсан (${pickupPoints.length})` });
+  revalidatePath("/market", "layout");
+  back("/admin/magazine?tab=pickup", "ok", "Хадгалагдлаа");
 }
