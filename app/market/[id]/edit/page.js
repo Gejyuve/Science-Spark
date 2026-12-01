@@ -51,7 +51,7 @@ export default async function EditProduct({ params, searchParams }) {
           </div>
         </section>
         {editable ? (
-          <ProductForm p={p} tariff={s.mongolPost || {}} types={typesOf(s)} stage={p.platform ? "ready" : stage} canDraft={p.platform || p.status !== "published"} />
+          <ProductForm p={p} tariff={s.ubcab || {}} types={typesOf(s)} stage={p.platform ? "ready" : stage} canDraft={p.platform || p.status !== "published"} />
         ) : (
           <section className="pf-card"><p className="mc-note">Редакц шалгаж байна. Шийдвэр гармагц мэдэгдэл очно.</p></section>
         )}

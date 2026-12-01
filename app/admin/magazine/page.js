@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { requireSection } from "@/lib/admin";
 import { courierOn } from "@/lib/magazine";
+import { ubcabTest, shipLabel } from "@/lib/ubcab";
 import { ISSUE_STATUS, ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND } from "@/lib/magazine-shared";
 import { fmtMnt } from "@/lib/money";
 import Head, { Chip, Flash, Stat, who } from "../_c/Head";
@@ -100,8 +101,8 @@ async function Orders({ st }) {
     <>
       <p className={"adm-flash " + (courierOn() ? "ok" : "warn")}>
         {courierOn()
-          ? "Хүргэлтийн систем холбогдсон: захиалга бүр төлөгдмөгц шууд хүргэлтийн систем рүү илгээгдэнэ."
-          : <>Хүргэлтийн систем холбогдоогүй тул захиалга энд л ирнэ, танд мэдэгдэл очно. Хүргэлтийн компанитай гэрээ хийсэн бол Vercel-д <code>DELIVERY_WEBHOOK_URL</code> (болон шаардлагатай бол <code>DELIVERY_WEBHOOK_TOKEN</code>) нэмж холбоно.</>}
+          ? `UBCab холбогдсон${ubcabTest() ? " (туршилтын сервер)" : ""}: захиалга бүр төлөгдмөгц UBCab руу бүртгэгдэж, хүргэлтийн явц энд шинэчлэгдэнэ.`
+          : <>UBCab холбогдоогүй тул захиалга энд л ирнэ, танд мэдэгдэл очно. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулж холбоно (Тохиргоо &gt; UBCab хүргэлт).</>}
       </p>
       <nav className="vd-tabs" aria-label="Захиалгын төлөв">
         {ORDER_TABS.map(([k, l]) => <Link key={k} href={`/admin/magazine?tab=orders${k ? `&st=${k}` : ""}`} className={(st || "") === k ? "on" : ""}>{l}</Link>)}
@@ -117,16 +118,17 @@ async function Orders({ st }) {
                 <small>{when(o.created_at)} · захиалсан: {who(o)}</small>
               </div>
               <div className="mz-addr">
-                <span><small>Хүлээн авагч</small><b>{o.name}</b><a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a></span>
-                <span><small>Хаяг</small><b>{[o.city, o.district].filter(Boolean).join(", ")}</b>{o.address}</span>
+                <span><small>Хүлээн авагч</small><b>{[o.last_name, o.name].filter(Boolean).join(" ")}</b><a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a></span>
+                <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? ` · ${o.addr_label}` : ""}
+                  {o.lat != null && <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noopener">Газрын зураг</a>}</span>
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
-                {(o.courier_status || o.courier_ref) && <span><small>Хүргэлтийн систем</small>{o.courier_status === "sent" ? "Илгээсэн" : o.courier_status}{o.courier_ref ? ` · ${o.courier_ref}` : ""}</span>}
+                {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}</span>}
               </div>
               <div className="mz-order-acts">
                 <input name="staff_note" defaultValue={o.staff_note || ""} maxLength={300} placeholder="Хэрэглэгчид харагдах тэмдэглэл (хүргэгчийн утас г.м.)" />
                 {o.status === "paid" && <button className="adm-btn teal" name="act" value="sent">Хүргэлтэд өгсөн</button>}
                 {(o.status === "paid" || o.status === "sent") && <button className="adm-btn teal" name="act" value="delivered">Хүргэгдсэн</button>}
-                {courierOn() && o.status !== "cancelled" && o.status !== "delivered" && <button className="adm-btn" name="act" value="courier">Хүргэлтийн систем рүү илгээх</button>}
+                {courierOn() && o.status !== "cancelled" && o.status !== "delivered" && <button className="adm-btn" name="act" value="courier">{o.courier_status === "sent" ? "UBCab руу дахин илгээх" : "UBCab руу илгээх"}</button>}
                 <button className="adm-btn" name="act" value="note">Тэмдэглэл хадгалах</button>
                 {(o.status === "paid" || o.status === "sent") && <button className="adm-btn danger" name="act" value="cancel">Цуцалж мөнгө буцаах</button>}
               </div>

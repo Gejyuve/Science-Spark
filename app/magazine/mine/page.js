@@ -7,6 +7,7 @@ import { ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND } from "@/lib/magazine-share
 import { fmtMnt } from "@/lib/money";
 import Shell from "../../components/Shell";
 import PageHero from "../../components/PageHero";
+import { shipLabel } from "@/lib/ubcab";
 import { IssueMock, phoneFmt } from "../Bits";
 
 export const dynamic = "force-dynamic";
@@ -64,8 +65,9 @@ export default async function MyMagazine({ searchParams }) {
                 <div key={o.id} className="ss-card mz-row">
                   <span className={"adm-pill " + (ORDER_STATUS[o.status]?.[1] || "")}>{ORDER_STATUS[o.status]?.[0] || o.status}</span>
                   <b>Захиалга №{o.id} · №{o.number} дугаар · {o.qty} хувь · {fmtMnt(o.total)}</b>
-                  <small>{when(o.created_at)} · {o.name}, {phoneFmt(o.phone)} · {[o.city, o.district, o.address].filter(Boolean).join(", ")}</small>
-                  {o.courier_ref && <small>Хүргэлтийн дугаар: {o.courier_ref}</small>}
+                  <small>{when(o.created_at)} · {[o.last_name, o.name].filter(Boolean).join(" ")}, {phoneFmt(o.phone)} · {[o.city, o.district, o.khoroo, o.address].filter(Boolean).join(", ")}</small>
+                  {o.courier_ref && <small>UBCab хүргэлтийн дугаар: {o.courier_ref}{o.ship_status ? ` · ${shipLabel(o.ship_status, o.ship_desc)}` : ""}</small>}
+                  {o.status === "sent" && (o.driver?.name || o.driver?.phone) && <small>Хүргэгч: {o.driver.name}{o.driver.phone ? <> · <a href={`tel:${o.driver.phone}`}>{o.driver.phone}</a></> : null}</small>}
                   {o.staff_note && <small className="mz-reply">Редакц: {o.staff_note}</small>}
                 </div>
               ))}
