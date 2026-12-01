@@ -14,7 +14,7 @@ const ICON = {
   logic_ok: ["flag20", "ok"], logic_no: ["flag20", "gray"], complaint_ok: ["flag20", "ok"], complaint_no: ["flag20", "gray"],
   help_ok: ["help", "ok"], help_no: ["help", "gray"],
   video_ready: ["video", "ok"], video_error: ["video", "bad"], video_new: ["video", "ok"],
-  mag_new: ["magazine", "ok"], mag_order_sent: ["magazine", "ok"], mag_order_done: ["magazine", "ok"], mag_order_cancel: ["wallet", "gray"], mag_order_fail: ["magazine", "warn"], mag_ship_fail: ["magazine", "warn"],
+  mag_new: ["magazine", "ok"], mag_order_sent: ["magazine", "ok"], mag_order_done: ["magazine", "ok"], mag_order_paid: ["magazine", "ok"], mag_spark: ["pts", "ok"], mag_order_cancel: ["wallet", "gray"], mag_order_fail: ["magazine", "warn"], mag_ship_fail: ["magazine", "warn"],
   mag_req_ok: ["magazine", "ok"], mag_req_no: ["magazine", "gray"], mag_req_done: ["magazine", "ok"],
   welcome: ["pts", "ok"], email_ok: ["f_shield", "ok"], pw_changed: ["shield", "warn"],
   merchant_ok: ["f_shield", "ok"], merchant_fix: ["logic", "warn"], merchant_no: ["logic", "gray"], merchant_suspended: ["logic", "bad"],

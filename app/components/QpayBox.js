@@ -6,7 +6,7 @@ import Spark from "./Spark";
 
 // QPay-ийн QR, банкны апп-ын холбоосууд. Хэдэн секунд тутам төлөгдсөн эсэхийг асууж,
 // төлөгдмөгц onPaid дуудна (эсвэл хуудсыг шинэчилнэ).
-export default function QpayBox({ code, qpay, onPaid }) {
+export default function QpayBox({ code, qpay, onPaid, statusUrl = "/api/qpay/status" }) {
   const router = useRouter();
   const [status, setStatus] = useState("pending");
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function QpayBox({ code, qpay, onPaid }) {
     const tick = async () => {
       if (stop) return;
       try {
-        const r = await fetch(`/api/qpay/status?code=${encodeURIComponent(code)}`, { cache: "no-store" });
+        const r = await fetch(`${statusUrl}?code=${encodeURIComponent(code)}`, { cache: "no-store" });
         const j = await r.json();
         if (j.status && j.status !== "pending") {
           setStatus(j.status);

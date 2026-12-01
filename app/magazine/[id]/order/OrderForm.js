@@ -11,13 +11,12 @@ import { magDeliveryFee, AIMAG_CENTERS } from "@/lib/magazine-shared";
 
 const mnt = (n) => `${Math.round(n).toLocaleString("en-US")}₮`;
 
-function Submit({ total, enough }) {
+function Submit({ total, label }) {
   const { pending } = useFormStatus();
-  if (!enough) return null;
-  return <button className="mz-btn" disabled={pending}>{pending ? <Spark mono size={16} /> : null}{mnt(total)} төлж захиалах</button>;
+  return <button className="mz-btn" disabled={pending}>{pending ? <Spark mono size={16} /> : null}{label || `${mnt(total)} төлж захиалах`}</button>;
 }
 
-export default function OrderForm({ issueId, price, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
+export default function OrderForm({ issueId, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(init.city || "Улаанбаатар");
   const fee = magDeliveryFee(tariff, city, qty, oldFee);
@@ -26,11 +25,15 @@ export default function OrderForm({ issueId, price, tariff, oldFee, wallet, maxQ
   const total = qty * price + fee;
   const same = init.city === city;
   const pin = same && init.lat != null ? { lat: init.lat, lng: init.lng } : null;
-  const enough = wallet >= total;
+  const enough = member && wallet >= total;
+  // Гишүүн: хэтэвчинд хүрэлцэхүйц бол хэтэвчээр, үгүй бол QPay. Зочин: зөвхөн QPay.
+  const [pay, setPay] = useState(enough || !qpay ? "wallet" : "qpay");
+  const way = !member ? "qpay" : pay === "wallet" && !enough && qpay ? "qpay" : pay;
   return (
     <form action={orderPrint} className="ss-card mz-form">
       <input type="hidden" name="iid" value={issueId} />
       <input type="hidden" name="expect" value={total} />
+      <input type="hidden" name="pay" value={way} />
       <div className="vd-opts">
         <label><span>Тоо ширхэг</span>
           <input name="qty" type="number" min={1} max={maxQty} value={qty} onChange={(e) => setQty(Math.min(maxQty, Math.max(1, Number(e.target.value) || 1)))} required />
@@ -68,11 +71,33 @@ export default function OrderForm({ issueId, price, tariff, oldFee, wallet, maxQ
       <div className="mz-total">
         <span>{qty} × {mnt(price)}{fee > 0 ? ` + UBCab хүргэлт ${mnt(fee)}` : " · хүргэлт үнэгүй"}{days ? ` · ${days} өдөрт` : ""}</span>
         <b>{mnt(total)}</b>
-        <small>Хэтэвчинд: {mnt(wallet)}</small>
+        {member && <small>Хэтэвчинд: {mnt(wallet)}</small>}
       </div>
-      {!enough && <Link href="/wallet?topup=1" className="mz-btn">💳 Хэтэвч цэнэглэх (QPay) · {mnt(total - wallet)} дутуу</Link>}
-      <Submit total={total} enough={enough} />
-      <p className="mz-fine">Сэтгүүлийг UBCab Улаанбаатар хот болон аймгийн төвүүдэд хүргэнэ. Төлбөр төлөгдмөгц захиалга UBCab-д бүртгэгдэж, хүргэгч гарах, хүргэгдэх үед танд мэдэгдэл очно. Хүргэлт эхлээгүй бол редакц цуцалж, мөнгийг хэтэвчинд тань буцаана.</p>
+      {member && qpay && (
+        <div className="mz-pay-way" role="radiogroup" aria-label="Төлөх арга">
+          <label className={way === "wallet" ? "on" : ""}>
+            <input type="radio" checked={way === "wallet"} disabled={!enough} onChange={() => setPay("wallet")} />
+            Хэтэвчнээс{!enough ? ` (${mnt(total - wallet)} дутуу)` : ""}
+          </label>
+          <label className={way === "qpay" ? "on" : ""}>
+            <input type="radio" checked={way === "qpay"} onChange={() => setPay("qpay")} />
+            QPay-ээр шууд
+          </label>
+        </div>
+      )}
+      {!member && !qpay ? (
+        <p className="mz-fine">QPay-ээр шууд төлөх боломж түр алга байна. Нэвтэрч хэтэвчээрээ төлнө үү.</p>
+      ) : way === "wallet" && !enough ? (
+        <Link href="/wallet?topup=1" className="mz-btn">💳 Хэтэвч цэнэглэх (QPay) · {mnt(total - wallet)} дутуу</Link>
+      ) : (
+        <Submit total={total} label={way === "qpay" ? `${mnt(total)} QPay-ээр төлөх` : null} />
+      )}
+      <p className="mz-fine">
+        Сэтгүүлийг UBCab Улаанбаатар хот болон аймгийн төвүүдэд хүргэнэ. Төлбөр төлөгдмөгц захиалга UBCab-д бүртгэгдэж, хүргэгч тантай утсаар холбогдоно.
+        {member
+          ? " Хүргэгч гарах, хүргэгдэх үед танд мэдэгдэл очно. Хүргэлт эхлээгүй бол редакц цуцалж, мөнгийг хэтэвчинд тань буцаана."
+          : " Төлбөрийн хуудасны холбоосыг хадгалаарай: захиалгын явцыг тэндээс харна. Цуцлагдвал редакц тантай утсаар холбогдож мөнгийг буцаана."}
+      </p>
     </form>
   );
 }
