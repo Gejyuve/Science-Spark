@@ -9,6 +9,17 @@ import { frontSrc, backSrc, thick, useSpineColor } from "./Mock";
 import { freePages } from "@/lib/magazine-shared";
 
 
+// Арын анивчих одод: байрлал нь тогтмол (сервер, хөтөч ижил зурна)
+const STARS = (() => {
+  let x = 7;
+  const r = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  return Array.from({ length: 44 }, (_, k) => {
+    const g = k % 11 === 0;
+    return { g, css: { left: `${(r() * 100).toFixed(1)}%`, top: `${(r() * 100).toFixed(1)}%`, "--s": `${(1.5 + r() * 2).toFixed(1)}px`,
+      "--d": `${(g ? 7 + r() * 5 : 2 + r() * 3).toFixed(1)}s`, "--l": `${(-r() * 10).toFixed(1)}s` } };
+  });
+})();
+
 // Нэг дугаарын 3D бие: нүүр, ар тал, нуруу, хуудасны ирмэг, дээд, доод ирмэг
 function Book({ issue }) {
   const src = frontSrc(issue);
@@ -165,7 +176,8 @@ export default function Showcase({ issues, loggedIn = false, wallet = 0 }) {
 
   return (
     <section className="mzs" aria-label="Сэтгүүлийн дугаарууд">
-      <div className="mzs-sky" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+      <div className="mzs-glow" aria-hidden="true" />
+      <div className="mzs-sky" aria-hidden="true">{STARS.map((st, k) => <i key={k} className={st.g ? "g" : undefined} style={st.css} />)}</div>
       <div ref={box} className={"mzs-stage" + (drag ? " drag" : "")} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
         {issues.map((it, i) => {
           const d = dist(i);

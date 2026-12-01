@@ -4261,15 +4261,20 @@ a.as-row { text-decoration: none; }
 @media (max-width: 720px) { .mz-head .mz-3d { width: 56%; justify-self: center; } .mz-head.small .mz-3d { width: 100%; margin: 2px 4px 10px 8px; } }
 
 /* Сэтгүүлийн үзэсгэлэн: агаарт хөвж буй, чирж эргүүлдэг 3D дугаарууд */
-/* Арын зураг: NASA, ESA, CSA, STScI — Webb, Carina мананцарын «Cosmic Cliffs» (images.nasa.gov, carina_nebula) */
-.mzs { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, rgba(8, 10, 24, .55), rgba(8, 10, 24, .35) 45%, rgba(8, 10, 24, .85)), url(/magazine/space-bg.webp) center 62% / cover no-repeat, #0b1020; color: #e2e8f0; box-shadow: var(--card-shadow); }
+/* Арын зураг: ESA/Hubble & NASA — «A Hubble Sky Full of Stars», бөмбөрцөг бөөгнөрөл NGC 4833 (images.nasa.gov, GSFC_20171208_Archive_e000256) */
+.mzs { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(180deg, rgba(4, 6, 16, .62), rgba(4, 6, 16, .5) 45%, rgba(4, 6, 16, .88)), url(/magazine/space-bg.webp) center / cover no-repeat, #0b1020; color: #e2e8f0; box-shadow: var(--card-shadow); }
 .mzs::before { content: ""; position: absolute; inset: auto -20% -40% -20%; height: 60%; background: radial-gradient(50% 50% at 50% 50%, rgba(19, 184, 166, .22), transparent 70%); pointer-events: none; }
-.mzs-sky i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .5; animation: mzs-tw 4s ease-in-out infinite; }
-.mzs-sky i:nth-child(1) { left: 8%; top: 12%; } .mzs-sky i:nth-child(2) { left: 22%; top: 30%; animation-delay: -1s; width: 2px; height: 2px; }
-.mzs-sky i:nth-child(3) { left: 41%; top: 8%; animation-delay: -2s; } .mzs-sky i:nth-child(4) { left: 63%; top: 18%; animation-delay: -.5s; width: 2px; height: 2px; }
-.mzs-sky i:nth-child(5) { left: 82%; top: 10%; animation-delay: -3s; } .mzs-sky i:nth-child(6) { left: 92%; top: 38%; animation-delay: -1.5s; width: 2px; height: 2px; }
-.mzs-sky i:nth-child(7) { left: 12%; top: 58%; animation-delay: -2.5s; width: 2px; height: 2px; } .mzs-sky i:nth-child(8) { left: 74%; top: 52%; animation-delay: -3.5s; }
-@keyframes mzs-tw { 0%, 100% { opacity: .15; } 50% { opacity: .8; } }
+/* Анивчих одод: олон жижиг од зөөлөн анивчина, хааяа нэг нь туяа цацруулж гэрэлтэнэ */
+.mzs-sky { position: absolute; inset: 0; pointer-events: none; }
+.mzs-sky i { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: #fff; box-shadow: 0 0 calc(var(--s) * 2) calc(var(--s) / 2) rgba(190, 225, 255, .55); opacity: .15; animation: mzs-tw var(--d) ease-in-out var(--l) infinite; }
+@keyframes mzs-tw { 0%, 100% { opacity: .12; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+.mzs-sky i.g { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 0; background: none; box-shadow: none; opacity: 0; animation-name: mzs-glint; }
+.mzs-sky i.g::before, .mzs-sky i.g::after { content: ""; position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); background: linear-gradient(90deg, transparent, rgba(220, 240, 255, .95), transparent); }
+.mzs-sky i.g::before { width: 100%; height: 1.5px; }
+.mzs-sky i.g::after { width: 1.5px; height: 100%; background: linear-gradient(0deg, transparent, rgba(220, 240, 255, .95), transparent); }
+@keyframes mzs-glint { 0%, 70%, 100% { opacity: 0; transform: scale(.3); } 82% { opacity: 1; transform: scale(1); } }
+.mzs-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(40% 55% at 50% 42%, rgba(160, 210, 255, .16), transparent 70%); animation: mzs-glow 6s ease-in-out infinite; }
+@keyframes mzs-glow { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
 .mzs-stage { --w: min(160px, 40vw); --top: 22px; position: relative; height: calc(var(--top) + var(--w) * 1.4143 + 30px); perspective: 1300px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .mzs-stage.drag { cursor: grabbing; }
 .mzs-float { display: block; transform-style: preserve-3d; animation: mzs-float 6s ease-in-out infinite; }
@@ -4344,7 +4349,7 @@ a.as-row { text-decoration: none; }
 .mzs-dots { display: flex; gap: 8px; margin-top: 4px; }
 .mzs-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .25); cursor: pointer; }
 .mzs-dots button.on { width: 22px; border-radius: 999px; background: #13b8a6; }
-@media (prefers-reduced-motion: reduce) { .mzs-float, .mzs-floor, .mzs-sky i { animation: none; } .mzs-obj.ease, .mzs-slot { transition: none; } .mzs-info { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mzs-float, .mzs-floor, .mzs-glow { animation: none; } .mzs-sky i { animation: none; opacity: .5; } .mzs-sky i.g { opacity: 0; } .mzs-obj.ease, .mzs-slot { transition: none; } .mzs-info { animation: none; } }
 @media (max-width: 720px) {
   .mzs { border-radius: 18px; }
   .mzs-stage { --w: min(130px, 36vw); --top: 18px; }
