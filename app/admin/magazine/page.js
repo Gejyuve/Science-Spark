@@ -125,14 +125,10 @@ async function Orders({ st }) {
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
                 {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
-              <div className="mz-order-acts">
-                <input name="staff_note" defaultValue={o.staff_note || ""} maxLength={300} placeholder="Хэрэглэгчид харагдах тэмдэглэл (хүргэгчийн утас г.м.)" />
-                {(o.status === "paid" || o.status === "failed") && <button className="adm-btn teal" name="act" value="sent">Хүргэлтэд өгсөн</button>}
-                {["paid", "sent", "failed"].includes(o.status) && <button className="adm-btn teal" name="act" value="delivered">Хүргэгдсэн</button>}
-                {courierOn() && o.status !== "cancelled" && o.status !== "delivered" && <button className="adm-btn" name="act" value="courier">{o.courier_status === "sent" ? "UBCab руу дахин илгээх" : "UBCab руу илгээх"}</button>}
-                <button className="adm-btn" name="act" value="note">Тэмдэглэл хадгалах</button>
-                {["paid", "sent", "failed"].includes(o.status) && <button className="adm-btn danger" name="act" value="cancel">{o.user_id ? "Цуцалж мөнгө буцаах" : "Цуцлах (мөнгийг гараар буцаана)"}</button>}
-              </div>
+              {/* Хүргэлтийн төлвийг бүхэлд нь UBCab мэдээлнэ. Зөвхөн UBCab руу бүртгэж чадаагүй үед дахин илгээх товч гарна. */}
+              {courierOn() && o.courier_status && o.courier_status !== "sent" && ["paid", "sent", "failed"].includes(o.status) && (
+                <div className="mz-order-acts"><button className="adm-btn" name="act" value="courier">UBCab руу дахин илгээх</button></div>
+              )}
             </form>
           ))}
         </div>

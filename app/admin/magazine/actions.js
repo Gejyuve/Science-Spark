@@ -6,9 +6,8 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
 import { notify } from "@/lib/notify";
-import { notifyNewIssue, refundOrder, sendToCourier, deletePages, awardOrderSpark, notifyWishDone } from "@/lib/magazine";
+import { notifyNewIssue, sendToCourier, deletePages } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
-import { currentPeriod } from "@/lib/spark";
 import { loadSettings, saveSettings } from "@/lib/settings";
 
 // Сэтгүүлийг зөвхөн супер админ удирдана (Админ > Сэтгүүл)
@@ -123,45 +122,18 @@ export async function deleteIssue(formData) {
   back("/admin/magazine", "ok", `№${i.number} дугаарыг устгалаа`);
 }
 
-// Захиалгын төлөв: хүргэлтэд өгсөн, хүргэгдсэн, цуцлах (мөнгө буцаана), хүргэлтийн систем рүү дахин илгээх
+// Сэтгүүлийн захиалга: хүргэлтийн төлвийг бүхэлд нь UBCab мэдээлнэ (хүргэж чадаагүй бол UBCab өөрөө дахин үнэгүй хүргэнэ).
+// Энд зөвхөн UBCab руу бүртгэж чадаагүй захиалгыг дахин илгээнэ.
 export async function orderAction(formData) {
-  const me = await requireSuper();
+  await requireSuper();
   const id = Number(formData.get("oid"));
-  const act = String(formData.get("act"));
-  const note = clean(formData.get("staff_note"), 300) || null;
   const path = "/admin/magazine?tab=orders";
-  const [o] = await sql`SELECT o.*, i.number FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id WHERE o.id = ${id}`;
+  if (String(formData.get("act")) !== "courier") back(path, "error", "Хүргэлтийн төлвийг UBCab мэдээлнэ");
+  const [o] = await sql`SELECT id FROM magazine_orders WHERE id = ${id}`;
   if (!o) back(path, "error", "Захиалга олдсонгүй");
-  const label = `Захиалга №${o.id} · ${o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `№${o.number}`}`;
-  if (act === "courier") {
-    const s = await sendToCourier(id);
-    refresh();
-    back(path, s === "sent" ? "ok" : "error", s === "sent" ? "UBCab руу илгээлээ" : s ? `UBCab хүлээж авсангүй (${s.replace(/^failed: ?/, "")}). Хаягийг шалгаад дахин оролдоно уу` : "UBCab холбогдоогүй эсвэл захиалга хаагдсан байна");
-  }
-  if (act === "cancel") {
-    const r = await refundOrder(id, currentPeriod());
-    if (!r) back(path, "error", "Энэ захиалгыг цуцлах боломжгүй");
-    if (note) await sql`UPDATE magazine_orders SET staff_note = ${note} WHERE id = ${id}`;
-    await notify({ userId: o.user_id, kind: "mag_order_cancel", actorId: me.id, note: label, magId: o.issue_id });
-    // Зочин (бүртгэлгүй, QPay-ээр төлсөн): хэтэвч байхгүй тул мөнгийг редакц утсаар холбогдож гараар буцаана
-    await audit({ actorId: me.id, category: "settings", action: "Сэтгүүлийн захиалга цуцалж мөнгө буцаасан", targetType: "magazine_order", targetId: id, targetLabel: label });
-    refresh();
-    back(path, "ok", o.user_id ? `${label} цуцалж, мөнгийг хэтэвчинд буцаалаа` : `${label} цуцаллаа. Зочин тул ${o.phone} дугаараар холбогдож ${o.total.toLocaleString("en-US")}₮-ийг гараар буцаана уу`);
-  }
-  const next = act === "sent" ? "sent" : act === "delivered" ? "delivered" : null;
-  if (!next) {
-    if (note !== o.staff_note) await sql`UPDATE magazine_orders SET staff_note = ${note}, updated_at = now() WHERE id = ${id}`;
-    refresh();
-    back(path, "ok", "Тэмдэглэл хадгаллаа");
-  }
-  const [u] = await sql`UPDATE magazine_orders SET status = ${next}, staff_note = COALESCE(${note}, staff_note), updated_at = now()
-                        WHERE id = ${id} AND status IN ('paid', 'sent', 'failed') AND status <> ${next} RETURNING id`;
-  if (!u) back(path, "error", "Төлөв өөрчлөх боломжгүй");
-  const done = o.gift_to ? "mag_gift_done" : "mag_order_done";
-  await notify({ userId: o.user_id, kind: next === "sent" ? "mag_order_sent" : done, actorId: me.id, note: next === "delivered" && o.gift_to ? `${label} · ${o.gift_to}` : label, magId: o.issue_id });
-  if (next === "delivered") { await awardOrderSpark(id); await notifyWishDone(o); }
+  const s = await sendToCourier(id);
   refresh();
-  back(path, "ok", next === "sent" ? `${label} хүргэлтэд гарлаа` : `${label} хүргэгдлээ`);
+  back(path, s === "sent" ? "ok" : "error", s === "sent" ? "UBCab руу илгээлээ" : s ? `UBCab хүлээж авсангүй (${s.replace(/^failed: ?/, "")}). Хаягийг шалгаад дахин оролдоно уу` : "UBCab холбогдоогүй эсвэл захиалга хаагдсан байна");
 }
 
 // Байршуулах хүсэлтийн хариу: хүлээн авах, татгалзах, нийтлэгдсэн гэж тэмдэглэх
