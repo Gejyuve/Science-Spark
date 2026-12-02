@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
 import ProfileAction from "./ProfileAction";
+import CreateEntity from "./CreateEntity";
 import { DrawerHost, DrawerClose } from "./Drawer";
 import Composer from "./Composer";
 import { actingAs } from "@/lib/acting";
@@ -171,7 +172,7 @@ function profileRows(user, acting, myClub) {
 async function RightRail({ user, acting }) {
   const none = (v) => () => v;
   // Бие биеэсээ хамааралгүй асуулгуудыг зэрэг явуулна
-  const [lists, following, clubFollows, followers, unread, notifs, chat, bots] = await Promise.all([
+  const [lists, following, clubFollows, followers, unread, notifs, chat, bots, myOrg] = await Promise.all([
     railLists().catch(none({ top: [], clubs: [] })),
     followingSet(user),
     clubFollowSet(user),
@@ -184,6 +185,10 @@ async function RightRail({ user, acting }) {
           .catch(none({ myClub: null, chatNew: 0 }))
       : { myClub: null, chatNew: 0 },
     isSuperAdmin(user?.operator || user) ? listBots().catch(none(null)) : null,
+    // «Байгуулах»: нэг хүн нэг л байгууллага
+    user && !user.operator
+      ? sql`SELECT id, name FROM clubs WHERE kind = 'org' AND leader_id = ${user.id} AND status = 'active' ORDER BY id LIMIT 1`.then((r) => r[0] || null).catch(none(null))
+      : null,
   ]);
   const { top, clubs } = lists;
   const { myClub, chatNew } = chat;
@@ -203,6 +208,7 @@ async function RightRail({ user, acting }) {
           <div className="ss-actions">
             <ProfileAction id={user.id} rows={profileRows(user, acting, myClub)} />
             <AsSwitch user={user} acting={acting} bots={bots} />
+            {!user.operator && <CreateEntity club={myClub && { id: myClub.club_id, name: myClub.name }} org={myOrg} />}
             <NotifMenu trigger={<>{I("bell", 18)}<span>Мэдэгдэл</span>{unread > 0 && <em className="ss-badge red">{unread}</em>}{I("arrow", 14)}</>}>
               <div className="nf-head">
                 <b>Мэдэгдэл</b>{unread > 0 && <em className="ss-badge red">{unread}</em>}
