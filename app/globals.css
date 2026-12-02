@@ -4771,3 +4771,4 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mk-card-body .mk-seller { font-size: 12.5px; font-weight: 600; color: #0f8f84; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk-card-body .mk-left { font-weight: 400; }
 .mk-card-body .mk-left.out { color: #c0392b; }
+.mk-tag { background: rgba(15, 143, 132, .55); color: rgba(255, 255, 255, .92); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
