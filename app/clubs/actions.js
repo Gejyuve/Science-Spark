@@ -149,8 +149,8 @@ export async function createOrg(prev, fd) {
   const user = await guard();
   if (user.restricted_at) return { error: "Таны эрх хязгаарлагдсан тул байгууллага бүртгүүлэх боломжгүй." };
   if (!fd.get("agree")) return { error: "Байгууллагын бүртгэлийн нөхцөлийг зөвшөөрнө үү." };
-  const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM clubs WHERE kind = 'org' AND leader_id = ${user.id}`;
-  if (n >= 3) return { error: "Нэг хүн 3-аас олон байгууллага бүртгүүлэх боломжгүй." };
+  const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM clubs WHERE kind = 'org' AND leader_id = ${user.id} AND status = 'active'`;
+  if (n >= 1) return { error: "Нэг хүн нэг л байгууллага бүртгүүлнэ." };
   const r = await readEntity(fd, user, "org");
   if (r.error) return r;
   const v = r.v;
