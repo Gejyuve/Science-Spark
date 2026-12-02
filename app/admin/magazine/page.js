@@ -90,7 +90,7 @@ async function Issues() {
   );
 }
 
-const ORDER_TABS = [["", "Хүргэх"], ["sent", "Хүргэлтэд"], ["delivered", "Хүргэгдсэн"], ["cancelled", "Цуцалсан"]];
+const ORDER_TABS = [["", "Хүргэх"], ["sent", "Хүргэлтэд"], ["failed", "Хүргэж чадаагүй"], ["delivered", "Хүргэгдсэн"], ["cancelled", "Цуцалсан"]];
 
 async function Orders({ st }) {
   const status = ORDER_STATUS[st] ? st : "paid";
@@ -123,15 +123,15 @@ async function Orders({ st }) {
                 <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? ` · ${o.addr_label}` : ""}
                   {o.lat != null && <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noopener">Газрын зураг</a>}</span>
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
-                {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}</span>}
+                {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
               <div className="mz-order-acts">
                 <input name="staff_note" defaultValue={o.staff_note || ""} maxLength={300} placeholder="Хэрэглэгчид харагдах тэмдэглэл (хүргэгчийн утас г.м.)" />
-                {o.status === "paid" && <button className="adm-btn teal" name="act" value="sent">Хүргэлтэд өгсөн</button>}
-                {(o.status === "paid" || o.status === "sent") && <button className="adm-btn teal" name="act" value="delivered">Хүргэгдсэн</button>}
+                {(o.status === "paid" || o.status === "failed") && <button className="adm-btn teal" name="act" value="sent">Хүргэлтэд өгсөн</button>}
+                {["paid", "sent", "failed"].includes(o.status) && <button className="adm-btn teal" name="act" value="delivered">Хүргэгдсэн</button>}
                 {courierOn() && o.status !== "cancelled" && o.status !== "delivered" && <button className="adm-btn" name="act" value="courier">{o.courier_status === "sent" ? "UBCab руу дахин илгээх" : "UBCab руу илгээх"}</button>}
                 <button className="adm-btn" name="act" value="note">Тэмдэглэл хадгалах</button>
-                {(o.status === "paid" || o.status === "sent") && <button className="adm-btn danger" name="act" value="cancel">{o.user_id ? "Цуцалж мөнгө буцаах" : "Цуцлах (мөнгийг гараар буцаана)"}</button>}
+                {["paid", "sent", "failed"].includes(o.status) && <button className="adm-btn danger" name="act" value="cancel">{o.user_id ? "Цуцалж мөнгө буцаах" : "Цуцлах (мөнгийг гараар буцаана)"}</button>}
               </div>
             </form>
           ))}
