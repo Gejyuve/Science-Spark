@@ -12,7 +12,7 @@ import OrderForm from "./[id]/order/OrderForm";
 // back: алдаа гарвал буцах хуудас
 export default async function OrderSection({ user, issue, back, error }) {
   const [[prev], wallet, s] = await Promise.all([
-    user ? sql`SELECT name, last_name, phone, city, district, khoroo, address, lat, lng FROM magazine_orders WHERE user_id = ${user.id} ORDER BY id DESC LIMIT 1` : [null],
+    user ? sql`SELECT name, last_name, phone, phone2, city, district, khoroo, address, lat, lng FROM magazine_orders WHERE user_id = ${user.id} ORDER BY id DESC LIMIT 1` : [null],
     user ? walletBalance(user.id) : 0,
     loadSettings(),
   ]);

@@ -4772,3 +4772,13 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mk-card-body .mk-left { font-weight: 400; }
 .mk-card-body .mk-left.out { color: #c0392b; }
 .mk-tag { background: rgba(15, 143, 132, .55); color: rgba(255, 255, 255, .92); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+/* Захиалгын маягт: жижиг тоо ширхэг, овог нэр нэг талбарт, 2 утас */
+.vd-opts.mz-who { display: grid; grid-template-columns: 96px 1fr 1fr; gap: 14px; }
+.vd-opts.mz-who.guest { grid-template-columns: 96px 1.6fr 1fr 1fr; }
+.vd-opts.mz-who label:not(.adm-check) { min-width: 0; }
+@media (max-width: 720px) {
+  .vd-opts.mz-who, .vd-opts.mz-who.guest { grid-template-columns: 1fr 1fr; }
+  .vd-opts.mz-who.guest .mz-qty { grid-column: 1 / -1; max-width: 120px; }
+  .vd-opts.mz-who .mz-fn { grid-column: 1 / -1; }
+  .vd-opts.mz-who:not(.guest) .mz-qty { grid-column: 1 / -1; max-width: 120px; }
+}

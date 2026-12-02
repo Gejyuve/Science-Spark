@@ -69,7 +69,7 @@ export default async function MagazinePay({ params, searchParams }) {
         </div>
         {guest && (
           <p className="och-note info">
-            Энэ хуудасны холбоосыг хадгалаарай: захиалгынхаа явцыг эндээс харна. UBCab-ийн хүргэгч {d.phone} дугаар руу залгаж хүргэнэ.
+            Энэ хуудасны холбоосыг хадгалаарай: захиалгынхаа явцыг эндээс харна. UBCab-ийн хүргэгч {d.phone}{d.phone2 ? ` эсвэл ${d.phone2}` : ""} дугаар руу залгаж хүргэнэ.
           </p>
         )}
         {guest && !user && (
