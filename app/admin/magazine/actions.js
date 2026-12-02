@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
 import { notify } from "@/lib/notify";
-import { notifyNewIssue, refundOrder, sendToCourier, deletePages, awardOrderSpark } from "@/lib/magazine";
+import { notifyNewIssue, refundOrder, sendToCourier, deletePages, awardOrderSpark, notifyWishDone } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { currentPeriod } from "@/lib/spark";
 import { loadSettings, saveSettings } from "@/lib/settings";
@@ -132,7 +132,7 @@ export async function orderAction(formData) {
   const path = "/admin/magazine?tab=orders";
   const [o] = await sql`SELECT o.*, i.number FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id WHERE o.id = ${id}`;
   if (!o) back(path, "error", "Захиалга олдсонгүй");
-  const label = `Захиалга №${o.id} · №${o.number}`;
+  const label = `Захиалга №${o.id} · ${o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `№${o.number}`}`;
   if (act === "courier") {
     const s = await sendToCourier(id);
     refresh();
@@ -157,8 +157,9 @@ export async function orderAction(formData) {
   const [u] = await sql`UPDATE magazine_orders SET status = ${next}, staff_note = COALESCE(${note}, staff_note), updated_at = now()
                         WHERE id = ${id} AND status IN ('paid', 'sent') AND status <> ${next} RETURNING id`;
   if (!u) back(path, "error", "Төлөв өөрчлөх боломжгүй");
-  await notify({ userId: o.user_id, kind: next === "sent" ? "mag_order_sent" : "mag_order_done", actorId: me.id, note: label, magId: o.issue_id });
-  if (next === "delivered") await awardOrderSpark(id);
+  const done = o.gift_to ? "mag_gift_done" : "mag_order_done";
+  await notify({ userId: o.user_id, kind: next === "sent" ? "mag_order_sent" : done, actorId: me.id, note: next === "delivered" && o.gift_to ? `${label} · ${o.gift_to}` : label, magId: o.issue_id });
+  if (next === "delivered") { await awardOrderSpark(id); await notifyWishDone(o); }
   refresh();
   back(path, "ok", next === "sent" ? `${label} хүргэлтэд гарлаа` : `${label} хүргэгдлээ`);
 }

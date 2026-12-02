@@ -57,9 +57,10 @@ export default async function MagazinePay({ params, searchParams }) {
           ) : !c.qpay && <Link href="/wallet?topup=1" className="mz-btn">Хэтэвч цэнэглэх · {fmtMnt(c.amount - wallet)} дутуу</Link>
         )}
         <div className="san-pay">
-          <div><small>Захиалга</small><b>№{c.number} {c.title} · {d.qty} хувь</b></div>
+          <div><small>Захиалга</small><b>{d.issueIds?.length > 1 ? `${d.issueIds.length} дугаар багц` : `№${c.number} ${c.title}`} · {d.qty} хувь</b></div>
           <div><small>Дүн</small><b>{fmtMnt(c.amount)}</b></div>
-          <div><small>Хүлээн авагч</small><b>{[d.lastName, d.name].filter(Boolean).join(" ")} · {d.city}</b></div>
+          {d.giftTo && <div><small>Бэлэг</small><b>🎁 {d.giftTo}</b></div>}
+          <div><small>Хүлээн авагч</small><b>{d.wishId ? `Хүсэлтэд бүртгэсэн хаягаар · ${d.city}` : `${[d.lastName, d.name].filter(Boolean).join(" ")} · ${d.city}`}</b></div>
           <div className="san-code"><small>Захиалгын код</small><b>{c.code}</b></div>
           {paid && <div><small>Төлөв</small><b>{os ? os[0] : "Төлсөн"}{c.order_status === "sent" && c.ship_status ? ` · ${shipLabel(c.ship_status, c.ship_desc)}` : ""}</b></div>}
           {paid && c.order_status === "sent" && (c.driver?.name || c.driver?.phone) && (
@@ -79,7 +80,7 @@ export default async function MagazinePay({ params, searchParams }) {
         )}
         <div className="san-cta">
           {paid && !guest ? <Link href="/magazine/mine#orders" className="ss-pill">Миний захиалгууд</Link> : <Link href="/" className="ss-pill">Нүүр хуудас</Link>}
-          {c.status === "pending" && <Link href={`/magazine/${c.issue_id}/order`} className="ss-pill ghost">Захиалгаа засах</Link>}
+          {c.status === "pending" && <Link href={d.giftTo ? `/market/gift?i=${d.issueIds?.length > 1 ? "b" : c.issue_id}${d.wishId ? `&w=${d.wishId}` : ""}#order` : `/magazine/${c.issue_id}/order`} className="ss-pill ghost">{d.giftTo ? "Бэлгээ засах" : "Захиалгаа засах"}</Link>}
         </div>
       </div>
     </Shell>

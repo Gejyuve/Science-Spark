@@ -4782,3 +4782,68 @@ a.mk-sel:hover { background: var(--surface-2); }
   .vd-opts.mz-who .mz-fn { grid-column: 1 / -1; }
   .vd-opts.mz-who:not(.guest) .mz-qty { grid-column: 1 / -1; max-width: 120px; }
 }
+/* Сэтгүүл бэлэглэх (/market/gift): толгой, хүргэгдсэн газрын зураг, дугаар сонгох */
+.mg-gift { display: flex; flex-direction: column; gap: 16px; }
+.mg-gift-head p { margin: 0; color: var(--ink); line-height: 1.6; }
+.mg-gift-head .mg-gift-ok { margin-top: 8px; color: #0f8f84; font-weight: 600; font-size: 14px; }
+.mg-gift-map { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 16px; }
+.mg-gift-map-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mg-gift-map-head small { color: var(--muted); }
+.mg-map { height: 380px; }
+.mg-pin { padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .55)); transition: transform .15s; }
+.mg-pin img, .mg-pin i { display: block; width: 22px; height: 30px; object-fit: cover; border-radius: 2px; border: 1.5px solid rgba(255, 255, 255, .85); background: #12323a; }
+.mg-pin i { display: grid; place-items: center; color: #cffaf3; font-size: 9px; font-style: normal; }
+.mg-pin.gift img, .mg-pin.gift i { border-color: #f5c451; }
+.mg-pin:hover { transform: scale(1.25); z-index: 2; }
+.mg-map-pop { position: absolute; z-index: 600; left: 12px; right: 12px; bottom: 30px; display: flex; align-items: center; gap: 12px; max-width: 360px; padding: 10px 12px; border-radius: 14px; background: #fff; color: #12232e; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.mg-map-pop img { width: 34px; height: 46px; object-fit: cover; border-radius: 3px; }
+.mg-map-pop span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mg-map-pop b { font-size: 14px; }
+.mg-map-pop small { color: #6b7d88; font-size: 12.5px; }
+.mg-map-pop button { border: 0; background: none; font-size: 22px; color: #6b7d88; cursor: pointer; }
+.mg-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.mg-pick-i { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); text-align: center; cursor: pointer; font: inherit; min-width: 0; }
+.mg-pick-cov { position: relative; display: flex; justify-content: center; height: 50px; }
+.mg-pick-cov img, .mg-pick-ph { width: 36px; height: 50px; flex: none; object-fit: cover; border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+.mg-pick-i.fan .mg-pick-cov img, .mg-pick-i.fan .mg-pick-ph { margin-left: -24px; }
+.mg-pick-i.fan .mg-pick-cov > :first-child { margin-left: 0; }
+.mg-pick-ph { display: grid; place-items: center; background: #12323a; color: #cffaf3; font-size: 11px; }
+.mg-pick-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mg-pick-i b { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.mg-pick-i small { color: #0f8f84; font-weight: 700; font-size: 12.5px; }
+.mg-pick-i s { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.mg-pick-i.on { border-color: #00a89b; box-shadow: inset 0 0 0 1px #00a89b; background: rgba(0, 168, 155, .07); }
+.mg-pin em { position: absolute; right: -8px; top: -6px; padding: 0 4px; border-radius: 8px; background: #f5c451; color: #12232e; font-size: 9px; font-weight: 800; font-style: normal; line-height: 14px; }
+.mg-wish-sel { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 196, 81, .14); font-size: 14px; }
+.mg-wish-to { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px dashed #f5c451; border-radius: 12px; margin-bottom: 10px; }
+.mg-wish-k { font-size: 12px; color: var(--muted); }
+.mg-wish-to b { font-size: 16px; }
+.mg-wish-to small { color: var(--muted); }
+.mg-wishes { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.mg-wishes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mg-wish-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.mg-wish { display: grid; grid-template-columns: 170px 1fr auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--border); scroll-margin-top: 16px; }
+.mg-wish.done { opacity: .7; }
+.mg-wish-who { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; min-width: 0; }
+.mg-wish-who span { display: flex; flex-direction: column; min-width: 0; }
+.mg-wish-who b { font-size: 14px; }
+.mg-wish-who small { color: var(--muted); font-size: 12.5px; }
+.mg-wish-body { min-width: 0; }
+.mg-wish-body b { font-size: 15px; }
+.mg-wish-body p { margin: 4px 0 0; color: var(--ink); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.mg-wish-act { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.mg-wish-x { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+.mg-wish-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mg-wish-head h1 { margin: 0; font-size: 22px; flex: 1; text-align: left; }
+.vd-opts.mz-who.guest.mg-wish-rcv { grid-template-columns: 2fr 1fr 1fr; }
+@media (max-width: 720px) { .vd-opts.mz-who.guest.mg-wish-rcv { grid-template-columns: 1fr 1fr; } .vd-opts.mz-who.guest.mg-wish-rcv .mz-fn { grid-column: 1 / -1; } }
+@media (max-width: 720px) {
+  .mg-pick { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .mg-pick-i { flex: 0 0 120px; scroll-snap-align: start; }
+  .mg-wish { grid-template-columns: 1fr; gap: 8px; }
+  .mg-wish-act { flex-direction: row; align-items: center; justify-content: flex-start; }
+}
+.vd-opts.mz-gift-to { display: grid; grid-template-columns: 1fr; }
+.vd-opts.mz-gift-to label { min-width: 0; }
+.mk-card.gift .mk-card-img { background: linear-gradient(160deg, #fdf3dc 0%, #e9f8f5 100%); }
+@media (max-width: 720px) { .mg-map { height: 280px; } }

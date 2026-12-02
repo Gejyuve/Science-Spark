@@ -14,7 +14,7 @@ const ICON = {
   logic_ok: ["flag20", "ok"], logic_no: ["flag20", "gray"], complaint_ok: ["flag20", "ok"], complaint_no: ["flag20", "gray"],
   help_ok: ["help", "ok"], help_no: ["help", "gray"],
   video_ready: ["video", "ok"], video_error: ["video", "bad"], video_new: ["video", "ok"],
-  mag_new: ["magazine", "ok"], mag_order_sent: ["magazine", "ok"], mag_order_done: ["magazine", "ok"], mag_order_paid: ["magazine", "ok"], mag_spark: ["pts", "ok"], mag_order_cancel: ["wallet", "gray"], mag_order_fail: ["magazine", "warn"], mag_ship_fail: ["magazine", "warn"],
+  mag_new: ["magazine", "ok"], mag_order_sent: ["magazine", "ok"], mag_order_done: ["magazine", "ok"], mag_gift_done: ["magazine", "ok"], mag_wish_new: ["magazine", "ok"], mag_wish_gifted: ["magazine", "ok"], mag_wish_done: ["magazine", "ok"], mag_wish_hidden: ["magazine", "gray"], mag_order_paid: ["magazine", "ok"], mag_spark: ["pts", "ok"], mag_order_cancel: ["wallet", "gray"], mag_order_fail: ["magazine", "warn"], mag_ship_fail: ["magazine", "warn"],
   mag_req_ok: ["magazine", "ok"], mag_req_no: ["magazine", "gray"], mag_req_done: ["magazine", "ok"],
   welcome: ["pts", "ok"], email_ok: ["f_shield", "ok"], pw_changed: ["shield", "warn"],
   merchant_ok: ["f_shield", "ok"], merchant_fix: ["logic", "warn"], merchant_no: ["logic", "gray"], merchant_suspended: ["logic", "bad"],
@@ -22,7 +22,7 @@ const ICON = {
   merchant_new: ["wallet", "ok"], merchant_bank: ["wallet", "warn"], agreement_signed: ["f_shield", "warn"], agreement_active: ["f_shield", "ok"],
   product_ok: ["wallet", "ok"], product_fix: ["logic", "warn"], product_no: ["logic", "gray"], product_hidden: ["logic", "gray"], product_new: ["wallet", "warn"],
 };
-const AVATAR_KINDS = ["follow", "comment", "reply", "spark", "comment_spark", "club_invite", "club_join", "club_left", "club_request", "club_ok", "club_no", "club_removed", "club_lead_offer", "club_lead_ok", "club_lead_no", "task_new", "task_done", "task_club", "task_club_ok", "task_club_no", "help_new", "mag_order", "mag_req", "merchant_new", "merchant_bank", "agreement_signed", "product_new"];
+const AVATAR_KINDS = ["follow", "comment", "reply", "spark", "comment_spark", "club_invite", "club_join", "club_left", "club_request", "club_ok", "club_no", "club_removed", "club_lead_offer", "club_lead_ok", "club_lead_no", "task_new", "task_done", "task_club", "task_club_ok", "task_club_no", "help_new", "mag_order", "mag_req", "mag_wish_new", "merchant_new", "merchant_bank", "agreement_signed", "product_new"];
 
 // Улаанбаатарын өдрөөр бүлэглэнэ: Шинэ (уншаагүй) · Өнөөдөр · Өчигдөр · Энэ долоо хоног · Өмнө
 function groupOf(n) {

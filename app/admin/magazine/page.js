@@ -114,12 +114,12 @@ async function Orders({ st }) {
             <form key={o.id} action={orderAction} className="adm-card mz-order">
               <input type="hidden" name="oid" value={o.id} />
               <div className="mz-order-top">
-                <b>№{o.id} · Сэтгүүл №{o.number} · {o.qty} хувь · {fmtMnt(o.total)}</b>
+                <b>№{o.id} · {o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `Сэтгүүл №${o.number}`} · {o.qty} хувь · {fmtMnt(o.total)}</b>
                 <Chip tone={ORDER_STATUS[o.status]?.[1]}>{ORDER_STATUS[o.status]?.[0]}</Chip>
                 <small>{when(o.created_at)} · захиалсан: {o.user_id ? who(o) : "зочин (бүртгэлгүй)"} · {o.paid_via === "qpay" ? "QPay" : "хэтэвч"}{o.unit_price && o.unit_price < o.total ? ` · нэгж ${fmtMnt(o.unit_price)}` : ""}</small>
               </div>
               <div className="mz-addr">
-                <span><small>Хүлээн авагч</small><b>{[o.last_name, o.name].filter(Boolean).join(" ")}</b><a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a>{o.phone2 && <a href={`tel:${o.phone2}`}>{phoneFmt(o.phone2)}</a>}</span>
+                <span><small>{o.gift_to ? "🎁 Бэлэг" : "Хүлээн авагч"}</small>{o.gift_to && <b>{o.gift_to}</b>}<b>{[o.last_name, o.name].filter(Boolean).join(" ")}</b>{o.gift_note && <i>«{o.gift_note}»</i>}<a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a>{o.phone2 && <a href={`tel:${o.phone2}`}>{phoneFmt(o.phone2)}</a>}</span>
                 <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? ` · ${o.addr_label}` : ""}
                   {o.lat != null && <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noopener">Газрын зураг</a>}</span>
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
