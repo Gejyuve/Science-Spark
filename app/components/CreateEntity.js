@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 
-// Өөрийн профайлын табын мөрөнд «Байгуулах»: клуб эсвэл байгууллагын профайл үүсгэх сонголт.
+// Баруун цэсний «Байгуулах»: клуб эсвэл байгууллагын профайл үүсгэх сонголт.
 // club / org = аль хэдийн байгаа клуб, байгууллага ({ id, name }) — байвал тэр сонголт хаалттай
 export default function CreateEntity({ club, org }) {
   const [open, setOpen] = useState(false);
@@ -32,9 +32,9 @@ export default function CreateEntity({ club, org }) {
 
   return (
     <>
-      <button type="button" className="pu-tab ce-btn mob-icon" onClick={() => setOpen(true)} aria-haspopup="dialog" title="Байгуулах" aria-label="Байгуулах">
-        <img src="/icons/plus16.svg" width={16} height={16} alt="" />
-        <span className="pu-tlabel">Байгуулах</span>
+      <button type="button" className="ss-action ce-btn" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <img className="ic" src="/icons/plus16.svg" width={18} height={18} alt="" /><span>Байгуулах</span>
+        <img className="ic" src="/icons/arrow.svg" width={14} height={14} alt="" />
       </button>
       {open && createPortal(
         <div className="tm-overlay ce-overlay" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>

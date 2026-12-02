@@ -4865,8 +4865,6 @@ a.mk-sel:hover { background: var(--surface-2); }
 @media (max-width: 720px) { .mz-ord { gap: 12px; padding: 12px 14px; } .mz-ord-cov img, .mz-ord-cov i { width: 48px; height: 67px; } }
 
 /* Профайлын «Байгуулах»: клуб, байгууллага үүсгэх сонголт */
-.pu-tab.ce-btn { cursor: pointer; font-family: inherit; border-color: #37c3b3; color: #00a89b; }
-.pu-tab.ce-btn:hover { background: var(--teal-bg); }
 .ce-overlay { align-items: center; }
 .ce-modal { max-width: 460px; }
 .ce-list { display: flex; flex-direction: column; gap: 10px; }
@@ -4880,4 +4878,4 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .ce-opt.off { background: var(--surface-2); }
 .ce-opt.off > img, .ce-opt.off b { opacity: .55; }
 .ce-go { flex: none; font-size: 13px; font-weight: 700; color: #00a89b; text-decoration: none; }
-@media (min-width: 761px) { .pu-tab.ce-btn.mob-icon img { display: inline; } }
+.ss-action.ce-btn { width: 100%; border: 0; font-family: inherit; text-align: left; cursor: pointer; }
