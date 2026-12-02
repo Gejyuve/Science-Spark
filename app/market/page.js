@@ -26,6 +26,10 @@ export default async function MarketPage({ searchParams }) {
   const type = chips.includes(sp.t) ? sp.t : null;
   const rows = mine ? await listMine(user.id) : await listPublished({ type });
   const add = user ? "/market/new" : "/login?next=/market/new";
+  // «Сэтгүүл бэлэглэх» карт: сэтгүүлийн дугаарууд байгаа үед Бүгд/Сэтгүүл ангилалд эхэнд нь
+  const magItems = mine || (type && type !== "Сэтгүүл") ? [] : rows.filter((p) => p.kind === "item" && p.issues?.length === 1 && p.price > 0);
+  const giftIssues = magItems.slice(0, 4).map((p) => p.issues[0]);
+  const giftFrom = magItems.length ? Math.min(...magItems.map((p) => p.price)) : 0;
 
   return (
     <Shell user={user} header="nav">
@@ -43,10 +47,21 @@ export default async function MarketPage({ searchParams }) {
           {chips.map((t) => <Link key={t} href={`/market?t=${encodeURIComponent(t)}`} className={type === t ? "on" : ""}>{t}</Link>)}
           {user && <Link href="/market?tab=mine" className={"mk-mine" + (mine ? " on" : "")}>Миний бүтээгдэхүүн</Link>}
         </nav>
-        {rows.length === 0 ? (
+        {rows.length === 0 && giftIssues.length === 0 ? (
           <section className="pf-card"><p className="mc-note">{mine ? "Та одоогоор бүтээгдэхүүн байршуулаагүй байна." : "Одоохондоо бүтээгдэхүүн алга."} <Link href={add} className="mc-link">Бүтээгдэхүүн байршуулах</Link></p></section>
         ) : (
           <div className="mk-grid">
+            {giftIssues.length > 0 && (
+              <Link href="/market/gift" className="mk-card gift">
+                <span className="mk-card-img mock"><MagMock issues={giftIssues} /><em className="mk-tag">Бэлэг</em></span>
+                <span className="mk-card-body">
+                  <b>Сэтгүүл бэлэглэх</b>
+                  <strong>{fmtMnt(giftFrom)}-өөс</strong>
+                  <span className="mk-seller">Сургууль, номын санд бэлэглээрэй</span>
+                  <small className="mk-left">Хүргэгдмэгц танд мэдэгдэнэ</small>
+                </span>
+              </Link>
+            )}
             {rows.map((p) => (
               <Link key={p.id} href={mine ? `/market/${p.id}/edit` : `/market/${p.id}`} className="mk-card">
                 {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} /><em className="mk-tag">Сэтгүүл</em></span> : (

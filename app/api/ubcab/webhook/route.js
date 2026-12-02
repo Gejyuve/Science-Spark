@@ -32,7 +32,7 @@ export async function POST(req) {
     if (st === "OUT_FOR_DELIVERY") {
       await notify({ userId: o.user_id, kind: "mag_order_sent", note: who ? `${label} · хүргэгч ${who}` : label, magId: o.issue_id });
     } else if (st === "DELIVERED" || st === "PICKED_UP") {
-      await notify({ userId: o.user_id, kind: "mag_order_done", note: label, magId: o.issue_id });
+      await notify({ userId: o.user_id, kind: o.gift_to ? "mag_gift_done" : "mag_order_done", note: o.gift_to ? `${label} · ${o.gift_to}` : label, magId: o.issue_id });
       await awardOrderSpark(o.id);
     } else if (st === "DELIVERY_FAILED" || st === "DELIVERY_FAILED_RETURN") {
       const why = shipLabel(st, body.description);

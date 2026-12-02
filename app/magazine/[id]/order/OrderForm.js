@@ -16,7 +16,8 @@ function Submit({ label }) {
 }
 
 // Захиалгын маягт. Гишүүнд овог, нэр асуухгүй (профайлаас авна). «Захиалах» дармагц төлбөрийн хуудас (нийт дүн, QPay, хэтэвч) нээгдэнэ.
-export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init }) {
+// gift: бэлэглэх горим (хүлээн авах газрын нэр, хүлээн авагчийн нэр, утас; гишүүнд ч нэр асууна)
+export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init, gift = false }) {
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(init.city || "Улаанбаатар");
   const fee = magDeliveryFee(tariff, city, qty, oldFee);
@@ -31,7 +32,7 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
   );
   const phoneField = (
     <>
-      <label><span>Утас</span><input name="phone" defaultValue={init.phone || ""} inputMode="tel" placeholder="99112233" maxLength={14} required autoComplete="tel" /></label>
+      <label><span>{gift ? "Хүлээн авагчийн утас" : "Утас"}</span><input name="phone" defaultValue={init.phone || ""} inputMode="tel" placeholder="99112233" maxLength={14} required autoComplete="tel" /></label>
       <label><span>Нэмэлт утас</span><input name="phone2" defaultValue={init.phone2 || ""} inputMode="tel" placeholder="88112233" maxLength={14} required /></label>
     </>
   );
@@ -40,12 +41,18 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
       <input type="hidden" name="iid" value={issueId} />
       {back && <input type="hidden" name="back" value={back} />}
       <input type="hidden" name="expect" value={total} />
-      {member ? (
+      {gift && <input type="hidden" name="gift" value="1" />}
+      {gift && (
+        <div className="vd-opts mz-gift-to">
+          <label className="mz-fn"><span>Бэлэглэх газрын нэр</span><input name="gift_to" defaultValue={init.gift_to || ""} maxLength={120} minLength={2} required placeholder="Жишээ: 5-р сургуулийн номын сан" /></label>
+        </div>
+      )}
+      {member && !gift ? (
         <div className="vd-opts mz-who">{qtyField}{phoneField}</div>
       ) : (
         <div className="vd-opts mz-who guest">
           {qtyField}
-          <label className="mz-fn"><span>Овог, нэр</span><input name="fullname" defaultValue={[init.last_name, init.name].filter(Boolean).join(" ")} maxLength={120} minLength={4} required autoComplete="name" placeholder="Батын Болд" /></label>
+          <label className="mz-fn"><span>{gift ? "Хүлээн авах хүн (овог, нэр)" : "Овог, нэр"}</span><input name="fullname" defaultValue={gift ? "" : [init.last_name, init.name].filter(Boolean).join(" ")} maxLength={120} minLength={4} required autoComplete="name" placeholder="Батын Болд" /></label>
           {phoneField}
         </div>
       )}
@@ -75,9 +82,14 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
       <label className="vd-f"><span>Нэмэлт тайлбар</span>
         <input name="note" className="vd-in" maxLength={300} placeholder="Жишээ: оройн 18 цагаас хойш хүргэнэ үү (заавал биш)" />
       </label>
+      {gift && (
+        <label className="vd-f"><span>Бэлгийн мэндчилгээ</span>
+          <input name="gift_note" className="vd-in" maxLength={300} placeholder="Жишээ: Сонирхлын оч хэзээ ч бүү унтраасай! (заавал биш)" />
+        </label>
+      )}
 
       <div className="mz-acts">
-        <Submit label="Захиалах" />
+        <Submit label={gift ? "Бэлэглэх" : "Захиалах"} />
         {readHref && <Link href={readHref} className="mz-btn ghost">Онлайнаар унших</Link>}
         {points && <Pickup points={points} className="mz-btn ghost" />}
       </div>

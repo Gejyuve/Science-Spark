@@ -59,14 +59,17 @@ export async function orderPrint(formData) {
   if (!issue || issue.status !== "published" || !issue.print_price) redirect("/");
   // Маркетын бүтээгдэхүүний хуудаснаас захиалсан бол алдааг тэнд нь харуулна
   const back = String(formData.get("back") || "");
-  const path = /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
+  // Бэлэглэх: хүлээн авагч (газар) өөр тул нэр, утсыг маягтаас авна
+  const gift = formData.get("gift") === "1";
+  const path = gift ? "/market/gift" : /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const qty = Math.round(Number(formData.get("qty")));
   // Гишүүний нэрийг профайлаас авна (маягтад асуухгүй)
   // Зочин овог нэрээ нэг талбарт бичнэ: эхний үг овог, үлдсэн нь нэр
   const full = clean(formData.get("fullname"), 120).split(" ");
-  const name = user ? clean(user.first_name, 60) : clean(full.length > 1 ? full.slice(1).join(" ") : full[0], 60);
-  const lastName = user ? clean(user.surname || user.initial, 60) : full.length > 1 ? clean(full[0], 60) : "";
+  const fromProfile = user && !gift;
+  const name = fromProfile ? clean(user.first_name, 60) : clean(full.length > 1 ? full.slice(1).join(" ") : full[0], 60);
+  const lastName = fromProfile ? clean(user.surname || user.initial, 60) : full.length > 1 ? clean(full[0], 60) : "";
   const phone = phoneOf(formData.get("phone"));
   const phone2 = phoneOf(formData.get("phone2"));
   const city = clean(formData.get("city"), 40);
@@ -77,7 +80,10 @@ export async function orderPrint(formData) {
   const pt = { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
   const note = text(formData.get("note"), 300);
   if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1–${MAX_ORDER_QTY} хооронд байна`);
-  if (!user && (name.length < 2 || lastName.length < 1)) go(path, "error", "Хүлээн авах хүний овог, нэрийг бичнэ үү (жишээ: Батын Болд)");
+  const giftTo = gift ? clean(formData.get("gift_to"), 120) : "";
+  const giftNote = gift ? text(formData.get("gift_note"), 300) : "";
+  if (gift && giftTo.length < 2) go(path, "error", "Бэлэглэх газрын нэрийг бичнэ үү (жишээ: 5-р сургуулийн номын сан)");
+  if (!fromProfile && (name.length < 2 || lastName.length < 1)) go(path, "error", "Хүлээн авах хүний овог, нэрийг бичнэ үү (жишээ: Батын Болд)");
   if (!phone || !phone2) go(path, "error", "Хоёр утасны дугаараа 8 оронтойгоор бичнэ үү");
   if (phone === phone2) go(path, "error", "Хоёр өөр утасны дугаар бичнэ үү");
   if (!MN_CITIES.includes(city)) go(path, "error", "Хот, аймгаа сонгоно уу");
@@ -95,6 +101,7 @@ export async function orderPrint(formData) {
   const ua = await reverseAddress(pt.lat, pt.lng);
   const o = {
     qty, unit, fee, name, lastName, phone, phone2, city, district: district || null, khoroo, address, note: note || null,
+    giftTo: giftTo || null, giftNote: giftNote || null,
     lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,
   };
   // Төлөгдөөгүй нэхэмжлэх хэт олон үүсгэхгүй (нэг утсанд цагт 5)
