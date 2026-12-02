@@ -25,23 +25,27 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
   const same = init.city === city;
   const pin = same && init.lat != null ? { lat: init.lat, lng: init.lng } : null;
   const qtyField = (
-    <label><span>Тоо ширхэг</span>
-      <input name="qty" type="number" min={1} max={maxQty} value={qty} onChange={(e) => setQty(Math.min(maxQty, Math.max(1, Number(e.target.value) || 1)))} required />
+    <label className="mz-qty"><span>Тоо ширхэг</span>
+      <input name="qty" type="number" className="mz-qty-in" min={1} max={maxQty} value={qty} onChange={(e) => setQty(Math.min(maxQty, Math.max(1, Number(e.target.value) || 1)))} required />
     </label>
   );
-  const phoneField = <label><span>Утас</span><input name="phone" defaultValue={init.phone || ""} inputMode="tel" placeholder="99112233" maxLength={14} required autoComplete="tel" /></label>;
+  const phoneField = (
+    <>
+      <label><span>Утас</span><input name="phone" defaultValue={init.phone || ""} inputMode="tel" placeholder="99112233" maxLength={14} required autoComplete="tel" /></label>
+      <label><span>Нэмэлт утас</span><input name="phone2" defaultValue={init.phone2 || ""} inputMode="tel" placeholder="88112233" maxLength={14} required /></label>
+    </>
+  );
   return (
     <form action={orderPrint} className="mz-form">
       <input type="hidden" name="iid" value={issueId} />
       {back && <input type="hidden" name="back" value={back} />}
       <input type="hidden" name="expect" value={total} />
       {member ? (
-        <div className="vd-opts">{qtyField}{phoneField}</div>
+        <div className="vd-opts mz-who">{qtyField}{phoneField}</div>
       ) : (
-        <div className="vd-opts">
+        <div className="vd-opts mz-who guest">
           {qtyField}
-          <label><span>Овог</span><input name="last_name" defaultValue={init.last_name || ""} maxLength={60} required autoComplete="family-name" /></label>
-          <label><span>Нэр</span><input name="name" defaultValue={init.name || ""} maxLength={60} minLength={2} required autoComplete="given-name" /></label>
+          <label className="mz-fn"><span>Овог, нэр</span><input name="fullname" defaultValue={[init.last_name, init.name].filter(Boolean).join(" ")} maxLength={120} minLength={4} required autoComplete="name" placeholder="Батын Болд" /></label>
           {phoneField}
         </div>
       )}

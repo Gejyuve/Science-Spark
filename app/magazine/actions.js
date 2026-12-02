@@ -63,9 +63,12 @@ export async function orderPrint(formData) {
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const qty = Math.round(Number(formData.get("qty")));
   // Гишүүний нэрийг профайлаас авна (маягтад асуухгүй)
-  const name = user ? clean(user.first_name, 60) : clean(formData.get("name"), 60);
-  const lastName = user ? clean(user.surname || user.initial, 60) : clean(formData.get("last_name"), 60);
+  // Зочин овог нэрээ нэг талбарт бичнэ: эхний үг овог, үлдсэн нь нэр
+  const full = clean(formData.get("fullname"), 120).split(" ");
+  const name = user ? clean(user.first_name, 60) : clean(full.length > 1 ? full.slice(1).join(" ") : full[0], 60);
+  const lastName = user ? clean(user.surname || user.initial, 60) : full.length > 1 ? clean(full[0], 60) : "";
   const phone = phoneOf(formData.get("phone"));
+  const phone2 = phoneOf(formData.get("phone2"));
   const city = clean(formData.get("city"), 40);
   // Аймагт: дүүргийн оронд аймгийн төв (сум руу хүргэхгүй)
   const district = city === "Улаанбаатар" ? clean(formData.get("district"), 60) : AIMAG_CENTERS[city] || "";
@@ -74,9 +77,9 @@ export async function orderPrint(formData) {
   const pt = { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
   const note = text(formData.get("note"), 300);
   if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1–${MAX_ORDER_QTY} хооронд байна`);
-  if (!user && name.length < 2) go(path, "error", "Хүлээн авах хүний нэрийг бичнэ үү");
-  if (!user && lastName.length < 1) go(path, "error", "Хүлээн авах хүний овгийг бичнэ үү");
-  if (!phone) go(path, "error", "Утасны дугаараа 8 оронтойгоор бичнэ үү");
+  if (!user && (name.length < 2 || lastName.length < 1)) go(path, "error", "Хүлээн авах хүний овог, нэрийг бичнэ үү (жишээ: Батын Болд)");
+  if (!phone || !phone2) go(path, "error", "Хоёр утасны дугаараа 8 оронтойгоор бичнэ үү");
+  if (phone === phone2) go(path, "error", "Хоёр өөр утасны дугаар бичнэ үү");
   if (!MN_CITIES.includes(city)) go(path, "error", "Хот, аймгаа сонгоно уу");
   if (city === "Улаанбаатар" && !UB_DISTRICTS.includes(district)) go(path, "error", "Дүүргээ сонгоно уу");
   if (khoroo.length < 1) go(path, "error", city === "Улаанбаатар" ? "Хороогоо бичнэ үү" : "Аймгийн төвийн багаа бичнэ үү");
@@ -91,7 +94,7 @@ export async function orderPrint(formData) {
   // UBCab-ийн хаягийн API холбогдсон бол цэгээс хаягийн нэр, шуудангийн кодыг авна (алдаа гарвал алгасна)
   const ua = await reverseAddress(pt.lat, pt.lng);
   const o = {
-    qty, unit, fee, name, lastName, phone, city, district: district || null, khoroo, address, note: note || null,
+    qty, unit, fee, name, lastName, phone, phone2, city, district: district || null, khoroo, address, note: note || null,
     lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,
   };
   // Төлөгдөөгүй нэхэмжлэх хэт олон үүсгэхгүй (нэг утсанд цагт 5)
