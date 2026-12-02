@@ -21,7 +21,7 @@ export default async function OrderPage({ params, searchParams }) {
   const issue = await getIssue(id, user);
   if (!issue || issue.status !== "published" || !issue.print_price) notFound();
   const pid = await issueProductId(issue.id);
-  if (pid) redirect(`/market/${pid}${sp.error ? `?error=${encodeURIComponent(sp.error)}` : ""}#order`);
+  if (pid) redirect(`/market/${pid}${sp.error ? `?error=${encodeURIComponent(sp.error)}#order` : ""}`);
   const unit = unitPrice(issue, !!user);
   return (
     <Shell user={user} active="/magazine" header={false}>
