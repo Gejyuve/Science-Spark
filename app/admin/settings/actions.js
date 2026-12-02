@@ -69,24 +69,6 @@ export async function updateSettings(f) {
   back(changed.length ? "Тохиргоо хадгалагдлаа" : "Өөрчлөлт алга", true);
 }
 
-// UBCab хүргэлтийн тариф (маркет, сэтгүүлийн биет хувийн хүргэлтийн үнэ). Хоосон бол «тарифаар тооцно» гэж харагдана.
-export async function updateUbcab(f) {
-  const me = await requireSection("settings");
-  if (me.role !== "superadmin") back("Зөвхөн супер админ");
-  const prev = await loadSettings();
-  const num = (k, max) => {
-    const v = Math.round(Number(String(f.get(k) || "").replace(/[^\d]/g, "")) || 0);
-    return v > 0 && v <= max ? v : null;
-  };
-  const ubcab = { ub: num("uc_ub", 1000000), aimag: num("uc_aimag", 1000000), perKg: num("uc_perKg", 1000000), ubDays: num("uc_ubDays", 2000), aimagDays: num("uc_aimagDays", 2000) };
-  const { mongolPost, ...rest } = prev;
-  await saveSettings({ ...rest, ubcab });
-  const changed = JSON.stringify(prev.ubcab || {}) !== JSON.stringify(ubcab);
-  if (changed) await audit({ actorId: me.id, category: "settings", action: "UBCab хүргэлтийн тариф өөрчилсөн" });
-  revalidatePath("/", "layout");
-  back(changed ? "UBCab хүргэлтийн тариф хадгалагдлаа" : "Өөрчлөлт алга", true);
-}
-
 // Супер админ: нээлтийн өмнө сайтыг шинээр эхлүүлнэ. «УСТГА» гэж бичсэн үед л ажиллана.
 export async function resetSiteAction(f) {
   const me = realUser(await requireSection("settings"));

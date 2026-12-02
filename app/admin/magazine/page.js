@@ -3,12 +3,12 @@ import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { requireSection } from "@/lib/admin";
 import { courierOn } from "@/lib/magazine";
-import { ubcabTest, shipLabel } from "@/lib/ubcab";
+import { ubcabOn, ubcabTest, webhookOn, addressOn, apiUrl, WEBHOOK_HEADER, shipLabel } from "@/lib/ubcab";
 import { ISSUE_STATUS, ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND } from "@/lib/magazine-shared";
 import { fmtMnt } from "@/lib/money";
 import Head, { Chip, Flash, Stat, who } from "../_c/Head";
 import { phoneFmt } from "../../magazine/Bits";
-import { orderAction, requestAction, savePickup } from "./actions";
+import { orderAction, requestAction, savePickup, updateUbcab } from "./actions";
 import { loadSettings } from "@/lib/settings";
 import NewIssue from "./NewIssue";
 
@@ -22,7 +22,7 @@ export default async function AdminMagazine({ searchParams }) {
   const { tab = "", ok, error, st = "" } = await searchParams;
   const [c] = await sql`SELECT (SELECT COUNT(*) FROM magazine_orders WHERE status = 'paid')::int AS orders,
                                (SELECT COUNT(*) FROM magazine_requests WHERE status = 'new')::int AS requests`;
-  const tabs = [["", "Дугаарууд"], ["orders", "Захиалга", c.orders || null], ["requests", "Хүсэлт", c.requests || null], ["pickup", "Очиж авах"]];
+  const tabs = [["", "Дугаарууд"], ["orders", "Захиалга", c.orders || null], ["requests", "Хүсэлт", c.requests || null], ["pickup", "Очиж авах"], ["delivery", "Хүргэлт"]];
 
   return (
     <>
@@ -33,7 +33,7 @@ export default async function AdminMagazine({ searchParams }) {
         {tabs.map(([k, label, badge]) => <Link key={k} href={k ? `/admin/magazine?tab=${k}` : "/admin/magazine"} className={tab === k ? "on" : ""}>{label}{badge && <em className="mz-badge">{badge}</em>}</Link>)}
       </nav>
 
-      {tab === "orders" ? <Orders st={st} /> : tab === "requests" ? <Requests st={st} /> : tab === "pickup" ? <Pickup /> : <Issues />}
+      {tab === "orders" ? <Orders st={st} /> : tab === "requests" ? <Requests st={st} /> : tab === "pickup" ? <Pickup /> : tab === "delivery" ? <Delivery /> : <Issues />}
     </>
   );
 }
@@ -103,7 +103,7 @@ async function Orders({ st }) {
       <p className={"adm-flash " + (courierOn() ? "ok" : "warn")}>
         {courierOn()
           ? `UBCab холбогдсон${ubcabTest() ? " (туршилтын сервер)" : ""}: захиалга бүр төлөгдмөгц UBCab руу бүртгэгдэж, хүргэлтийн явц энд шинэчлэгдэнэ.`
-          : <>UBCab холбогдоогүй тул захиалга энд л ирнэ, танд мэдэгдэл очно. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулж холбоно (Тохиргоо &gt; UBCab хүргэлт).</>}
+          : <>UBCab холбогдоогүй тул захиалга энд л ирнэ, танд мэдэгдэл очно. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулж холбоно (Сэтгүүл &gt; Хүргэлт).</>}
       </p>
       <nav className="vd-tabs" aria-label="Захиалгын төлөв">
         {ORDER_TABS.map(([k, l]) => <Link key={k} href={`/admin/magazine?tab=orders${k ? `&st=${k}` : ""}`} className={(st || "") === k ? "on" : ""}>{l}</Link>)}
@@ -203,6 +203,32 @@ async function Pickup() {
         ))}
       </div>
       <button className="adm-btn dark" style={{ justifySelf: "start" }}>Хадгалах</button>
+    </form>
+  );
+}
+
+// UBCab хүргэлт: холболтын төлөв ба тариф (маркет, сэтгүүлийн хүргэлтийн үнэ)
+async function Delivery() {
+  const s = await loadSettings();
+  return (
+    <form action={updateUbcab} className="adm-card adm-set" id="ubcab">
+      <div className="adm-card-head"><b>UBCab хүргэлт</b></div>
+      <p className="adm-muted small">Маркет болон сэтгүүлийн биет хувийн хүргэлтийн үнийг UBCab-тай тохирсон тарифаар бөглөнө. Хоосон бол худалдан авагчид «тарифаар» гэж харагдана.</p>
+      <dl className="adm-ubcab">
+        <div><dt>Захиалга илгээх</dt><dd>{ubcabOn() ? <>Холбогдсон{ubcabTest() ? " · туршилтын сервер" : ""}</> : <>Холбогдоогүй. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулна уу</>}</dd></div>
+        <div><dt>Сервер</dt><dd><code>{apiUrl()}</code></dd></div>
+        <div><dt>Төлөв хүлээн авах</dt><dd>{webhookOn() ? "Тохируулсан" : <>Тохируулаагүй. Vercel-д <code>UBCAB_WEBHOOK_SECRET</code> оруулна уу</>}</dd></div>
+        <div><dt>UBCab-д өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code> · толгой <code>{WEBHOOK_HEADER}</code></dd></div>
+        <div><dt>Хаягийн API</dt><dd>{addressOn() ? "Холбогдсон" : "Холбогдоогүй (заавал биш)"}</dd></div>
+      </dl>
+      <div className="adm-co-grid">
+        {[["ub", "Улаанбаатар дотор, 1 кг хүртэл (₮)"], ["aimag", "Орон нутаг руу, 1 кг хүртэл (₮)"], ["perKg", "Нэмэлт кг тутам (₮)"], ["ubDays", "Хүргэх хугацаа, Улаанбаатар (цаг, хоосон бол 24)"], ["aimagDays", "Хүргэх хугацаа, орон нутаг (цаг, хоосон бол 72)"]].map(([k, label]) => (
+          <label key={k}>{label}
+            <input type="text" inputMode="numeric" name={`uc_${k}`} defaultValue={s.ubcab?.[k] || ""} maxLength={9} />
+          </label>
+        ))}
+      </div>
+      <button className="adm-btn dark" style={{ justifySelf: "start" }}>Тариф хадгалах</button>
     </form>
   );
 }
