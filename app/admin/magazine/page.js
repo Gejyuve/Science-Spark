@@ -4,7 +4,9 @@ import { sql } from "@/lib/db";
 import { requireSection } from "@/lib/admin";
 import { courierOn } from "@/lib/magazine";
 import { ubcabOn, ubcabTest, webhookOn, addressOn, apiUrl, WEBHOOK_HEADER, shipLabel } from "@/lib/ubcab";
-import { ISSUE_STATUS, ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND } from "@/lib/magazine-shared";
+import { ISSUE_STATUS, ORDER_STATUS, REQUEST_STATUS, REQUEST_KIND, magDeliveryFee } from "@/lib/magazine-shared";
+import { redeliverUrl } from "@/lib/redeliver";
+import RedeliverLink from "./RedeliverLink";
 import { fmtMnt } from "@/lib/money";
 import Head, { Chip, Flash, Stat, who } from "../_c/Head";
 import { phoneFmt } from "../../magazine/Bits";
@@ -94,9 +96,13 @@ const ORDER_TABS = [["", "Хүргэх"], ["sent", "Хүргэлтэд"], ["fail
 
 async function Orders({ st }) {
   const status = ORDER_STATUS[st] ? st : "paid";
+  const tariff = (await loadSettings()).ubcab || {};
   const rows = await sql`
-    SELECT o.*, i.number, u.initial, u.first_name, u.email
+    SELECT o.*, i.number, u.initial, u.first_name, u.email,
+           rd.code AS rd_code, rd.amount AS rd_amount, rd.status AS rd_status, rd.emailed_to AS rd_emailed
     FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id LEFT JOIN users u ON u.id = o.user_id
+    LEFT JOIN LATERAL (SELECT code, amount, status, emailed_to FROM magazine_redeliveries r
+                       WHERE r.order_id = o.id AND r.status <> 'cancelled' ORDER BY r.id DESC LIMIT 1) rd ON true
     WHERE o.status = ${status} ORDER BY CASE WHEN ${status} = 'paid' THEN o.id END ASC, o.id DESC LIMIT 200`;
   return (
     <>
@@ -125,6 +131,19 @@ async function Orders({ st }) {
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
                 {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
+              {o.status === "failed" && o.rd_code && o.rd_status === "pending" && (
+                <RedeliverLink url={redeliverUrl(o.rd_code)} phone={o.phone} amount={fmtMnt(o.rd_amount)} status={o.rd_status} emailed={o.rd_emailed} />
+              )}
+              {o.status === "failed" && (
+                <div className="mz-rd-new">
+                  <label>Дахин хүргэх төлбөр (₮)
+                    <input name="rd_amount" type="number" min={100} max={1000000} step={100}
+                      defaultValue={o.rd_status === "pending" ? o.rd_amount : magDeliveryFee(tariff, o.city, (o.qty || 1) * Math.max(1, o.issue_ids?.length || 1), o.delivery_fee) || ""} />
+                  </label>
+                  <button className="adm-btn teal" name="act" value="redeliver">{o.rd_status === "pending" ? "Шинэ холбоос үүсгэх" : "Төлбөрийн холбоос үүсгэх"}</button>
+                  <small>Хэрэглэгч QPay-ээр төлмөгц захиалга UBCab руу шинэ дугаартай дахин илгээгдэнэ.{o.email ? " Гишүүнд и-мэйл, мэдэгдэл автоматаар очно." : " Зочин тул холбоосыг SMS-ээр явуулна уу."}</small>
+                </div>
+              )}
               <div className="mz-order-acts">
                 <input name="staff_note" defaultValue={o.staff_note || ""} maxLength={300} placeholder="Хэрэглэгчид харагдах тэмдэглэл (хүргэгчийн утас г.м.)" />
                 {(o.status === "paid" || o.status === "failed") && <button className="adm-btn teal" name="act" value="sent">Хүргэлтэд өгсөн</button>}

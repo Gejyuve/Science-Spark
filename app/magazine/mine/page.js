@@ -27,7 +27,10 @@ export default async function MyMagazine({ searchParams }) {
   const [issues, orders, st] = await Promise.all([
     sql`SELECT i.*, u.last_page FROM magazine_unlocks u JOIN magazine_issues i ON i.id = u.issue_id
         WHERE u.user_id = ${user.id} AND i.status = 'published' ORDER BY u.created_at DESC`,
-    sql`SELECT o.*, i.number, i.title FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id
+    sql`SELECT o.*, i.number, i.title,
+          (SELECT r.code FROM magazine_redeliveries r WHERE r.order_id = o.id AND r.status = 'pending' ORDER BY r.id DESC LIMIT 1) AS rd_code,
+          (SELECT r.amount FROM magazine_redeliveries r WHERE r.order_id = o.id AND r.status = 'pending' ORDER BY r.id DESC LIMIT 1) AS rd_amount
+        FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id
         WHERE o.user_id = ${user.id} ORDER BY o.id DESC LIMIT 50`,
     loadSettings(),
   ]);
@@ -69,6 +72,7 @@ export default async function MyMagazine({ searchParams }) {
                         : o.status === "paid" && <small className="mz-ord-track">Хүргэлтийн дугаар удахгүй гарна</small>}
                       {o.status === "sent" && (o.driver?.name || o.driver?.phone) && <small>Хүргэгч: {o.driver.name}{o.driver.phone ? <> · <a href={`tel:${o.driver.phone}`}>{o.driver.phone}</a></> : null}</small>}
                       {o.staff_note && <small className="mz-reply">Редакц: {o.staff_note}</small>}
+                      {o.status === "failed" && o.rd_code && <Link href={`/magazine/redeliver/${o.rd_code}`} className="mz-btn sm">Дахин хүргүүлэх · {fmtMnt(o.rd_amount)} төлөх</Link>}
                     </span>
                   </div>
                 );

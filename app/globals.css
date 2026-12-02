@@ -4203,6 +4203,15 @@ a.as-row { text-decoration: none; }
 .mz-pin > small.ok { color: var(--teal, #14b8a6); }
 .mz-ship { display: flex; flex-direction: column; gap: 2px; }
 .mz-shiplog { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.mz-rd, .mz-rd-new { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--teal-bg); margin-top: 8px; }
+.mz-rd small, .mz-rd-new small { color: var(--muted); font-size: 12px; }
+.mz-rd-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.mz-rd-row input { flex: 1 1 260px; min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+.mz-rd-new { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
+.mz-rd-new label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.mz-rd-new input { width: 140px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.mz-rd-new small { flex-basis: 100%; }
+.mz-ord .mz-btn.sm { align-self: flex-start; padding: 7px 14px; font-size: 13px; margin-top: 4px; }
 @media (max-width: 720px) { .mz-pin-map { height: 240px; } }
 .mz-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); color: var(--muted); font-size: 13.5px; }
 .mz-total b { color: var(--ink); font-size: 20px; }

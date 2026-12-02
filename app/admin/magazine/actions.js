@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
 import { notify } from "@/lib/notify";
+import { createRedelivery } from "@/lib/redeliver";
 import { notifyNewIssue, refundOrder, sendToCourier, deletePages, awardOrderSpark, notifyWishDone } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { currentPeriod } from "@/lib/spark";
@@ -137,6 +138,16 @@ export async function orderAction(formData) {
     const s = await sendToCourier(id);
     refresh();
     back(path, s === "sent" ? "ok" : "error", s === "sent" ? "UBCab руу илгээлээ" : s ? `UBCab хүлээж авсангүй (${s.replace(/^failed: ?/, "")}). Хаягийг шалгаад дахин оролдоно уу` : "UBCab холбогдоогүй эсвэл захиалга хаагдсан байна");
+  }
+  // Хүргэж чадаагүй захиалгыг дахин хүргэх төлбөрийн холбоос (QPay)
+  if (act === "redeliver") {
+    const amount = Math.round(Number(formData.get("rd_amount")) || 0);
+    if (!(amount >= 100 && amount <= 1000000)) back(path + "&st=failed", "error", "Дахин хүргэлтийн төлбөрийг 100–1,000,000₮ хооронд бичнэ үү");
+    const r = await createRedelivery(id, amount, me.id);
+    if (r.error) back(path + "&st=failed", "error", r.error);
+    await audit({ actorId: me.id, category: "money", action: `Дахин хүргэлтийн төлбөрийн холбоос ${amount}₮ (${r.code})`, targetType: "magazine_order", targetId: id, targetLabel: label });
+    refresh();
+    back(path + "&st=failed", "ok", `Төлбөрийн холбоос үүсгэлээ${r.emailed ? `, ${r.emailed} руу и-мэйлээр явууллаа` : ". Холбоосыг хуулж SMS-ээр явуулна уу"}`);
   }
   if (act === "cancel") {
     const r = await refundOrder(id, currentPeriod());
