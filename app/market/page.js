@@ -49,7 +49,7 @@ export default async function MarketPage({ searchParams }) {
           <div className="mk-grid">
             {rows.map((p) => (
               <Link key={p.id} href={mine ? `/market/${p.id}/edit` : `/market/${p.id}`} className="mk-card">
-                {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} />{p.kind === "bundle" && <em className="mk-tag">Багц</em>}</span> : (
+                {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} /><span className="mk-tags"><em className="mk-tag">Сэтгүүл</em>{p.kind === "bundle" && <em className="mk-tag">Багц</em>}</span></span> : (
                   <span className={"mk-card-img" + (p.kind === "bundle" && p.images.length > 1 ? " grid" : "") + (p.issue_id || p.kind === "bundle" ? " cover" : "")}>
                   {(p.kind === "bundle" ? p.images.slice(0, 4) : p.images.slice(0, 1)).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
                   {!p.images.length && p.kind === "membership" && <span className="mk-ph">{p.months || 12} сар</span>}

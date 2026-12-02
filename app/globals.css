@@ -4768,3 +4768,5 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mka-pt-st { grid-column: 1 / -1; color: #b7791f; font-size: 12px; }
 .mka-pt-st.ok { color: #0f8f84; }
 @media (max-width: 720px) { .mk-pick-mapbox { height: 230px; } }
+.mk-tags { position: absolute; z-index: 9; left: 8px; top: 8px; display: flex; gap: 4px; }
+.mk-tags .mk-tag { position: static; }
