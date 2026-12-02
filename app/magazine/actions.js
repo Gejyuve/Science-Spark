@@ -170,6 +170,6 @@ export async function sendRequest(formData) {
   await sql`INSERT INTO magazine_requests (user_id, issue_id, kind, size, name, org, phone, email, message)
             VALUES (${user.id}, ${target?.id || null}, ${kind}, ${size}, ${name}, ${org || null}, ${phone}, ${email || null}, ${message})`;
   await notifySupers({ kind: "mag_req", actorId: user.id, note: `${REQUEST_KIND[kind]}${target ? ` · №${target.number}` : ""} · ${org || name || displayName(user)}`, magId: target?.id || null });
-  revalidatePath("/magazine/mine");
-  go("/magazine/mine", "ok", "Хүсэлтийг тань хүлээн авлаа. Редакц шийдвэрлээд танд мэдэгдэнэ", "#requests");
+  revalidatePath("/magazine/request");
+  go("/magazine/request", "ok", "Хүсэлтийг тань хүлээн авлаа. Редакц шийдвэрлээд танд мэдэгдэнэ", "#mine");
 }
