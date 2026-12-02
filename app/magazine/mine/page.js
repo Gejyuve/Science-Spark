@@ -56,7 +56,7 @@ export default async function MyMagazine({ searchParams }) {
                 return (
                   <div key={o.id} className="ss-card mz-ord">
                     <span className={"mz-ord-cov" + (covers.length > 1 ? " fan" : "")}>
-                      {covers.slice(0, 4).map((c) => (c.pages > 0 ? <img key={c.id} src={`/api/magazine/page?i=${c.id}&p=1`} alt="" loading="lazy" /> : <i key={c.id}>№{c.number}</i>))}
+                      {covers.slice(0, 4).map((c) => (c.pages > 0 ? <img key={c.id} src={`/api/magazine/page?i=${c.id}&p=1&w=160`} alt="" loading="lazy" /> : <i key={c.id}>№{c.number}</i>))}
                     </span>
                     <span className="mz-ord-body">
                       <span className={"adm-pill " + (ORDER_STATUS[o.status]?.[1] || "")}>{ORDER_STATUS[o.status]?.[0] || o.status}</span>

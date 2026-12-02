@@ -39,7 +39,7 @@ async function wishList() {
 const whoOf = (w) => (w.first_name ? `${w.initial}.${w.first_name}` : "Гишүүн");
 
 // Сэтгүүл бэлэглэх: дугаар сонгоод сургууль, номын сан зэрэг газарт бэлэглэнэ. Доор нь хүргэгдсэн бүх газрын газрын зураг.
-const mapIssues0 = (all, id) => { const i = all.find((x) => x.id === id); return i ? { id: i.id, number: i.number, title: i.title, pages: i.pages } : null; };
+const mapIssues0 = (all, id) => { const i = all.find((x) => x.id === id); return i ? { id: i.id, number: i.number, title: i.title, pages: i.pages, updated_at: i.updated_at } : null; };
 
 export default async function GiftPage({ searchParams }) {
   const sp = await searchParams;
@@ -49,7 +49,7 @@ export default async function GiftPage({ searchParams }) {
   const issues = all
     .filter((i) => i.status === "published" && i.print_price > 0)
     .sort((a, c) => a.number - c.number)
-    .map((i) => ({ id: i.id, number: i.number, title: i.title, pages: i.pages, price: unitPrice(i, !!user), full: Number(i.print_price), fee: i.delivery_fee }));
+    .map((i) => ({ id: i.id, number: i.number, title: i.title, pages: i.pages, updated_at: i.updated_at, price: unitPrice(i, !!user), full: Number(i.print_price), fee: i.delivery_fee }));
   // 5 дахь сонголт: бүх дугаарын багц
   const bundle = b && {
     id: b.id, title: b.title, issueIds: b.issueIds, full: b.price,
@@ -60,7 +60,7 @@ export default async function GiftPage({ searchParams }) {
   const sel = wishes.find((w) => w.id === Number(sp.w) && w.status === "open");
   const wish = sel && sel.user_id !== user?.id ? { id: sel.id, place: sel.place, city: sel.city, district: sel.district, who: whoOf(sel) } : null;
   const staff = user && ["admin", "superadmin"].includes(user.role);
-  const mapIssues = Object.fromEntries(all.map((i) => [i.id, { id: i.id, number: i.number, title: i.title, pages: i.pages }]));
+  const mapIssues = Object.fromEntries(all.map((i) => [i.id, { id: i.id, number: i.number, title: i.title, pages: i.pages, updated_at: i.updated_at }]));
   const gifts = points.filter((p) => p.gift).length;
 
   return (

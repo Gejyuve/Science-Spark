@@ -24,7 +24,7 @@ export default function GiftForm({ issues, bundle, start, member, qpay, tariff, 
             <button key={o.key} type="button" role="radio" aria-checked={sel === o.key} className={"mg-pick-i" + (sel === o.key ? " on" : "") + (fan ? " fan" : "")} onClick={() => setSel(o.key)}>
               <span className="mg-pick-cov">
                 {o.covers.slice(0, 4).map((c) => {
-                  const src = frontSrc(c);
+                  const src = frontSrc(c, 160);
                   return src ? <img key={c.id} src={src} alt="" loading="lazy" /> : <span key={c.id} className="mg-pick-ph">№{c.number}</span>;
                 })}
               </span>

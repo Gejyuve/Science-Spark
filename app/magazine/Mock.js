@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-const page = (issue, p) => `/api/magazine/page?i=${issue.id}&p=${p}`;
-export const frontSrc = (issue) => (issue.pages > 0 ? page(issue, 1) : null);
+// Хавтасны жижигрүүлсэн WEBP (w: 160 | 360 | 640), v: дугаар шинэчлэгдсэн үе (кэш шинэчлэх)
+const ver = (issue) => (issue.updated_at ? `&v=${new Date(issue.updated_at).getTime()}` : "");
+const page = (issue, p, w) => `/api/magazine/page?i=${issue.id}&p=${p}&w=${w}${ver(issue)}`;
+export const frontSrc = (issue, w = 360) => (issue.pages > 0 ? page(issue, 1, w) : null);
 // Арын хавтас = сүүлийн хуудас
-export const backSrc = (issue) => (issue.pages > 1 ? page(issue, issue.pages) : null);
+export const backSrc = (issue, w = 360) => (issue.pages > 1 ? page(issue, issue.pages, w) : null);
 // Сэтгүүлийн зузаан (px): 3D дүрсэнд хуудасны тооноос хамаарна
 export const thick = (issue, k, lo, hi) => Math.min(hi, Math.max(lo, Math.round((issue.pages || 40) * k)));
 

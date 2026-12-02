@@ -2,8 +2,28 @@ import { getUser, isSuperAdmin, realUser, displayName } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { canSeeMagazine, visibleStatuses, hasIssueAccess, freePages, readPage } from "@/lib/magazine";
 import { stampPage, blurPage } from "@/lib/magazine-stamp";
+import sharp from "sharp";
 
 export const dynamic = "force-dynamic";
+
+// Нүүр, ар хавтасны жижигрүүлсэн WEBP (&w=). Хавтас нийтэд нээлттэй тул хэрэглэгчээс үл хамааран CDN-д кэшлэнэ.
+// Нийтлэгдсэн/удахгүй гарах дугаарынх л; &v= нь дугаар шинэчлэгдсэн хугацаа (кэшийг шинэчилнэ).
+const THUMB_W = [160, 360, 640];
+const thumbs = new Map();
+async function thumb(issueId, page, w) {
+  const key = `${issueId}:${page}:${w}`;
+  const hit = thumbs.get(key);
+  if (hit && Date.now() - hit.t < 3600000) return hit.buf;
+  const [issue] = await sql`SELECT pages FROM magazine_issues WHERE id = ${issueId} AND status IN ('published', 'soon')`;
+  if (!issue || !(page === 1 || page === issue.pages)) return null;
+  const r = await readPage(issueId, page).catch(() => null);
+  if (!r) return null;
+  const src = Buffer.isBuffer(r.body) ? r.body : Buffer.from(await new Response(r.body).arrayBuffer());
+  const buf = await sharp(src).resize({ width: w, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+  if (thumbs.size > 200) thumbs.clear();
+  thumbs.set(key, { t: Date.now(), buf });
+  return buf;
+}
 
 const no = (msg, status) => new Response(msg, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -16,6 +36,20 @@ export async function GET(req) {
   const issueId = Number(u.searchParams.get("i"));
   const page = Number(u.searchParams.get("p"));
   if (!Number.isInteger(issueId) || !Number.isInteger(page) || issueId <= 0 || page <= 0) return no("Олдсонгүй", 404);
+  const w = Number(u.searchParams.get("w"));
+  if (THUMB_W.includes(w)) {
+    await ensureSchema();
+    const buf = await thumb(issueId, page, w).catch((e) => (console.error("magazine thumb failed", issueId, page, e), null));
+    if (!buf) return no("Олдсонгүй", 404);
+    return new Response(buf, {
+      headers: {
+        "Content-Type": "image/webp",
+        "Cache-Control": "public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex",
+      },
+    });
+  }
   if (req.headers.get("sec-fetch-dest") === "document") return no("Сэтгүүлийг сайт дээрээс уншина уу", 403);
   const user = await getUser();
   if (!canSeeMagazine(user)) return no("Олдсонгүй", 404);
