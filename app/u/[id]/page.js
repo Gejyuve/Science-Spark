@@ -12,6 +12,8 @@ import { withTopComments } from "@/lib/top-comments";
 import Shell from "../../components/Shell";
 import PostCard from "../../components/PostCard";
 import { InfluenceBtn } from "../../components/Influence";
+import CreateEntity from "../../components/CreateEntity";
+import { membershipOf } from "@/lib/clubs";
 import { Avatar, fmtK, followingSet, NameBadges } from "../../components/Bits";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +51,7 @@ export default async function PublicProfile({ params, searchParams }) {
   const me = await getUser();
   const myFollowing = await followingSet(me);
   const rows = await sql`
-    SELECT u.id, u.initial, u.first_name, u.surname, u.avatar_id AS avatar, u.email, u.created_at, u.premium_until,
+    SELECT u.id, u.initial, u.first_name, u.surname, u.avatar_id AS avatar, u.email, u.created_at, u.premium_until, u.is_bot,
       COALESCE((SELECT SUM(delta) FROM points_ledger WHERE user_id = u.id), 0)::int AS points,
       (SELECT COUNT(*) FROM follows WHERE followee_id = u.id)::int AS followers
     FROM users u WHERE u.id = ${uid}`;
@@ -58,6 +60,9 @@ export default async function PublicProfile({ params, searchParams }) {
   const u = rows[0];
   const isMe = !!me && me.id === u.id;
   const pr = (await sql`SELECT * FROM profiles WHERE user_id = ${uid}`)[0] || {};
+  // «Байгуулах»: аль хэдийн байгаа клуб, байгууллага (нэг хүн нэг клуб, нэг байгууллага)
+  const myClub = isMe ? await membershipOf(uid) : null;
+  const myOrg = isMe ? (await sql`SELECT id, name FROM clubs WHERE kind = 'org' AND leader_id = ${uid} AND status = 'active' ORDER BY id LIMIT 1`)[0] || null : null;
 
   const all = await sql`
     SELECT p.id, p.author_id, p.kind, p.title, p.body, p.meta, p.status, p.image_id, p.views, p.created_at, u.initial, u.first_name, u.avatar_id AS avatar,
@@ -245,6 +250,7 @@ export default async function PublicProfile({ params, searchParams }) {
         {isMe && <TabLink k="pending" icon="t_wait" label="Редакцын хяналт хүлээж байгаа" count={groups.pending.length} warn iconOnly />}
         {isMe && <TabLink k="replied" icon="t_reply" label="Редакцаас хариу ирсэн" count={groups.replied.length + edits.length + warnings.length} iconOnly />}
         <span className="ss-grow" />
+        {isMe && !u.is_bot && <CreateEntity club={myClub && { id: myClub.club_id, name: myClub.name }} org={myOrg} />}
         {isMe && <TabLink k="saved" icon="t_saved" label="Хадгалсан" count={groups.saved.length} iconOnly />}
       </div>
 
