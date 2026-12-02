@@ -4847,3 +4847,18 @@ a.mk-sel:hover { background: var(--surface-2); }
 .vd-opts.mz-gift-to label { min-width: 0; }
 .mk-card.gift .mk-card-img { background: linear-gradient(160deg, #fdf3dc 0%, #e9f8f5 100%); }
 @media (max-width: 720px) { .mg-map { height: 280px; } }
+/* Миний захиалгууд: нүүр зурагтай захиалгын мөр */
+.ss-card.mz-ord { display: flex; flex-direction: row; gap: 16px; padding: 14px 18px; align-items: flex-start; }
+.mz-ord-cov { display: flex; flex: none; padding-top: 2px; }
+.mz-ord-cov img, .mz-ord-cov i { width: 60px; height: 84px; object-fit: cover; border-radius: 4px; box-shadow: 0 3px 10px rgba(0, 0, 0, .22); background: #12323a; }
+.mz-ord-cov i { display: grid; place-items: center; color: #cffaf3; font-size: 12px; font-style: normal; }
+.mz-ord-cov.fan img, .mz-ord-cov.fan i { width: 50px; height: 70px; margin-left: -34px; }
+.mz-ord-cov.fan > :first-child { margin-left: 0; }
+.mz-ord-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mz-ord-body > b { color: var(--ink); font-size: 15px; }
+.mz-ord-body small { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.mz-ord-body .adm-pill { align-self: flex-start; }
+.mz-ord-gift { color: #b7791f !important; font-weight: 600; }
+.mz-ord-eta { color: #0f8f84 !important; font-weight: 600; }
+.mz-ord-track b { color: var(--ink); font-size: 13px; letter-spacing: .02em; }
+@media (max-width: 720px) { .mz-ord { gap: 12px; padding: 12px 14px; } .mz-ord-cov img, .mz-ord-cov i { width: 48px; height: 67px; } }
