@@ -17,10 +17,11 @@ function Submit({ label }) {
 
 // Захиалгын маягт. Гишүүнд овог, нэр асуухгүй (профайлаас авна). «Захиалах» дармагц төлбөрийн хуудас (нийт дүн, QPay, хэтэвч) нээгдэнэ.
 // gift: бэлэглэх горим (хүлээн авах газрын нэр, хүлээн авагчийн нэр, утас; гишүүнд ч нэр асууна)
-export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init, gift = false }) {
+// bundle: багцын id (units = багц дахь дугаарын тоо, хүргэлтийн жинд); wish: бэлэгт авах хүсэлт (хаяг, утсыг хүсэлтээс авна)
+export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init, gift = false, bundle = null, units = 1, wish = null }) {
   const [qty, setQty] = useState(1);
-  const [city, setCity] = useState(init.city || "Улаанбаатар");
-  const fee = magDeliveryFee(tariff, city, qty, oldFee);
+  const [city, setCity] = useState(wish ? wish.city : init.city || "Улаанбаатар");
+  const fee = magDeliveryFee(tariff, city, qty * units, oldFee);
   const ub = city === "Улаанбаатар";
   const total = qty * price + fee;
   const same = init.city === city;
@@ -42,6 +43,19 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
       {back && <input type="hidden" name="back" value={back} />}
       <input type="hidden" name="expect" value={total} />
       {gift && <input type="hidden" name="gift" value="1" />}
+      {bundle && <input type="hidden" name="bundle" value={bundle} />}
+      {wish && <input type="hidden" name="wish" value={wish.id} />}
+      {wish ? (
+        <>
+          <div className="mg-wish-to">
+            <span className="mg-wish-k">Хүлээн авах газар</span>
+            <b>{wish.place}</b>
+            <small>{[wish.district, wish.city].filter(Boolean).join(", ")} · {wish.who}-ийн хүсэлт</small>
+            <small className="mz-fine">Хүлээн авагчийн хаяг, утсыг хүсэлтээс нь авна.</small>
+          </div>
+          <div className="vd-opts mz-who">{qtyField}</div>
+        </>
+      ) : <>
       {gift && (
         <div className="vd-opts mz-gift-to">
           <label className="mz-fn"><span>Бэлэглэх газрын нэр</span><input name="gift_to" defaultValue={init.gift_to || ""} maxLength={120} minLength={2} required placeholder="Жишээ: 5-р сургуулийн номын сан" /></label>
@@ -82,6 +96,7 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
       <label className="vd-f"><span>Нэмэлт тайлбар</span>
         <input name="note" className="vd-in" maxLength={300} placeholder="Жишээ: оройн 18 цагаас хойш хүргэнэ үү (заавал биш)" />
       </label>
+      </>}
       {gift && (
         <label className="vd-f"><span>Бэлгийн мэндчилгээ</span>
           <input name="gift_note" className="vd-in" maxLength={300} placeholder="Жишээ: Сонирхлын оч хэзээ ч бүү унтраасай! (заавал биш)" />

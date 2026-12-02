@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, displayName } from "@/lib/auth";
-import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet } from "@/lib/magazine";
-import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice } from "@/lib/magazine-shared";
+import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish } from "@/lib/magazine";
+import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice, MEMBER_DISCOUNT } from "@/lib/magazine-shared";
 import { loadSettings } from "@/lib/settings";
 import { inMongolia } from "@/lib/geo";
 import { reverseAddress } from "@/lib/ubcab";
@@ -55,32 +55,44 @@ export async function unlockIssue(formData) {
 export async function orderPrint(formData) {
   const user = await getUser();
   await ensureSchema();
-  const issue = await getIssue(formData.get("iid"), user);
+  // Багц: доторх бүх дугаарыг нэг илгээмжээр (issue = эхний дугаар)
+  const bundle = formData.get("bundle") ? await giftBundle() : null;
+  if (formData.get("bundle") && (!bundle || bundle.id !== Number(formData.get("bundle")))) redirect("/market/gift");
+  const issue = await getIssue(bundle ? bundle.issueIds[0] : formData.get("iid"), user);
   if (!issue || issue.status !== "published" || !issue.print_price) redirect("/");
   // Маркетын бүтээгдэхүүний хуудаснаас захиалсан бол алдааг тэнд нь харуулна
   const back = String(formData.get("back") || "");
   // Бэлэглэх: хүлээн авагч (газар) өөр тул нэр, утсыг маягтаас авна
   const gift = formData.get("gift") === "1";
-  const path = gift ? "/market/gift" : /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
+  const pick = bundle ? "b" : issue.id;
+  let path = gift ? `/market/gift?i=${pick}` : /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const qty = Math.round(Number(formData.get("qty")));
+  // Бэлэгт авах хүсэлтэд бэлэглэх: хүлээн авагчийн нэр, утас, хаягийг хүсэлтээс авна (бэлэглэгчид харагдахгүй)
+  const wish = gift && formData.get("wish") ? await getWish(formData.get("wish")) : null;
+  if (gift && formData.get("wish")) {
+    if (!wish || wish.status !== "open") go("/market/gift", "error", "Энэ хүсэлтэд аль хэдийн бэлэглэсэн эсвэл хаагдсан байна", "#wishes");
+    if (user && wish.user_id === user.id) go("/market/gift", "error", "Өөрийн хүсэлтэд бэлэглэх боломжгүй", "#wishes");
+  }
+  const wpath = wish ? `/market/gift?w=${wish.id}&i=${pick}` : path;
   // Гишүүний нэрийг профайлаас авна (маягтад асуухгүй)
   // Зочин овог нэрээ нэг талбарт бичнэ: эхний үг овог, үлдсэн нь нэр
   const full = clean(formData.get("fullname"), 120).split(" ");
   const fromProfile = user && !gift;
-  const name = fromProfile ? clean(user.first_name, 60) : clean(full.length > 1 ? full.slice(1).join(" ") : full[0], 60);
-  const lastName = fromProfile ? clean(user.surname || user.initial, 60) : full.length > 1 ? clean(full[0], 60) : "";
-  const phone = phoneOf(formData.get("phone"));
-  const phone2 = phoneOf(formData.get("phone2"));
-  const city = clean(formData.get("city"), 40);
+  const name = wish ? wish.name : fromProfile ? clean(user.first_name, 60) : clean(full.length > 1 ? full.slice(1).join(" ") : full[0], 60);
+  const lastName = wish ? wish.last_name || "" : fromProfile ? clean(user.surname || user.initial, 60) : full.length > 1 ? clean(full[0], 60) : "";
+  const phone = wish ? wish.phone : phoneOf(formData.get("phone"));
+  const phone2 = wish ? wish.phone2 : phoneOf(formData.get("phone2"));
+  const city = wish ? wish.city : clean(formData.get("city"), 40);
   // Аймагт: дүүргийн оронд аймгийн төв (сум руу хүргэхгүй)
-  const district = city === "Улаанбаатар" ? clean(formData.get("district"), 60) : AIMAG_CENTERS[city] || "";
-  const khoroo = clean(formData.get("khoroo"), 60);
-  const address = text(formData.get("address"), 400);
-  const pt = { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
+  const district = wish ? wish.district || "" : city === "Улаанбаатар" ? clean(formData.get("district"), 60) : AIMAG_CENTERS[city] || "";
+  const khoroo = wish ? wish.khoroo || "" : clean(formData.get("khoroo"), 60);
+  const address = wish ? wish.address : text(formData.get("address"), 400);
+  const pt = wish ? { lat: Number(wish.lat), lng: Number(wish.lng) } : { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
   const note = text(formData.get("note"), 300);
+  if (wish) path = wpath;
   if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1–${MAX_ORDER_QTY} хооронд байна`);
-  const giftTo = gift ? clean(formData.get("gift_to"), 120) : "";
+  const giftTo = wish ? wish.place : gift ? clean(formData.get("gift_to"), 120) : "";
   const giftNote = gift ? text(formData.get("gift_note"), 300) : "";
   if (gift && giftTo.length < 2) go(path, "error", "Бэлэглэх газрын нэрийг бичнэ үү (жишээ: 5-р сургуулийн номын сан)");
   if (!fromProfile && (name.length < 2 || lastName.length < 1)) go(path, "error", "Хүлээн авах хүний овог, нэрийг бичнэ үү (жишээ: Батын Болд)");
@@ -91,8 +103,9 @@ export async function orderPrint(formData) {
   if (khoroo.length < 1) go(path, "error", city === "Улаанбаатар" ? "Хороогоо бичнэ үү" : "Аймгийн төвийн багаа бичнэ үү");
   if (address.length < 8) go(path, "error", "Байр, орц, давхар, тоот зэргийг дэлгэрэнгүй бичнэ үү");
   if (!Number.isFinite(pt.lat) || !Number.isFinite(pt.lng) || !inMongolia(pt)) go(path, "error", "Газрын зураг дээр хүргүүлэх байршлаа тэмдэглэнэ үү");
-  const unit = unitPrice(issue, !!user);
-  const fee = magDeliveryFee((await loadSettings()).ubcab, city, qty, issue.delivery_fee);
+  // Багцын үнэ: гишүүнд мөн 10% хөнгөлөлт; хүргэлтийн жин = хувь × багц дахь дугаарын тоо
+  const unit = bundle ? (user ? Math.round(bundle.price * (1 - MEMBER_DISCOUNT)) : bundle.price) : unitPrice(issue, !!user);
+  const fee = magDeliveryFee((await loadSettings()).ubcab, city, qty * (bundle ? bundle.issueIds.length : 1), issue.delivery_fee);
   const total = qty * unit + fee;
   // Хуудсанд харуулсан дүнгээс өөр бол (тариф шинэчлэгдсэн г.м.) төлөхгүй, дахин харуулна
   if (Number(formData.get("expect")) !== total) go(path, "error", `Үнэ шинэчлэгдсэн байна. Нийт дүн ${fmtMnt(total)} боллоо, шалгаад дахин захиална уу`);
@@ -101,7 +114,8 @@ export async function orderPrint(formData) {
   const ua = await reverseAddress(pt.lat, pt.lng);
   const o = {
     qty, unit, fee, name, lastName, phone, phone2, city, district: district || null, khoroo, address, note: note || null,
-    giftTo: giftTo || null, giftNote: giftNote || null,
+    giftTo: giftTo || null, giftNote: giftNote || null, wishId: wish?.id || null,
+    issueIds: bundle ? bundle.issueIds : null, bundleId: bundle?.id || null,
     lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,
   };
   // Төлөгдөөгүй нэхэмжлэх хэт олон үүсгэхгүй (нэг утсанд цагт 5)

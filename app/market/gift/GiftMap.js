@@ -36,9 +36,9 @@ export default function GiftMap({ points, issues }) {
         const src = is ? frontSrc(is) : null;
         const el = document.createElement("button");
         el.type = "button";
-        el.className = "mg-pin" + (p.gift ? " gift" : "");
+        el.className = "mg-pin" + (p.gift ? " gift" : "") + (p.bundle ? " multi" : "");
         el.setAttribute("aria-label", `${is ? `№${is.number}` : "Сэтгүүл"} · ${p.gift || p.place || ""}`);
-        el.innerHTML = src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<i>№${esc(is?.number || "")}</i>`;
+        el.innerHTML = (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<i>№${esc(is?.number || "")}</i>`) + (p.bundle ? `<em>×${p.bundle}</em>` : "");
         el.addEventListener("click", (e) => { e.stopPropagation(); setSel(k); });
         new ml.Marker({ element: el, anchor: "bottom" }).setLngLat([p.lng, p.lat]).addTo(m);
       });
@@ -56,7 +56,7 @@ export default function GiftMap({ points, issues }) {
         <div className="mg-map-pop" role="status">
           {is && frontSrc(is) && <img src={frontSrc(is)} alt="" />}
           <span>
-            <b>{is ? `#${is.number} ${is.title}` : "Сэтгүүл"}</b>
+            <b>{p.bundle ? `${p.bundle} дугаар багц` : is ? `#${is.number} ${is.title}` : "Сэтгүүл"}</b>
             <small>{p.gift ? `🎁 Бэлэг · ${p.gift}` : `Захиалга · ${p.place || "Монгол"}`}</small>
           </span>
           <button type="button" onClick={() => setSel(null)} aria-label="Хаах">×</button>

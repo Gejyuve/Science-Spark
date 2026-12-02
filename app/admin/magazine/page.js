@@ -114,7 +114,7 @@ async function Orders({ st }) {
             <form key={o.id} action={orderAction} className="adm-card mz-order">
               <input type="hidden" name="oid" value={o.id} />
               <div className="mz-order-top">
-                <b>№{o.id} · Сэтгүүл №{o.number} · {o.qty} хувь · {fmtMnt(o.total)}</b>
+                <b>№{o.id} · {o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `Сэтгүүл №${o.number}`} · {o.qty} хувь · {fmtMnt(o.total)}</b>
                 <Chip tone={ORDER_STATUS[o.status]?.[1]}>{ORDER_STATUS[o.status]?.[0]}</Chip>
                 <small>{when(o.created_at)} · захиалсан: {o.user_id ? who(o) : "зочин (бүртгэлгүй)"} · {o.paid_via === "qpay" ? "QPay" : "хэтэвч"}{o.unit_price && o.unit_price < o.total ? ` · нэгж ${fmtMnt(o.unit_price)}` : ""}</small>
               </div>
