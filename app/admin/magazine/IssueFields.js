@@ -13,7 +13,6 @@ export function IssueFields({ i = {} }) {
         <label><span>Онлайн унших үнэ (₮)</span><input name="price_mnt" type="number" min={0} max={10000000} step={100} defaultValue={i.price_mnt ?? 10000} required /></label>
         <label><span>Үнэгүй харах хуудас</span><input name="preview_pages" type="number" min={10} max={50} defaultValue={Math.max(10, i.preview_pages ?? 10)} required /></label>
         <label><span>Биет хувийн үнэ (₮, 0 = зарахгүй)</span><input name="print_price" type="number" min={0} max={10000000} step={100} defaultValue={i.print_price ?? 0} required /></label>
-        <label><span>Хүргэлт (₮, UBCab тариф хоосон үед)</span><input name="delivery_fee" type="number" min={0} max={10000000} step={100} defaultValue={i.delivery_fee ?? 0} required /></label>
       </div>
     </>
   );

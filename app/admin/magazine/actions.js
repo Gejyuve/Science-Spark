@@ -38,7 +38,6 @@ async function issueFields(formData, id = null) {
     price: mnt(formData.get("price_mnt")),
     preview: Math.min(50, Math.max(10, Math.round(Number(formData.get("preview_pages")) || 0))),
     print: mnt(formData.get("print_price")),
-    fee: mnt(formData.get("delivery_fee")),
   };
   if (!(f.number >= 1 && f.number <= 10000)) return { error: "Дугаарын тоог бичнэ үү" };
   if (f.title.length < 2) return { error: "Дугаарын гарчгийг бичнэ үү" };
@@ -52,8 +51,8 @@ export async function createIssue(formData) {
   const me = await requireSuper();
   const f = await issueFields(formData);
   if (f.error) return f;
-  const [n] = await sql`INSERT INTO magazine_issues (number, title, body, copyright, issued_on, price_mnt, preview_pages, print_price, delivery_fee, created_by)
-                        VALUES (${f.number}, ${f.title}, ${f.body}, ${f.copyright}, ${f.issuedOn}, ${f.price}, ${f.preview}, ${f.print}, ${f.fee}, ${me.id}) RETURNING id`;
+  const [n] = await sql`INSERT INTO magazine_issues (number, title, body, copyright, issued_on, price_mnt, preview_pages, print_price, created_by)
+                        VALUES (${f.number}, ${f.title}, ${f.body}, ${f.copyright}, ${f.issuedOn}, ${f.price}, ${f.preview}, ${f.print}, ${me.id}) RETURNING id`;
   await audit({ actorId: me.id, category: "content", action: "Сэтгүүлийн дугаар нэмсэн", targetType: "magazine", targetId: n.id, targetLabel: `№${f.number} ${f.title}` });
   refresh();
   return { id: n.id };
@@ -67,7 +66,7 @@ export async function saveIssue(formData) {
   const f = await issueFields(formData, id);
   if (f.error) back(path, "error", f.error);
   const [u] = await sql`UPDATE magazine_issues SET number = ${f.number}, title = ${f.title}, body = ${f.body}, copyright = ${f.copyright}, issued_on = ${f.issuedOn},
-                          price_mnt = ${f.price}, preview_pages = ${f.preview}, print_price = ${f.print}, delivery_fee = ${f.fee}, updated_at = now()
+                          price_mnt = ${f.price}, preview_pages = ${f.preview}, print_price = ${f.print}, updated_at = now()
                         WHERE id = ${id} RETURNING id`;
   if (!u) back("/admin/magazine", "error", "Дугаар олдсонгүй");
   await audit({ actorId: me.id, category: "content", action: "Сэтгүүлийн дугаар засварласан", targetType: "magazine", targetId: id, targetLabel: `№${f.number} ${f.title}` });
@@ -198,4 +197,21 @@ export async function savePickup(f) {
   await audit({ actorId: me.id, category: "settings", action: `Сэтгүүл очиж авах цэг хадгалсан (${pickupPoints.length})` });
   revalidatePath("/market", "layout");
   back("/admin/magazine?tab=pickup", "ok", "Хадгалагдлаа");
+}
+
+// UBCab хүргэлтийн тариф (маркет, сэтгүүлийн биет хувийн хүргэлтийн үнэ). Хоосон бол «тарифаар тооцно» гэж харагдана.
+export async function updateUbcab(f) {
+  const me = await requireSuper();
+  const prev = await loadSettings();
+  const num = (k, max) => {
+    const v = Math.round(Number(String(f.get(k) || "").replace(/[^\d]/g, "")) || 0);
+    return v > 0 && v <= max ? v : null;
+  };
+  const ubcab = { ub: num("uc_ub", 1000000), aimag: num("uc_aimag", 1000000), perKg: num("uc_perKg", 1000000), ubDays: num("uc_ubDays", 2000), aimagDays: num("uc_aimagDays", 2000) };
+  const { mongolPost, ...rest } = prev;
+  await saveSettings({ ...rest, ubcab });
+  const changed = JSON.stringify(prev.ubcab || {}) !== JSON.stringify(ubcab);
+  if (changed) await audit({ actorId: me.id, category: "settings", action: "UBCab хүргэлтийн тариф өөрчилсөн" });
+  revalidatePath("/", "layout");
+  back("/admin/magazine?tab=delivery", "ok", changed ? "UBCab хүргэлтийн тариф хадгалагдлаа" : "Өөрчлөлт алга");
 }
