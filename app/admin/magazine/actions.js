@@ -155,7 +155,7 @@ export async function orderAction(formData) {
     back(path, "ok", "Тэмдэглэл хадгаллаа");
   }
   const [u] = await sql`UPDATE magazine_orders SET status = ${next}, staff_note = COALESCE(${note}, staff_note), updated_at = now()
-                        WHERE id = ${id} AND status IN ('paid', 'sent') AND status <> ${next} RETURNING id`;
+                        WHERE id = ${id} AND status IN ('paid', 'sent', 'failed') AND status <> ${next} RETURNING id`;
   if (!u) back(path, "error", "Төлөв өөрчлөх боломжгүй");
   const done = o.gift_to ? "mag_gift_done" : "mag_order_done";
   await notify({ userId: o.user_id, kind: next === "sent" ? "mag_order_sent" : done, actorId: me.id, note: next === "delivered" && o.gift_to ? `${label} · ${o.gift_to}` : label, magId: o.issue_id });

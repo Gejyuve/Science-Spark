@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { ensureSchema } from "@/lib/db";
 import { notify } from "@/lib/notify";
 import { notifySupers, awardOrderSpark, notifyWishDone } from "@/lib/magazine";
-import { applyStatus, shipLabel, WEBHOOK_HEADER } from "@/lib/ubcab";
+import { applyStatus, readEvent, shipLabel, WEBHOOK_HEADER } from "@/lib/ubcab";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +21,18 @@ export async function POST(req) {
   let body;
   try { body = await req.json(); } catch (e) { return json({ success: false, message: "Bad JSON" }, 400); }
   await ensureSchema();
-  const r = await applyStatus(body || {});
-  if (!r.ok) return json({ success: false, message: r.code === 404 ? "Unknown trackingNumber" : "Bad Request" }, r.code);
+  const ev = readEvent(body);
+  const r = await applyStatus(ev);
+  // Хүлээж аваагүй мэдээг Vercel-ийн лог дээр харагдуулна (UBCab өөр хэлбэрээр илгээвэл засахад хэрэгтэй)
+  if (!r.ok) {
+    console.error("UBCab webhook rejected", r.code, JSON.stringify(body).slice(0, 500));
+    return json({ success: false, message: r.code === 404 ? "Unknown trackingNumber" : "Bad Request" }, r.code);
+  }
 
   const { order: o, changed, driver } = r;
   if (changed) {
     const label = `Захиалга №${o.id} · ${o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `№${o.number}`}`;
-    const st = body.status;
+    const st = ev.status;
     const who = driver ? [driver.name, driver.phone].filter(Boolean).join(", ") : "";
     if (st === "OUT_FOR_DELIVERY") {
       await notify({ userId: o.user_id, kind: "mag_order_sent", note: who ? `${label} · хүргэгч ${who}` : label, magId: o.issue_id });
@@ -36,7 +41,7 @@ export async function POST(req) {
       await awardOrderSpark(o.id);
       await notifyWishDone(o);
     } else if (st === "DELIVERY_FAILED" || st === "DELIVERY_FAILED_RETURN") {
-      const why = shipLabel(st, body.description);
+      const why = shipLabel(st, ev.description);
       await notify({ userId: o.user_id, kind: "mag_order_fail", note: `${label} · ${why}`, magId: o.issue_id });
       await notifySupers({ kind: "mag_ship_fail", note: `${label} · ${why}`, magId: o.issue_id });
     }

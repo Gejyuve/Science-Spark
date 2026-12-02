@@ -62,7 +62,7 @@ export default async function MagazinePay({ params, searchParams }) {
           {d.giftTo && <div><small>Бэлэг</small><b>🎁 {d.giftTo}</b></div>}
           <div><small>Хүлээн авагч</small><b>{d.wishId ? `Хүсэлтэд бүртгэсэн хаягаар · ${d.city}` : `${[d.lastName, d.name].filter(Boolean).join(" ")} · ${d.city}`}</b></div>
           <div className="san-code"><small>Захиалгын код</small><b>{c.code}</b></div>
-          {paid && <div><small>Төлөв</small><b>{os ? os[0] : "Төлсөн"}{c.order_status === "sent" && c.ship_status ? ` · ${shipLabel(c.ship_status, c.ship_desc)}` : ""}</b></div>}
+          {paid && <div><small>Төлөв</small><b>{os ? os[0] : "Төлсөн"}{(c.order_status === "sent" || c.order_status === "failed") && c.ship_status ? ` · ${shipLabel(c.ship_status, c.ship_desc)}` : ""}</b></div>}
           {paid && c.order_status === "sent" && (c.driver?.name || c.driver?.phone) && (
             <div><small>Хүргэгч</small><b>{c.driver.name}{c.driver.phone ? <> · <a href={`tel:${c.driver.phone}`}>{c.driver.phone}</a></> : null}</b></div>
           )}
