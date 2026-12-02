@@ -33,7 +33,7 @@ export default function GiftMap({ points, issues }) {
       }
       points.forEach((p, k) => {
         const is = issues[p.issue];
-        const src = is ? frontSrc(is) : null;
+        const src = is ? frontSrc(is, 160) : null;
         const el = document.createElement("button");
         el.type = "button";
         el.className = "mg-pin" + (p.gift ? " gift" : "") + (p.bundle ? " multi" : "");
@@ -54,7 +54,7 @@ export default function GiftMap({ points, issues }) {
       <div ref={box} className="mm-map" />
       {p && (
         <div className="mg-map-pop" role="status">
-          {is && frontSrc(is) && <img src={frontSrc(is)} alt="" />}
+          {is && frontSrc(is, 160) && <img src={frontSrc(is, 160)} alt="" />}
           <span>
             <b>{p.bundle ? `${p.bundle} дугаар багц` : is ? `#${is.number} ${is.title}` : "Сэтгүүл"}</b>
             <small>{p.gift ? `🎁 Бэлэг · ${p.gift}` : `Захиалга · ${p.place || "Монгол"}`}</small>
