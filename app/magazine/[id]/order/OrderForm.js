@@ -17,7 +17,7 @@ function Submit({ label }) {
 
 // Захиалгын маягт. Гишүүнд овог, нэр асуухгүй (профайлаас авна). «Захиалах» дармагц төлбөрийн хуудас (нийт дүн, QPay, хэтэвч) нээгдэнэ.
 // gift: бэлэглэх горим (хүлээн авах газрын нэр, хүлээн авагчийн нэр, утас; гишүүнд ч нэр асууна)
-// bundle: багцын id (units = багц дахь дугаарын тоо, хүргэлтийн жинд); wish: бэлэгт авах хүсэлт (хаяг, утсыг хүсэлтээс авна)
+// bundle: багцын id (units = багц дахь дугаарын тоо, хүргэлтийн жинд); wish: бэлгэнд авах хүсэлт (хаяг, утсыг хүсэлтээс авна)
 export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init, gift = false, bundle = null, units = 1, wish = null }) {
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(wish ? wish.city : init.city || "Улаанбаатар");

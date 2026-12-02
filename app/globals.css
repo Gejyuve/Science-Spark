@@ -4833,8 +4833,10 @@ a.mk-sel:hover { background: var(--surface-2); }
 .mg-wish-body p { margin: 4px 0 0; color: var(--ink); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .mg-wish-act { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .mg-wish-x { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
-.mg-wish-head h1 { margin: 0 0 6px; font-size: 22px; }
-.mg-wish-head p { margin: 0 0 8px; line-height: 1.6; }
+.mg-wish-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mg-wish-head h1 { margin: 0; font-size: 22px; flex: 1; text-align: left; }
+.vd-opts.mz-who.guest.mg-wish-rcv { grid-template-columns: 2fr 1fr 1fr; }
+@media (max-width: 720px) { .vd-opts.mz-who.guest.mg-wish-rcv { grid-template-columns: 1fr 1fr; } .vd-opts.mz-who.guest.mg-wish-rcv .mz-fn { grid-column: 1 / -1; } }
 @media (max-width: 720px) {
   .mg-pick { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
   .mg-pick-i { flex: 0 0 120px; scroll-snap-align: start; }

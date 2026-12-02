@@ -7,7 +7,7 @@ import { frontSrc } from "../../magazine/Mock";
 const mnt = (n) => `${Math.round(n).toLocaleString("en-US")}₮`;
 
 // Бэлэглэх дугаар эсвэл багцаа сонгоод (жижиг нүүрээр) хүлээн авах газрын мэдээллийг бөглөнө.
-// wish: бэлэгт авах хүсэлт сонгосон бол хаяг, утсыг асуухгүй
+// wish: бэлгэнд авах хүсэлт сонгосон бол хаяг, утсыг асуухгүй
 export default function GiftForm({ issues, bundle, start, member, qpay, tariff, maxQty, cities, districts, wish }) {
   const first = start === "b" && bundle ? "b" : issues.some((i) => i.id === start) ? start : issues[0].id;
   const [sel, setSel] = useState(first);

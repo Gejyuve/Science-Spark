@@ -25,7 +25,7 @@ export default function WishForm({ cities, districts }) {
       <label className="vd-f"><span>Яагаад хэрэгтэй байна вэ?</span>
         <textarea name="about" className="vd-in" rows={3} minLength={10} maxLength={400} required placeholder="Жишээ: Манай сургуулийн 300 сурагч шинжлэх ухааны ном, сэтгүүл унших сонирхолтой ч номын санд маань алга" />
       </label>
-      <div className="vd-opts mz-who guest">
+      <div className="vd-opts mz-who guest mg-wish-rcv">
         <label className="mz-fn"><span>Хүлээн авах хүн (овог, нэр)</span><input name="fullname" maxLength={120} minLength={4} required autoComplete="name" placeholder="Батын Болд" /></label>
         <label><span>Утас</span><input name="phone" inputMode="tel" placeholder="99112233" maxLength={14} required autoComplete="tel" /></label>
         <label><span>Нэмэлт утас</span><input name="phone2" inputMode="tel" placeholder="88112233" maxLength={14} required /></label>

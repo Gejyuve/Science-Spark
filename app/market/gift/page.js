@@ -26,7 +26,7 @@ async function deliveredPoints() {
   return rows.map((r) => ({ issue: r.issue_id, bundle: r.issue_ids?.length > 1 ? r.issue_ids.length : 0, lat: r.lat, lng: r.lng, gift: r.gift_to || null, place: r.gift_to ? null : [r.district, r.city].filter(Boolean).join(", ") }));
 }
 
-// Сэтгүүл бэлэгт авахыг хүсэж буй газрууд (нээлттэй нь эхэнд, сүүлийн бэлэглэгдсэн нь араас). Хаяг, утас нийтэд гарахгүй.
+// Сэтгүүл бэлгэнд авахыг хүсэж буй газрууд (нээлттэй нь эхэнд, сүүлийн бэлэглэгдсэн нь араас). Хаяг, утас нийтэд гарахгүй.
 async function wishList() {
   return sql`
     SELECT w.id, w.user_id, w.place, w.about, w.city, w.district, w.status, w.created_at,
@@ -103,8 +103,8 @@ export default async function GiftPage({ searchParams }) {
 
         <section className="pf-card mg-wishes" id="wishes">
           <div className="mg-wishes-head">
-            <b>Сэтгүүл бэлэгт авахыг хүсэж буй газрууд</b>
-            <Link href={user ? "/market/gift/wish" : "/login?next=/market/gift/wish"} className="mz-btn">Бэлэгт авах хүсэлт бүртгүүлэх</Link>
+            <b>Сэтгүүл бэлгэнд авахыг хүсэж буй газрууд</b>
+            <Link href={user ? "/market/gift/wish" : "/login?next=/market/gift/wish"} className="mz-btn">Бэлгэнд авах хүсэлт бүртгүүлэх</Link>
           </div>
           {wishes.length === 0 ? (
             <p className="mc-note">Одоохондоо хүсэлт алга. Танай сургууль, номын санд сэтгүүл хэрэгтэй бол хүсэлтээ бүртгүүлээрэй.</p>

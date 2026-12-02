@@ -68,7 +68,7 @@ export async function orderPrint(formData) {
   let path = gift ? `/market/gift?i=${pick}` : /^\/market\/\d+$/.test(back) ? back : `/magazine/${issue.id}/order`;
   if (user?.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
   const qty = Math.round(Number(formData.get("qty")));
-  // Бэлэгт авах хүсэлтэд бэлэглэх: хүлээн авагчийн нэр, утас, хаягийг хүсэлтээс авна (бэлэглэгчид харагдахгүй)
+  // Бэлгэнд авах хүсэлтэд бэлэглэх: хүлээн авагчийн нэр, утас, хаягийг хүсэлтээс авна (бэлэглэгчид харагдахгүй)
   const wish = gift && formData.get("wish") ? await getWish(formData.get("wish")) : null;
   if (gift && formData.get("wish")) {
     if (!wish || wish.status !== "open") go("/market/gift", "error", "Энэ хүсэлтэд аль хэдийн бэлэглэсэн эсвэл хаагдсан байна", "#wishes");
