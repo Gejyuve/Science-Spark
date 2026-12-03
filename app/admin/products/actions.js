@@ -69,7 +69,7 @@ export async function saveMarketSetup(f) {
     if (old && old !== name) renames.push([old, name]);
   }
   if (!types.length) redirect(`${path}?st=setup&error=${encodeURIComponent("Дор хаяж нэг ангилал үлдээнэ үү")}`);
-  const seller = String(f.get("seller") || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Unread Media";
+  const seller = String(f.get("seller") || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Анрид ХХК";
   // Нэр өөрчилсөн ангиллын бүтээгдэхүүнийг шинэ нэр рүү шилжүүлнэ
   for (const [a, b] of renames) await sql`UPDATE products SET type = ${b}, updated_at = now() WHERE type = ${a}`;
   await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: seller });

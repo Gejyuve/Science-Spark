@@ -125,9 +125,28 @@ export async function deleteIssue(formData) {
 // Сэтгүүлийн захиалга: хүргэлтийн төлвийг бүхэлд нь UBCab мэдээлнэ (хүргэж чадаагүй бол UBCab өөрөө дахин үнэгүй хүргэнэ).
 // Энд зөвхөн UBCab руу бүртгэж чадаагүй захиалгыг дахин илгээнэ.
 export async function orderAction(formData) {
-  await requireSuper();
+  const me = await requireSuper();
   const id = Number(formData.get("oid"));
   const path = "/admin/magazine?tab=orders";
+  // Туршилтын захиалгыг бүр мөсөн устгана: захиалга, QPay нэхэмжлэл, мөнгөний бичилт (хэтэвчийн төлбөр, буцаалт, шимтгэл)
+  if (String(formData.get("act")) === "delete") {
+    const st = String(formData.get("st") || "");
+    const to = `${path}${st ? `&st=${st}` : ""}`;
+    if (formData.get("sure") !== "on") back(to, "error", "Устгахын өмнө «Туршилтын захиалга» гэдгийг тэмдэглэнэ үү");
+    const [o] = await sql`SELECT o.id, o.total, o.issue_id, i.number, c.code FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id
+                          LEFT JOIN magazine_checkouts c ON c.order_id = o.id WHERE o.id = ${id}`;
+    if (!o) back(to, "error", "Захиалга олдсонгүй");
+    await sql.transaction([
+      sql`DELETE FROM money_ledger WHERE ref_id = ${id} AND kind IN ('mag_print', 'mag_refund')`,
+      sql`DELETE FROM money_ledger WHERE kind = 'fee' AND account = 'out' AND note = ${o.code || ""} AND ${!!o.code}`,
+      sql`DELETE FROM magazine_checkouts WHERE order_id = ${id}`,
+      sql`UPDATE magazine_wishes SET status = 'open', order_id = NULL, updated_at = now() WHERE order_id = ${id}`,
+      sql`DELETE FROM magazine_orders WHERE id = ${id}`,
+    ]);
+    await audit({ actorId: me.id, category: "money", action: `Туршилтын сэтгүүлийн захиалга устгасан: №${id} (${o.total}₮)`, targetType: "magazine", targetId: o.issue_id, targetLabel: `№${o.number}` });
+    refresh();
+    back(to, "ok", `№${id} захиалгыг устгалаа`);
+  }
   // Урьдчилсан захиалга: дугаар хэвлэгдмэгц нэгийг эсвэл тухайн дугаарын бүгдийг хүргэлтэд гаргана
   const act = String(formData.get("act"));
   if (act === "release" || act === "release_all") {

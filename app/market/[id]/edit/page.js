@@ -4,7 +4,7 @@ import { ensureSchema } from "@/lib/db";
 import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
-import { loadProduct, merchantStage } from "@/lib/market";
+import { loadProduct, merchantStage, canManagePlatform } from "@/lib/market";
 import { PRODUCT_STATUS, PRODUCT_EDITABLE, typesOf } from "@/lib/market-shared";
 import Shell from "../../../components/Shell";
 import ProductForm from "../../ProductForm";
@@ -23,7 +23,8 @@ export default async function EditProduct({ params, searchParams }) {
   if (user.is_bot || !(await merchantOpenFor(user))) redirect("/");
   await ensureSchema();
   const p = await loadProduct(Number(id) || 0);
-  if (!p || !(p.platform ? isSuperAdmin(user) : p.user_id === user.id)) notFound();
+  if (!p || !(p.platform ? await canManagePlatform(user) : p.user_id === user.id)) notFound();
+  const sup = isSuperAdmin(user);
   const [s, m] = await Promise.all([loadSettings(), loadMerchant({ userId: user.id })]);
   const stage = merchantStage(m);
   const [label, tone] = PRODUCT_STATUS[p.status] || [p.status, "gray"];
@@ -39,7 +40,7 @@ export default async function EditProduct({ params, searchParams }) {
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
         <section className="pf-card mc-status mk-title">
           <div className="mc-status-top">
-            <div><small>{p.platform ? <Link href="/admin/products?st=platform">Платформын бүтээгдэхүүн</Link> : <Link href="/market?tab=mine">Миний бүтээгдэхүүн</Link>}</small><h1>{p.title || "Нэргүй бүтээгдэхүүн"}</h1></div>
+            <div><small>{p.platform && sup ? <Link href="/admin/products?st=platform">Платформын бүтээгдэхүүн</Link> : <Link href="/market?tab=mine">Миний бүтээгдэхүүн</Link>}</small><h1>{p.title || "Нэргүй бүтээгдэхүүн"}</h1></div>
             <span className={"mc-pill " + tone}>{label}</span>
           </div>
           {p.review_note && ["revision_required", "rejected", "hidden"].includes(p.status) && <p className="mc-review">{p.review_note}</p>}
@@ -47,7 +48,7 @@ export default async function EditProduct({ params, searchParams }) {
           <div className="mk-owner">
             <Link href={`/market/${p.id}`} className="mc-btn ghost">Урьдчилж харах</Link>
             {p.status === "published" && <form action={ownerProduct}><input type="hidden" name="pid" value={p.id} /><button className="mc-btn ghost" name="act" value="hide">Маркетаас авах</button></form>}
-            {["draft", "rejected", "hidden", "revision_required"].includes(p.status) && <form action={ownerProduct}><input type="hidden" name="pid" value={p.id} /><button className="mc-btn ghost danger" name="act" value="delete">Устгах</button></form>}
+            {["draft", "rejected", "hidden", "revision_required"].includes(p.status) && (!p.platform || sup) && <form action={ownerProduct}><input type="hidden" name="pid" value={p.id} /><button className="mc-btn ghost danger" name="act" value="delete">Устгах</button></form>}
           </div>
         </section>
         {editable ? (

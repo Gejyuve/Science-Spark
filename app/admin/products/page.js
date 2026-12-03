@@ -96,7 +96,7 @@ function Setup({ s }) {
     <form action={saveMarketSetup} className="adm-card adm-set">
       <div className="adm-card-head"><b>Борлуулагч</b></div>
       <label className="mka-seller">Платформын өөрийн бүтээгдэхүүний борлуулагч
-        <input name="seller" defaultValue={s.marketSeller || "Unread Media"} maxLength={80} />
+        <input name="seller" defaultValue={s.marketSeller || "Анрид ХХК"} maxLength={80} />
       </label>
       <div className="adm-card-head"><b>Ангилал</b></div>
       <p className="adm-muted small">Маркетын шүүлтүүрт бүтээгдэхүүнтэй ангилал л харагдана. Нэрийг арилгавал ангилал устна. Хүргэлтгүй ангиллын бүтээгдэхүүнд UBCab хүргэлт шаардахгүй.</p>

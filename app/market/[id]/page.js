@@ -4,7 +4,7 @@ import { ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import { marketOpenFor } from "@/lib/merchant";
-import { loadProduct } from "@/lib/market";
+import { loadProduct, canManagePlatform } from "@/lib/market";
 import { PRODUCT_STATUS, needsPost, typesOf, fmtMnt } from "@/lib/market-shared";
 import Shell from "../../components/Shell";
 import Delivery from "../Delivery";
@@ -37,7 +37,7 @@ export default async function ProductPage({ params, searchParams }) {
   const magItem = p?.platform && p.kind === "item" && p.issue_id;
   if (!magItem && !(await marketOpenFor(user))) redirect("/");
   if (!p) notFound();
-  const owner = user && (p.platform ? user.role === "superadmin" : p.user_id === user.id);
+  const owner = user && (p.platform ? await canManagePlatform(user) : p.user_id === user.id);
   const staff = user && ["admin", "superadmin"].includes(user.role);
   if (p.status !== "published" && !owner && !staff) notFound();
   const s = await loadSettings();
