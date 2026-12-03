@@ -13,9 +13,8 @@ import MagMock from "../MagMock";
 import { getIssue } from "@/lib/magazine";
 import { unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
-import { ClubAv } from "../../components/ClubBits";
-import { fmtK } from "../../components/Bits";
-import { toggleClubFollow } from "../../clubs/actions";
+import { ClubPerson } from "../../components/ClubBits";
+import { clubFollowSet } from "@/lib/clubs";
 import { sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -44,8 +43,12 @@ export default async function ProductPage({ params, searchParams }) {
   const staff = user && ["admin", "superadmin"].includes(user.role);
   if (p.status !== "published" && !owner && !staff) notFound();
   const s = await loadSettings();
-  const oid = p.sellerOrg?.id || 0;
-  const [fol] = oid ? await sql`SELECT COUNT(*)::int AS count, COALESCE(bool_or(user_id = ${user?.id || 0}), false) AS mine FROM club_follows WHERE club_id = ${oid}` : [{ count: 0, mine: false }];
+  const o = p.sellerOrg;
+  const [org] = o ? await sql`SELECT ${o.id}::int AS id, 'org' AS kind, ${o.name}::text AS name, ${o.logo_id}::int AS logo,
+      (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = ${o.id})::int AS followers,
+      (COALESCE((SELECT SUM(l.delta) FROM points_ledger l JOIN club_members m ON m.user_id = l.user_id WHERE m.club_id = ${o.id}), 0)
+        + COALESCE((SELECT SUM(k.delta) FROM club_points k WHERE k.club_id = ${o.id}), 0))::int AS points` : [null];
+  const follows = org ? await clubFollowSet(user) : null;
   const d = p.delivery || {};
   const post = needsPost(p.type, typesOf(s));
   const soldOut = p.stockLeft !== null && p.stockLeft !== undefined && p.stockLeft < 1;
@@ -81,7 +84,7 @@ export default async function ProductPage({ params, searchParams }) {
             {pre && <p className="mk-pre">📦 {PREORDER_NOTE}</p>}
             {!canOrder && issue?.pages > 0 && <Link href={`/magazine/${issue.id}#read`} className="mc-btn mk-cta ghost mk-read">Онлайнаар унших</Link>}
             {!issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
-            <Seller p={p} user={user} fol={fol} />
+            <Seller p={p} user={user} org={org} follows={follows} />
           </section>
         </div>
 
@@ -103,24 +106,8 @@ export default async function ProductPage({ params, searchParams }) {
   );
 }
 
-// Мерчант: лого, нэр, дагагчийн тоо, дагах товч (байгууллагын хуудас руу холбоно)
-function Seller({ p, user, fol }) {
-  const o = p.sellerOrg;
-  if (!o) return <div className="mk-sel"><b>{p.seller || "Мерчант бүртгэлгүй"}</b></div>;
-  const href = `/org/${o.id}`;
-  return (
-    <div className="mk-sel">
-      <Link href={href} className="mk-sel-av"><ClubAv c={{ id: o.id, name: o.name, logo: o.logo_id }} size={40} /></Link>
-      <span className="mk-sel-txt">
-        <Link href={href} className="mk-sel-name"><b>{o.name}</b></Link>
-        <span className="mk-sel-fol"><img src="/icons/followers.svg" width={13} height={13} alt="" />{fmtK(fol.count)} дагагч</span>
-      </span>
-      {!user ? <Link href="/login" className="mk-sel-btn">Дагах</Link> : (
-        <form action={toggleClubFollow}>
-          <input type="hidden" name="club_id" value={o.id} />
-          <button type="submit" className={"mk-sel-btn" + (fol.mine ? " on" : "")}>{fol.mine ? "Дагасан" : "Дагах"}</button>
-        </form>
-      )}
-    </div>
-  );
+// Мерчант: сайтын бусад хэсгийн адил профайлын мөр (лого, нэр, оч · дагагч, дагах товч)
+function Seller({ p, user, org, follows }) {
+  if (!org) return <div className="mk-sel"><b>{p.seller || "Мерчант бүртгэлгүй"}</b></div>;
+  return <div className="mk-sel"><ClubPerson c={org} viewer={user} follows={follows} size={44} /></div>;
 }
