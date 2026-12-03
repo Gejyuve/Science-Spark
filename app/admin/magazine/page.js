@@ -146,6 +146,13 @@ async function Orders({ st }) {
               {courierOn() && o.courier_status && o.courier_status !== "sent" && ["paid", "sent", "failed"].includes(o.status) && (
                 <div className="mz-order-acts"><button className="adm-btn" name="act" value="courier">UBCab руу дахин илгээх</button></div>
               )}
+              <details className="mz-order-del">
+                <summary>Устгах</summary>
+                <p className="adm-muted small">Туршилтын захиалгыг бүр мөсөн устгана. Түүний мөнгөний бичилт (төлбөр, буцаалт, шимтгэл) хамт устна. UBCab-д бүртгэгдсэн бол тэндээс тусад нь цуцлана.</p>
+                <input type="hidden" name="st" value={st || ""} />
+                <label><input type="checkbox" name="sure" /> Туршилтын захиалга</label>
+                <button className="adm-btn danger" name="act" value="delete">Бүр мөсөн устгах</button>
+              </details>
             </form>
           ))}
         </div>

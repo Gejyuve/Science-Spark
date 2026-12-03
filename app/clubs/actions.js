@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, needsName } from "@/lib/auth";
 import { notify, notifyStaff } from "@/lib/notify";
+import { loadSettings, saveSettings } from "@/lib/settings";
 import { ownImage, cleanPos } from "@/lib/images";
 import { SOCIALS, countWords } from "@/lib/profile";
 import { latinShare, LATIN_LIMIT, LATIN_MSG } from "@/lib/format";
@@ -186,6 +187,14 @@ export async function updateEntity(prev, fd) {
       lat = ${v.lat}, lng = ${v.lng}, about = ${v.about}, rules = ${v.rules}, website = ${v.website}, email = ${v.email}, phone = ${v.phone},
       socials = ${JSON.stringify(v.socials)}::jsonb, club_type = COALESCE(${v.clubType}, club_type), updated_at = now()
     WHERE id = ${id}`;
+  // Маркетын платформын борлуулагч байгууллага нэрээ өөрчилбөл сэтгүүлийн борлуулагчийн холбоос хамт шилжинэ
+  if (cur.kind === "org" && v.name !== cur.name) {
+    const s = await loadSettings();
+    if (String(s.marketSeller || "").toLowerCase() === cur.name.toLowerCase()) {
+      await saveSettings({ ...s, marketSeller: v.name });
+      revalidatePath("/market", "layout");
+    }
+  }
   if (cur.kind === "club") {
     // Зөвлөл: хассан гишүүд энгийн гишүүн болно, шинээр нэмсэнд урилга очно
     const keep = idList(fd, "board_keep");

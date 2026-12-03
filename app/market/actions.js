@@ -9,7 +9,7 @@ import { loadSettings } from "@/lib/settings";
 import { ownImage } from "@/lib/images";
 import { notifyProduct } from "@/lib/notify";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
-import { loadProduct, merchantStage } from "@/lib/market";
+import { loadProduct, merchantStage, canManagePlatform } from "@/lib/market";
 import {
   typesOf, PRODUCT_EDITABLE, MAX_IMAGES, PRICE_MIN, PRICE_MAX, PARCEL_SIZES, POST_FROM, needsPost,
 } from "@/lib/market-shared";
@@ -40,7 +40,8 @@ async function readProduct(f, userId, strict, p = null) {
   const description = txt(f, "description", 3000);
   const ids = [];
   for (const raw of f.getAll("image_ids").slice(0, MAX_IMAGES)) {
-    const id = await ownImage(userId, raw);
+    // Өмнө нь хавсаргасан зураг хэвээр үлдэнэ (платформын бүтээгдэхүүнийг өөр хүн оруулсан байж болно)
+    const id = p?.image_ids?.includes(Number(raw)) ? Number(raw) : await ownImage(userId, raw);
     if (id && !ids.includes(id)) ids.push(id);
   }
   const price = int(f, "price");
@@ -83,7 +84,7 @@ export async function saveProduct(prev, f) {
   let p = null;
   if (pid) {
     p = await loadProduct(pid);
-    const mine = p && (p.platform ? isSuperAdmin(user) : p.user_id === user.id);
+    const mine = p && (p.platform ? await canManagePlatform(user) : p.user_id === user.id);
     if (!mine) return { error: "Бүтээгдэхүүн олдсонгүй" };
     if (!PRODUCT_EDITABLE.includes(p.status)) return { error: "Редакц шалгаж байх үед засах боломжгүй" };
   }
@@ -105,6 +106,12 @@ export async function saveProduct(prev, f) {
                 published_at = CASE WHEN ${st} = 'published' THEN COALESCE(published_at, now()) ELSE published_at END, reviewed_by = ${user.id}, updated_at = now()
               WHERE id = ${pid}`;
     await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн ${submit ? "нийтэлсэн" : "хадгалсан"}: ${r.title}`, targetType: "product", targetId: pid });
+    // Борлуулагч байгууллага үнэ, үлдэгдэл зэргийг өөрчилбөл супер админд мэдэгдэнэ
+    if (!isSuperAdmin(user)) {
+      const was = [p.price, p.stock].join("/"), now = [r.price, r.stock].join("/");
+      await notifyProduct({ to: "super", kind: "product_edit", actorId: user.id, productId: pid,
+        note: `${r.title}${was !== now ? ` · үнэ ${(r.price ?? 0).toLocaleString("en-US")}₮${r.stock != null ? `, үлдэгдэл ${r.stock}` : ""}` : ""}` });
+    }
     revalidatePath("/market", "layout");
     if (submit) redirect(`/market/${pid}?ok=${encodeURIComponent("Маркетад нийтэллээ")}`);
     return { ok: "Хадгалагдлаа", errors: e };
@@ -147,13 +154,14 @@ export async function ownerProduct(f) {
   const id = Number(f.get("pid")) || 0;
   const act = String(f.get("act"));
   const p = await loadProduct(id);
-  if (!p || !(p.platform ? isSuperAdmin(user) : p.user_id === user.id)) redirect("/market?tab=mine");
+  if (!p || !(p.platform ? await canManagePlatform(user) : p.user_id === user.id)) redirect("/market?tab=mine");
   if (act === "hide" && p.status === "published") {
     await sql`UPDATE products SET status = 'hidden', updated_at = now() WHERE id = ${id}`;
     revalidatePath("/market");
     redirect(`/market/${id}/edit?ok=${encodeURIComponent("Маркетаас авлаа. Засаад дахин илгээж болно")}`);
   }
-  if (act === "delete" && ["draft", "rejected", "hidden", "revision_required"].includes(p.status)) {
+  // Платформын бүтээгдэхүүнийг зөвхөн супер админ устгана
+  if (act === "delete" && ["draft", "rejected", "hidden", "revision_required"].includes(p.status) && (!p.platform || isSuperAdmin(user))) {
     await sql`DELETE FROM products WHERE id = ${id}`;
     if (p.platform) await sql`UPDATE products SET bundle_ids = array_remove(bundle_ids, ${id}) WHERE kind = 'bundle'`;
     revalidatePath("/market");
