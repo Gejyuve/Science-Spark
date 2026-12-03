@@ -4567,6 +4567,9 @@ a.as-row { text-decoration: none; }
 .mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
 .mk-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); color: var(--ink); text-decoration: none; }
 .mk-card:hover { border-color: #0f8f84; }
+.mk-card-main { display: flex; flex-direction: column; flex: 1; color: inherit; text-decoration: none; }
+.mk-card-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px 12px; }
+.mk-card-acts .mc-btn { height: 34px; padding: 0 8px; font-size: 13px; text-decoration: none; }
 .mk-card-img { aspect-ratio: 1; background: var(--surface-2); }
 .mk-card-img { position: relative; display: grid; place-items: center; overflow: hidden; }
 .mk-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }

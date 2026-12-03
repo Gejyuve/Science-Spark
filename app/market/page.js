@@ -62,8 +62,10 @@ export default async function MarketPage({ searchParams }) {
                 </span>
               </Link>
             )}
-            {rows.map((p) => (
-              <Link key={p.id} href={mine ? `/market/${p.id}/edit` : `/market/${p.id}`} className="mk-card">
+            {rows.map((p) => {
+              // Сэтгүүлийн дугаар: картын доор «Захиалах» (дууссан бол урьдчилсан захиалга) ба «Унших» товч
+              const mag = !mine && p.kind === "item" && p.issue_id && p.issues?.length === 1;
+              const inner = (<>
                 {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} /><em className="mk-tag">Сэтгүүл</em></span> : (
                   <span className={"mk-card-img" + (p.kind === "bundle" && p.images.length > 1 ? " grid" : "") + (p.issue_id || p.kind === "bundle" ? " cover" : "")}>
                   {(p.kind === "bundle" ? p.images.slice(0, 4) : p.images.slice(0, 1)).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
@@ -80,8 +82,19 @@ export default async function MarketPage({ searchParams }) {
                     </>
                   )}
                 </span>
-              </Link>
-            ))}
+              </>);
+              const href = mine ? `/market/${p.id}/edit` : `/market/${p.id}`;
+              if (!mag) return <Link key={p.id} href={href} className="mk-card">{inner}</Link>;
+              return (
+                <div key={p.id} className="mk-card has-acts">
+                  <Link href={href} className="mk-card-main">{inner}</Link>
+                  <span className="mk-card-acts">
+                    <Link href={`${href}#order`} className="mc-btn">Захиалах</Link>
+                    <Link href={`/magazine/${p.issue_id}#read`} className="mc-btn ghost">Унших</Link>
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
