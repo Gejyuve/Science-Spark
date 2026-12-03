@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { audit } from "@/lib/admin";
-import { loadSettings } from "@/lib/settings";
+import { loadSettings, saveSettings } from "@/lib/settings";
 import { ownImage } from "@/lib/images";
 import { notifyProduct } from "@/lib/notify";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
-import { loadProduct, merchantStage, canManagePlatform } from "@/lib/market";
+import { loadProduct, merchantStage, canEditProduct } from "@/lib/market";
 import {
   typesOf, PRODUCT_EDITABLE, MAX_IMAGES, PRICE_MIN, PRICE_MAX, PARCEL_SIZES, POST_FROM, needsPost,
 } from "@/lib/market-shared";
@@ -40,7 +40,7 @@ async function readProduct(f, userId, strict, p = null) {
   const description = txt(f, "description", 3000);
   const ids = [];
   for (const raw of f.getAll("image_ids").slice(0, MAX_IMAGES)) {
-    // Өмнө нь хавсаргасан зураг хэвээр үлдэнэ (платформын бүтээгдэхүүнийг өөр хүн оруулсан байж болно)
+    // Өмнө нь хавсаргасан зураг хэвээр үлдэнэ (сэтгүүлийн бүтээгдэхүүнийг өөр хүн оруулсан байж болно)
     const id = p?.image_ids?.includes(Number(raw)) ? Number(raw) : await ownImage(userId, raw);
     if (id && !ids.includes(id)) ids.push(id);
   }
@@ -84,7 +84,7 @@ export async function saveProduct(prev, f) {
   let p = null;
   if (pid) {
     p = await loadProduct(pid);
-    const mine = p && (p.platform ? await canManagePlatform(user) : p.user_id === user.id);
+    const mine = canEditProduct(user, p);
     if (!mine) return { error: "Бүтээгдэхүүн олдсонгүй" };
     if (!PRODUCT_EDITABLE.includes(p.status)) return { error: "Редакц шалгаж байх үед засах боломжгүй" };
   }
@@ -98,15 +98,15 @@ export async function saveProduct(prev, f) {
   // Нийтлэгдсэн бүтээгдэхүүнийг засвал дахин шалгуулна (ноорог болж маркетаас түр алга болно)
   const status = p?.status === "revision_required" ? "revision_required" : "draft";
   let id = pid;
-  // Платформын бүтээгдэхүүн: супер админ хадгалахад нийтлэгдсэн хэвээр, «Нийтлэх»-д шууд нийтлэгдэнэ (мерчантын гэрээ хамаарахгүй)
-  if (p?.platform) {
+  // Сэтгүүлийн бүтээгдэхүүн: эзэн мерчант эсвэл супер админ хадгалахад нийтлэгдсэн хэвээр, «Нийтлэх»-д шууд нийтлэгдэнэ
+  if (p?.magazine) {
     const st = submit ? "published" : p.status === "published" ? "published" : "draft";
     await sql`UPDATE products SET title = ${r.title}, type = ${r.type}, description = ${r.description}, image_ids = ${r.ids}, price = ${r.price}, stock = ${r.stock},
                 delivery = ${JSON.stringify(r.delivery)}::jsonb, return_policy = ${r.returnPolicy}, status = ${st},
                 published_at = CASE WHEN ${st} = 'published' THEN COALESCE(published_at, now()) ELSE published_at END, reviewed_by = ${user.id}, updated_at = now()
               WHERE id = ${pid}`;
-    await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн ${submit ? "нийтэлсэн" : "хадгалсан"}: ${r.title}`, targetType: "product", targetId: pid });
-    // Борлуулагч байгууллага үнэ, үлдэгдэл зэргийг өөрчилбөл супер админд мэдэгдэнэ
+    await audit({ actorId: user.id, category: "merchant", action: `Сэтгүүлийн бүтээгдэхүүн ${submit ? "нийтэлсэн" : "хадгалсан"}: ${r.title}`, targetType: "product", targetId: pid });
+    // Сэтгүүлийн мерчант үнэ, үлдэгдэл зэргийг өөрчилбөл супер админд мэдэгдэнэ
     if (!isSuperAdmin(user)) {
       const was = [p.price, p.stock].join("/"), now = [r.price, r.stock].join("/");
       await notifyProduct({ to: "super", kind: "product_edit", actorId: user.id, productId: pid,
@@ -154,29 +154,48 @@ export async function ownerProduct(f) {
   const id = Number(f.get("pid")) || 0;
   const act = String(f.get("act"));
   const p = await loadProduct(id);
-  if (!p || !(p.platform ? await canManagePlatform(user) : p.user_id === user.id)) redirect("/market?tab=mine");
+  if (!canEditProduct(user, p)) redirect("/market?tab=mine");
   if (act === "hide" && p.status === "published") {
     await sql`UPDATE products SET status = 'hidden', updated_at = now() WHERE id = ${id}`;
     revalidatePath("/market");
     redirect(`/market/${id}/edit?ok=${encodeURIComponent("Маркетаас авлаа. Засаад дахин илгээж болно")}`);
   }
-  // Платформын бүтээгдэхүүнийг зөвхөн супер админ устгана
-  if (act === "delete" && ["draft", "rejected", "hidden", "revision_required"].includes(p.status) && (!p.platform || isSuperAdmin(user))) {
+  // Сэтгүүлийн бүтээгдэхүүнийг зөвхөн супер админ устгана
+  if (act === "delete" && ["draft", "rejected", "hidden", "revision_required"].includes(p.status) && (!p.magazine || isSuperAdmin(user))) {
     await sql`DELETE FROM products WHERE id = ${id}`;
-    if (p.platform) await sql`UPDATE products SET bundle_ids = array_remove(bundle_ids, ${id}) WHERE kind = 'bundle'`;
+    if (p.magazine) await sql`UPDATE products SET bundle_ids = array_remove(bundle_ids, ${id}) WHERE kind = 'bundle'`;
     revalidatePath("/market");
     redirect(`/market?tab=mine&ok=${encodeURIComponent("Устгалаа")}`);
   }
   redirect(`/market/${id}/edit`);
 }
 
-// Супер админ: сэтгүүлийн дугааруудаас бүтээгдэхүүн, багц, жилийн гишүүнчлэл үүсгэнэ (ноорог)
+// Супер админ: сэтгүүлийн шинэ дугааруудаас бүтээгдэхүүн үүсгэнэ (сэтгүүлийн мерчантад харьяална)
 export async function seedPlatform() {
   const user = await me();
   if (!isSuperAdmin(user)) redirect("/market");
   const { seedPlatformProducts } = await import("@/lib/market");
   const n = await seedPlatformProducts();
-  await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн үүсгэсэн: ${n}` });
+  await audit({ actorId: user.id, category: "merchant", action: `Сэтгүүлийн бүтээгдэхүүн үүсгэсэн: ${n}` });
   revalidatePath("/admin/products");
   redirect(`/admin/products?st=published&ok=${encodeURIComponent(n ? `${n} бүтээгдэхүүнийг маркетад нийтэллээ` : "Шинээр нийтлэх дугаар алга")}`);
+}
+
+// Мерчант: тохирох ангилал байхгүй бол шинэ ангилал нэмэх хүсэлт илгээнэ (супер админ Админ > Маркет > Ангилал дээр шийднэ)
+export async function requestProductType(f) {
+  const user = await me();
+  const back = String(f.get("back") || "/market/new").startsWith("/market") ? String(f.get("back")) : "/market/new";
+  const name = String(f.get("name") || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  const note = String(f.get("note") || "").replace(/\s+/g, " ").trim().slice(0, 300) || null;
+  const go = (k, m) => redirect(`${back}${back.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(m)}`);
+  if (name.length < 2) go("error", "Ангиллын нэрээ бичнэ үү");
+  const s = await loadSettings();
+  const reqs = s.typeRequests || [];
+  if (typesOf(s).some((t) => t.name.toLowerCase() === name.toLowerCase())) go("error", `«${name}» ангилал аль хэдийн байна`);
+  if (reqs.filter((r) => r.userId === user.id).length >= 3) go("error", "Таны илгээсэн 3 хүсэлт шийдэгдэхийг хүлээж байна");
+  if (reqs.some((r) => r.name.toLowerCase() === name.toLowerCase())) go("ok", "Ийм ангилал нэмэх хүсэлт аль хэдийн ирсэн байна");
+  const r = { id: `${Date.now()}${user.id}`, name, note, userId: user.id, who: `${user.initial}.${user.first_name}`, at: new Date().toISOString() };
+  await saveSettings({ ...s, typeRequests: [...reqs, r].slice(-50) });
+  await notifyProduct({ to: "super", kind: "product_type_req", actorId: user.id, productId: null, note: name });
+  go("ok", "Ангилал нэмэх хүсэлт илгээлээ. Шийдвэрлэмэгц мэдэгдэл очно");
 }

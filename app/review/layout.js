@@ -29,7 +29,7 @@ export default async function ReviewLayout({ children }) {
   }
   // Редакц: засварлах самбар (/review/:id) нь админ боардын Контент хэсгийн нэг хэсэг
   const items = staff
-    ? visibleSections(user).map((s) =>
+    ? visibleSections(user).filter((s) => !s.hidden).map((s) =>
         s.key === "content" ? { ...s, exact: true, match: "^/(review/(\\d+|word)|admin/content)", badge: pending || null } : s)
     : [
         { key: "words", label: "Шинэ үг зөвшөөрөх", icon: "a_content", href: "/review", exact: true, match: "^/review/word" },

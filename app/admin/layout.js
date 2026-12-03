@@ -45,8 +45,8 @@ export default async function AdminLayout({ children }) {
   } catch (e) {}
   const sup = user.role === "superadmin";
   // Санхүү, устгах дарааллын тоо зөвхөн шийдэх эрхтэй супер админд
-  const badges = { content: pending, requests, logic, finance: sup ? finance : 0, users: sup ? del : 0, magazine: sup ? mag : 0, merchants: sup ? merch : 0, products: prod };
-  const items = visibleSections(user).map((s) => ({ ...s, badge: badges[s.key] || null }));
+  const badges = { content: pending, requests, logic, finance: sup ? finance : 0, users: sup ? del : 0, magazine: sup ? mag : 0, products: prod + (sup ? merch : 0) };
+  const items = visibleSections(user).filter((s) => !s.hidden).map((s) => ({ ...s, badge: badges[s.key] || null }));
   return (
     <div className="adm">
       <aside className="adm-side">

@@ -859,6 +859,7 @@ details.mod summary { cursor: pointer; }
 .adm-card.flush { padding: 0; }
 .adm-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 15px; color: var(--ink); }
 .adm-card-head.pad { padding: 16px 20px 0; }
+.adm-card.flush > .adm-card-head:not(.pad) { padding: 14px 18px; margin: 0; border-bottom: 1px solid var(--border); }
 .adm-link { font-size: 13px; font-weight: 600; color: var(--teal); text-decoration: none; }
 .adm-empty { margin: 0; padding: 24px; text-align: center; color: var(--muted); font-size: 14px; }
 .adm-muted { margin: 0 0 10px; color: #708c9e; font-size: 13px; }
@@ -4681,6 +4682,20 @@ a.as-row { text-decoration: none; }
 .mk-cta { width: 100%; height: 44px; }
 .mk-desc { margin: 0; white-space: pre-wrap; line-height: 1.65; font-size: 14.5px; color: var(--text); }
 .mka-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.mka-search { margin: 0 0 12px; }
+.mka-search input { width: 100%; max-width: 360px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+.mka-mname { display: flex; flex-direction: column; gap: 2px; color: var(--ink) !important; }
+.mka-mname b { font-weight: 600; }
+.mka-mname small { color: var(--muted); font-size: 12px; }
+.mka-mhead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mka-backlink { font-size: 13px; color: var(--muted) !important; text-decoration: none; }
+.mka-reqacts { display: inline-flex; gap: 6px; }
+.mk-typereq summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.mk-typereq[open] summary { margin-bottom: 12px; }
+.mk-typereq-form { display: grid; gap: 10px; max-width: 460px; }
+.mk-typereq-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.mk-typereq-form input { padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
+.mk-typereq-form .mc-btn { justify-self: start; }
 .mka-scroll { overflow-x: auto; }
 .mka-prod { display: flex; align-items: center; gap: 12px; min-width: 220px; }
 .mka-prod > span:last-child { display: flex; flex-direction: column; gap: 2px; }
