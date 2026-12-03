@@ -40,7 +40,7 @@ export default async function EditProduct({ params, searchParams }) {
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
         <section className="pf-card mc-status mk-title">
           <div className="mc-status-top">
-            <div><small>{p.platform && sup ? <Link href="/admin/products?st=platform">Платформын бүтээгдэхүүн</Link> : <Link href="/market?tab=mine">Миний бүтээгдэхүүн</Link>}</small><h1>{p.title || "Нэргүй бүтээгдэхүүн"}</h1></div>
+            <div><small>{p.platform && sup ? <Link href="/admin/products?st=published">Маркет</Link> : <Link href="/market?tab=mine">Миний бүтээгдэхүүн</Link>}</small><h1>{p.title || "Нэргүй бүтээгдэхүүн"}</h1></div>
             <span className={"mc-pill " + tone}>{label}</span>
           </div>
           {p.review_note && ["revision_required", "rejected", "hidden"].includes(p.status) && <p className="mc-review">{p.review_note}</p>}

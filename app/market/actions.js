@@ -178,5 +178,5 @@ export async function seedPlatform() {
   const n = await seedPlatformProducts();
   await audit({ actorId: user.id, category: "merchant", action: `Платформын бүтээгдэхүүн үүсгэсэн: ${n}` });
   revalidatePath("/admin/products");
-  redirect(`/admin/products?st=platform&ok=${encodeURIComponent(n ? `${n} бүтээгдэхүүнийг маркетад нийтэллээ` : "Шинээр нийтлэх дугаар алга")}`);
+  redirect(`/admin/products?st=published&ok=${encodeURIComponent(n ? `${n} бүтээгдэхүүнийг маркетад нийтэллээ` : "Шинээр нийтлэх дугаар алга")}`);
 }
