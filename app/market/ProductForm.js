@@ -6,7 +6,7 @@ import { uploadImageFile } from "../components/ImageInput";
 import Spark from "../components/Spark";
 import Delivery from "./Delivery";
 import {
-  MAX_IMAGES, PARCEL_SIZES, POST_FROM, PREP_DAYS, COMMISSION_PCT, needsPost, feeOf, fmtMnt,
+  MAX_IMAGES, PARCEL_SIZES, POST_FROM, COMMISSION_PCT, needsPost, feeOf, fmtMnt,
 } from "@/lib/market-shared";
 
 const Err = ({ e }) => (e ? <small className="mc-err">{e}</small> : null);
@@ -185,14 +185,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
               ))}
             </div>
             <Err e={errors.size} />
-            <div className="pf-label"><span>Захиалга бэлтгэх хугацаа<i>*</i></span></div>
-            <div className="mc-chips">
-              {PREP_DAYS.map((n) => (
-                <label key={n} className="pf-chip"><input type="radio" name="prep" value={n} defaultChecked={(d.prep || 2) === n} /><span>{n} өдөр</span></label>
-              ))}
-            </div>
-            <Err e={errors.prep} />
-            <p className="mc-note">Захиалга орж ирэхэд хүлээн авагчийн хаягийг UBCab-ийн хүргэлтийн системд автоматаар бүртгэнэ. Та илгээмжээ UBCab-д хүлээлгэн өгнө.</p>
+            <p className="mc-note">Бараа UBCab-ийн агуулахад байрлана. Захиалга орж ирэхэд хүлээн авагчийн хаягийг UBCab-ийн хүргэлтийн системд автоматаар бүртгэж, шууд хүргэлтэд гаргана.</p>
           </div>
         )}
       </section>

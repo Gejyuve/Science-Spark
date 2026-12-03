@@ -11,7 +11,7 @@ import { notifyProduct } from "@/lib/notify";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
 import { loadProduct, merchantStage } from "@/lib/market";
 import {
-  typesOf, PRODUCT_EDITABLE, MAX_IMAGES, PRICE_MIN, PRICE_MAX, PARCEL_SIZES, POST_FROM, PREP_DAYS, needsPost,
+  typesOf, PRODUCT_EDITABLE, MAX_IMAGES, PRICE_MIN, PRICE_MAX, PARCEL_SIZES, POST_FROM, needsPost,
 } from "@/lib/market-shared";
 
 async function me() {
@@ -49,7 +49,6 @@ async function readProduct(f, userId, strict, p = null) {
   const weight = /^\d+(\.\d+)?$/.test(wRaw) ? Math.round(Number(wRaw) * 1000) / 1000 : null;
   const size = PARCEL_SIZES.some(([k]) => k === f.get("size")) ? String(f.get("size")) : null;
   const from = POST_FROM.includes(String(f.get("from"))) ? String(f.get("from")) : null;
-  const prep = PREP_DAYS.includes(Number(f.get("prep"))) ? Number(f.get("prep")) : null;
   const returnPolicy = txt(f, "return_policy", 1000) || null;
   const post = needsPost(type, types);
 
@@ -70,10 +69,9 @@ async function readProduct(f, userId, strict, p = null) {
       if (weight === null) e.weight = e.weight || "Илгээмжийн жинг бичнэ үү";
       if (!size) e.size = "Хайрцгийн хэмжээг сонгоно уу";
       if (!from) e.from = "Илгээх аймаг, хотоо сонгоно уу";
-      if (!prep) e.prep = "Бэлтгэх хугацаагаа сонгоно уу";
     }
   }
-  const delivery = post ? { method: "ubcab", weight, size, from, prep } : { method: "digital" };
+  const delivery = post ? { method: "ubcab", weight, size, from } : { method: "digital" };
   return { e, row: { title, type, description, ids, price, stock, delivery, returnPolicy } };
 }
 
