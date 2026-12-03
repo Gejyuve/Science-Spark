@@ -13,7 +13,9 @@ import MagMock from "../MagMock";
 import { getIssue } from "@/lib/magazine";
 import { unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
-import { ClubAv } from "../../components/ClubBits";
+import { ClubPerson } from "../../components/ClubBits";
+import { clubFollowSet } from "@/lib/clubs";
+import { sql } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,10 @@ export default async function ProductPage({ params, searchParams }) {
   const staff = user && ["admin", "superadmin"].includes(user.role);
   if (p.status !== "published" && !owner && !staff) notFound();
   const s = await loadSettings();
+  const o = p.sellerOrg;
+  const [org] = o ? await sql`SELECT ${o.id}::int AS id, 'org' AS kind, ${o.name}::text AS name, ${o.logo_id}::int AS logo,
+      (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = ${o.id})::int AS followers` : [null];
+  const follows = org ? await clubFollowSet(user) : null;
   const d = p.delivery || {};
   const post = needsPost(p.type, typesOf(s));
   const soldOut = p.stockLeft !== null && p.stockLeft !== undefined && p.stockLeft < 1;
@@ -76,7 +82,7 @@ export default async function ProductPage({ params, searchParams }) {
             {pre && <p className="mk-pre">📦 {PREORDER_NOTE}</p>}
             {!canOrder && issue?.pages > 0 && <Link href={`/magazine/${issue.id}#read`} className="mc-btn mk-cta ghost mk-read">Онлайнаар унших</Link>}
             {!issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
-            <Seller p={p} />
+            <Seller p={p} user={user} org={org} follows={follows} />
           </section>
         </div>
 
@@ -98,18 +104,8 @@ export default async function ProductPage({ params, searchParams }) {
   );
 }
 
-// Мерчант: мерчантын эзэн байгууллагын админ бол байгууллагын хуудас руу холбоно
-function Seller({ p }) {
-  const o = p.sellerOrg;
-  if (!o) return <div className="mk-sel"><span className="mk-sel-k">Мерчант</span><b>{p.seller || "Мерчант бүртгэлгүй"}</b></div>;
-  return (
-    <Link href={`/org/${o.id}`} className="mk-sel">
-      <ClubAv c={{ id: o.id, name: o.name, logo: o.logo_id }} size={44} />
-      <span>
-        <span className="mk-sel-k">Мерчант</span>
-        <b>{o.name}</b>
-        {o.about && <small>{o.about}</small>}
-      </span>
-    </Link>
-  );
+// Мерчант: сайтын бусад хэсгийн адил профайлын мөр (лого, нэр, оч · дагагч, дагах товч)
+function Seller({ p, user, org, follows }) {
+  if (!org) return <div className="mk-sel"><b>{p.seller || "Мерчант бүртгэлгүй"}</b></div>;
+  return <div className="mk-sel"><ClubPerson c={org} viewer={user} follows={follows} size={44} noPoints /></div>;
 }
