@@ -1,10 +1,11 @@
 import { sql, ensureSchema } from "@/lib/db";
 import { syncQpay } from "@/lib/payments";
 import { getCheckout, syncCheckout } from "@/lib/magazine";
+import * as tickets from "@/lib/tickets";
 
 export const dynamic = "force-dynamic";
 
-// QPay төлбөр орсны дараа энэ хаягийг дуудна (?code=SS-XXXXXX, сэтгүүлийн шууд төлбөрт MG-XXXXXXXX). Callback-ийн агуулгад итгэхгүй:
+// QPay төлбөр орсны дараа энэ хаягийг дуудна (?code=SS-XXXXXX, сэтгүүлийн шууд төлбөрт MG-XXXXXXXX, тасалбарт TK-XXXXXXXX). Callback-ийн агуулгад итгэхгүй:
 // нэхэмжлэхийг QPay-ээс өөрөөс нь шалгаж, төлөгдсөн бол баталгаажуулна.
 async function handle(req) {
   const code = new URL(req.url).searchParams.get("code") || "";
@@ -23,6 +24,14 @@ async function handle(req) {
       if (c) await syncCheckout(c);
     } catch (e) {
       console.error("QPay magazine callback", e.message);
+    }
+  } else if (/^TK-[A-Z0-9]{8}$/.test(code)) {
+    try {
+      await ensureSchema();
+      const c = await tickets.getCheckout(code);
+      if (c) await tickets.syncCheckout(c);
+    } catch (e) {
+      console.error("QPay ticket callback", e.message);
     }
   }
   return new Response("SUCCESS", { status: 200, headers: { "Content-Type": "text/plain" } });

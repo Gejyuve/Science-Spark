@@ -37,6 +37,7 @@ import { withVideos, videoFeed, sparkBalance, supportLeft, playToken, iframeSrc,
 import { VIDEO_KIND } from "@/lib/video-shared";
 import VideoGate from "../../video/VideoGate";
 import PostCard from "../../components/PostCard";
+import TicketBox from "./TicketBox";
 
 export const dynamic = "force-dynamic";
 
@@ -214,6 +215,7 @@ function EventTop({ post, m }) {
           <div className="evd-chips">
             <Link href="/events" className="ar-chip main link">Эвент</Link>
             {m.type && <span className="evd-chip">{m.type}</span>}
+            {m.cancelled && <span className="evd-chip bad">Цуцлагдсан</span>}
           </div>
           {rows.map(([ic, v]) => (
             <span key={ic} className="evd-row"><img className="ic" src={`/icons/${ic}.svg`} width={18} height={18} alt="" />{v}</span>
@@ -339,7 +341,7 @@ function TermBody({ post, m, paras, user, following, reviewer, votes }) {
 }
 
 // Эвентийн үндсэн хэсэг: тайлбар, хөтөлбөр, газрын зураг, бүртгүүлэх заавар
-async function EventBody({ post, m, paras, published }) {
+async function EventBody({ post, m, paras, published, user, error }) {
   const url = `https://science-spark-sable.vercel.app/post/${post.id}`;
   const cal = published && googleCalUrl(post.title, m, post.body, url);
   // Клубийн газрын зурагтай ижил загвар: хаягийг координат болгож MiniMap-д харуулна
@@ -347,6 +349,7 @@ async function EventBody({ post, m, paras, published }) {
   const gmap = pt ? `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.location || "")}`;
   return (
     <div className="evd-body">
+      <TicketBox post={post} user={user} error={error} />
       <h3>Тайлбар</h3>
       {paras.map((para, i) => <p key={i} className="ar-text">{para}</p>)}
       {m.program && (
@@ -382,7 +385,7 @@ async function EventBody({ post, m, paras, published }) {
 // Figma: Нийтлэл · Харагдах хуудас
 export default async function PostPage({ params, searchParams }) {
   const { id } = await params;
-  const { error, ok } = await searchParams;
+  const { error, ok, terr } = await searchParams;
   const postId = Number(id);
   if (!Number.isInteger(postId)) notFound();
   await ensureSchema();
@@ -393,7 +396,7 @@ export default async function PostPage({ params, searchParams }) {
            (SELECT COUNT(*) FROM sparks WHERE post_id = p.id)::int AS sparks,
            COALESCE((SELECT SUM(delta) FROM points_ledger WHERE user_id = u.id), 0)::int AS author_points,
            (SELECT COUNT(*) FROM follows WHERE followee_id = u.id)::int AS author_followers,
-           cl.name AS club_name, cl.logo_id AS club_logo, cl.kind AS club_kind,
+           cl.name AS club_name, cl.logo_id AS club_logo, cl.kind AS club_kind, cl.leader_id AS club_leader,
            (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = cl.id)::int AS club_followers,
            (COALESCE((SELECT SUM(l.delta) FROM points_ledger l JOIN club_members m ON m.user_id = l.user_id WHERE m.club_id = cl.id), 0)
             + COALESCE((SELECT SUM(k.delta) FROM club_points k WHERE k.club_id = cl.id), 0))::int AS club_points
@@ -633,7 +636,7 @@ export default async function PostPage({ params, searchParams }) {
             )}
 
             {isTerm ? null : isEvent ? (
-              <EventBody post={post} m={post.meta || {}} paras={paras} published={published} />
+              <EventBody post={post} m={post.meta || {}} paras={paras} published={published} user={user} error={terr} />
             ) : <>
             {lead && (
               <>
