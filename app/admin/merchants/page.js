@@ -50,7 +50,7 @@ export default async function AdminMerchants({ searchParams }) {
         <span className="vd-pub-dot" aria-hidden="true" />
         <div>
           <b>{settings.merchantOpen ? "Маркет, мерчантын бүртгэл бүх хэрэглэгчид нээлттэй" : "Маркет, мерчантын бүртгэл одоогоор зөвхөн танд харагдаж байна"}</b>
-          <p className="adm-muted">{settings.merchantOpen ? "Хүн бүр маркетыг үзэж, нэвтэрсэн хэрэглэгч бүтээгдэхүүн байршуулна." : "Нээхэд цэсэнд «Маркет», нүүр хуудсанд «Бүтээгдэхүүн байршуулах» товч гарна."}</p>
+          <p className="adm-muted">{settings.merchantOpen ? "Хүн бүр маркетыг үзэж, нэвтэрсэн хэрэглэгч бүтээгдэхүүн байршуулна." : "Нээхэд цэсэнд «Маркет» гарна."}</p>
         </div>
         <span className="ss-grow" />
         <Link href="/merchant" className="adm-btn">Мерчантын хуудас</Link>

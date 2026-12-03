@@ -4550,15 +4550,6 @@ a.as-row { text-decoration: none; }
   .ag-print p, .ag-print table { break-inside: avoid; }
 }
 
-/* Нүүр хуудсын бичих хэсэг: маркет нээлттэй үед 4 дэх товч «Бүтээгдэхүүн байршуулах» */
-.ss-tabs.four { grid-template-columns: 1fr 1fr 1fr 1.6fr; }
-.ss-tabs .ss-sell { color: #0f8f84; font-weight: 600; }
-@media (max-width: 720px) {
-  .ss-tabs.four { grid-template-columns: repeat(3, 1fr); }
-  .ss-tabs.four .ss-sell { grid-column: 1 / -1; border-top: 1px solid #edf2f5; }
-  .ss-tabs.four .ss-sell::before { display: none; }
-}
-
 /* Маркет (mk-): жагсаалт, бүтээгдэхүүн, байршуулах маягт, UBCab хүргэлт */
 .mk-page { display: flex; flex-direction: column; gap: 16px; }
 .mk-page .pf-card { border: 1px solid var(--border); border-radius: 14px; box-shadow: none; padding: 24px 26px; }
