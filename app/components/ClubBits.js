@@ -21,7 +21,7 @@ export function ClubFollow({ id, viewer, followed }) {
 }
 
 // Клубийн нэр + оч · дагагч + дагах товч (Figma «Club info»)
-export function ClubPerson({ c, viewer, follows, size = 40, points }) {
+export function ClubPerson({ c, viewer, follows, size = 40, points, noPoints = false }) {
   const followed = !!follows?.has(c.id);
   const href = `/${c.kind === "org" ? "org" : "club"}/${c.id}`;
   return (
@@ -31,8 +31,10 @@ export function ClubPerson({ c, viewer, follows, size = 40, points }) {
         <Link href={href} className="ss-person-name"><b>{c.name}</b></Link>
         <span className="ss-statrow">
           <span className="ss-stat">
-            <Link href="/och" className="ss-stat-och" title="Очны учир"><img src="/icons/spark.svg" width={16} height={16} alt="" /><span>{fmtK(points ?? c.points)}</span></Link>
-            <i>·</i>
+            {!noPoints && <>
+              <Link href="/och" className="ss-stat-och" title="Очны учир"><img src="/icons/spark.svg" width={16} height={16} alt="" /><span>{fmtK(points ?? c.points)}</span></Link>
+              <i>·</i>
+            </>}
             <span className={"ss-fol" + (followed ? " followed" : "")} title={followed ? "Та дагаж байна" : "Дагагч"}>
               <img src="/icons/followers.svg" width={13} height={13} alt="" /><span>{fmtK(c.followers)}</span>
             </span>

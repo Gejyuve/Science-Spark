@@ -45,9 +45,7 @@ export default async function ProductPage({ params, searchParams }) {
   const s = await loadSettings();
   const o = p.sellerOrg;
   const [org] = o ? await sql`SELECT ${o.id}::int AS id, 'org' AS kind, ${o.name}::text AS name, ${o.logo_id}::int AS logo,
-      (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = ${o.id})::int AS followers,
-      (COALESCE((SELECT SUM(l.delta) FROM points_ledger l JOIN club_members m ON m.user_id = l.user_id WHERE m.club_id = ${o.id}), 0)
-        + COALESCE((SELECT SUM(k.delta) FROM club_points k WHERE k.club_id = ${o.id}), 0))::int AS points` : [null];
+      (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = ${o.id})::int AS followers` : [null];
   const follows = org ? await clubFollowSet(user) : null;
   const d = p.delivery || {};
   const post = needsPost(p.type, typesOf(s));
@@ -109,5 +107,5 @@ export default async function ProductPage({ params, searchParams }) {
 // Мерчант: сайтын бусад хэсгийн адил профайлын мөр (лого, нэр, оч · дагагч, дагах товч)
 function Seller({ p, user, org, follows }) {
   if (!org) return <div className="mk-sel"><b>{p.seller || "Мерчант бүртгэлгүй"}</b></div>;
-  return <div className="mk-sel"><ClubPerson c={org} viewer={user} follows={follows} size={44} /></div>;
+  return <div className="mk-sel"><ClubPerson c={org} viewer={user} follows={follows} size={44} noPoints /></div>;
 }
