@@ -7,7 +7,7 @@ import { TICKET_FEE_PCT, ticketFee, MAX_PER_ORDER } from "@/lib/tickets-shared";
 const fmt = (n) => `${Math.round(Number(n) || 0).toLocaleString("en-US")}₮`;
 
 // Тасалбарын төрөл нэмэх, засах маягт. Төлбөртэйг зөвхөн мерчант сонгоно.
-export default function TypeForm({ action, postId, t = null, canPaid, sold = 0 }) {
+export default function TypeForm({ action, postId, t = null, canPaid, sold = 0, seated = false }) {
   const [paid, setPaid] = useState(t ? t.price > 0 : canPaid);
   const [price, setPrice] = useState(t?.price || "");
   const locked = !!t && sold > 0; // зарагдаж эхэлсэн бол үнэ, төрөл өөрчлөхгүй
@@ -27,11 +27,11 @@ export default function TypeForm({ action, postId, t = null, canPaid, sold = 0 }
       )}
       <div className="tk-grid">
         <label><span>Нэр</span><input name="name" required maxLength={60} defaultValue={t?.name || ""} placeholder={paid ? "Энгийн, Оюутан, VIP…" : "Бүртгэл"} /></label>
-        <label><span>Нийт тоо</span><input name="qty" required inputMode="numeric" defaultValue={t?.qty || ""} placeholder="100" /></label>
+        {!seated && <label><span>Нийт тоо</span><input name="qty" required inputMode="numeric" defaultValue={t?.qty || ""} placeholder="100" /></label>}
         {paid && (
           <>
             <label><span>Үнэ (₮)</span><input name="price" required inputMode="numeric" value={price} readOnly={locked} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} placeholder="20000" /></label>
-            <label><span>Нэг хүн нэг удаад</span><input name="per_order" required inputMode="numeric" defaultValue={t?.per_order || 5} placeholder={`1-${MAX_PER_ORDER}`} /></label>
+            {!seated && <label><span>Нэг хүн нэг удаад</span><input name="per_order" required inputMode="numeric" defaultValue={t?.per_order || 5} placeholder={`1-${MAX_PER_ORDER}`} /></label>}
           </>
         )}
         <label className="wide"><span>Тайлбар (заавал биш)</span><input name="note" maxLength={160} defaultValue={t?.note || ""} placeholder="Оюутны үнэмлэхээ авчирна уу г.м." /></label>

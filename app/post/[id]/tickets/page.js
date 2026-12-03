@@ -4,7 +4,8 @@ import { getUser } from "@/lib/auth";
 import { ensureSchema } from "@/lib/db";
 import { fmtMnt } from "@/lib/money";
 import { fmtEventRange, fmtEventDate } from "@/lib/events";
-import { loadEvent, canManage, listTypes, leftOf, sellerFor, eventTickets, eventCancelled, saleEnd } from "@/lib/tickets";
+import { loadEvent, canManage, listTypes, leftOf, sellerFor, eventTickets, eventCancelled, saleEnd, loadSeatMap } from "@/lib/tickets";
+import { seatLabel } from "@/lib/seatmap-shared";
 import { TICKET_STATUS, ticketFee, prettyCode } from "@/lib/tickets-shared";
 import { saveType, toggleType, deleteType, cancelEvent } from "../../../tickets/actions";
 import Shell from "../../../components/Shell";
@@ -25,7 +26,7 @@ export default async function ManageTickets({ params, searchParams }) {
   const ev = await loadEvent(id);
   if (!ev) notFound();
   if (!canManage(user, ev)) redirect(`/post/${ev.id}`);
-  const [types, list, seller] = await Promise.all([listTypes(ev.id), eventTickets(ev.id), sellerFor(user)]);
+  const [types, list, seller, map] = await Promise.all([listTypes(ev.id), eventTickets(ev.id), sellerFor(user), loadSeatMap(ev.id)]);
   const cancelled = eventCancelled(ev);
   const live = list.filter((t) => t.status === "valid" || t.status === "used");
   const gross = live.reduce((s, t) => s + t.price, 0);
@@ -49,7 +50,13 @@ export default async function ManageTickets({ params, searchParams }) {
       </div>
 
       <section className="ss-card tk-man" id="types">
-        <h2>Тасалбарын төрөл</h2>
+        <div className="tk-head"><h2>Тасалбарын төрөл</h2>{!cancelled && (user.role === "superadmin"
+          ? <Link href={`/post/${ev.id}/tickets/map`} className="tk-manage">🪑 {map ? "Суудлын зураглал засах" : "Ширээ, суудлын зураглал нэмэх"} →</Link>
+          : map && <Link href={`/post/${ev.id}/seats`} className="tk-manage">🪑 Суудлын зураглал харах →</Link>)}</div>
+        {!cancelled && user.role !== "superadmin" && (
+          <p className="tk-fine">{map ? "Зураглалд өөрчлөлт хэрэгтэй бол" : "Ширээ, суудал сонгуулж тасалбар зарах бол"} <Link href="/help">Тусламж</Link> хэсгээр бидэнд хүсэлт илгээнэ үү. Science Spark-ийн баг танхимын зургийн дагуу зураглалыг тань бэлдэж өгнө.</p>
+        )}
+        {map && <p className="tk-muted">Суудлын зураглалтай: төрөл бүрийн тоо нь зураглалд оноосон суудлын тоо байна.</p>}
         {types.length === 0 && <p className="tk-muted">Одоогоор тасалбар нээгээгүй байна.</p>}
         {types.map((t) => {
           const end = saleEnd(t, ev);
@@ -62,7 +69,7 @@ export default async function ManageTickets({ params, searchParams }) {
                 <span className={"tk-st " + (t.status === "on" ? "ok" : "gray")}>{t.status === "on" ? "Зарагдаж байна" : "Зогссон"}</span>
                 {end && <small>{fmtEventDate(end)} хүртэл</small>}
               </summary>
-              <TypeForm action={saveType} postId={ev.id} t={t} canPaid={!!seller || t.price > 0} sold={t.sold} />
+              <TypeForm action={saveType} postId={ev.id} t={t} canPaid={!!seller || t.price > 0} sold={t.sold} seated={!!map} />
               <div className="tk-trow-acts">
                 {!cancelled && (
                   <form action={toggleType}>
@@ -85,7 +92,7 @@ export default async function ManageTickets({ params, searchParams }) {
         {!cancelled && (
           <details className="tk-trow add" open={types.length === 0}>
             <summary><b>+ Тасалбар нэмэх</b></summary>
-            <TypeForm action={saveType} postId={ev.id} canPaid={!!seller} />
+            <TypeForm action={saveType} postId={ev.id} canPaid={!!seller} seated={!!map} />
           </details>
         )}
       </section>
@@ -103,7 +110,7 @@ export default async function ManageTickets({ params, searchParams }) {
           <h2>Тасалбар авсан хүмүүс <small>{live.length}</small></h2>
           <div className="tk-table">
             <table>
-              <thead><tr><th>Код</th><th>Хүн</th><th>Төрөл</th><th>Үнэ</th><th>Авсан</th><th>Төлөв</th></tr></thead>
+              <thead><tr><th>Код</th><th>Хүн</th><th>Төрөл</th>{map && <th>Суудал</th>}<th>Үнэ</th><th>Авсан</th><th>Төлөв</th></tr></thead>
               <tbody>
                 {list.map((t) => {
                   const st = TICKET_STATUS[t.status] || [t.status, "gray"];
@@ -112,6 +119,7 @@ export default async function ManageTickets({ params, searchParams }) {
                       <td><Link href={`/t/${t.code}`}><code>{prettyCode(t.code)}</code></Link></td>
                       <td>{t.user_id ? <Link href={`/u/${t.user_id}`}>{t.initial}.{t.first_name}{t.surname ? ` ${t.surname}` : ""}</Link> : "—"}</td>
                       <td>{t.type_name}</td>
+                      {map && <td>{t.seat ? seatLabel(t.seat) : "—"}</td>}
                       <td>{t.price ? fmtMnt(t.price) : "Үнэгүй"}</td>
                       <td>{time(t.created_at)}</td>
                       <td className={"tk-st " + st[1]}>{st[0]}{t.used_at ? ` ${time(t.used_at).slice(11)}` : ""}</td>

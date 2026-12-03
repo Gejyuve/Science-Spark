@@ -2,6 +2,7 @@ import { ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { loadEvent, canManage, checkIn } from "@/lib/tickets";
 import { codeFrom, checkInMsg, prettyCode } from "@/lib/tickets-shared";
+import { seatLabel } from "@/lib/seatmap-shared";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export async function POST(req) {
   return Response.json({
     ok: r.ok,
     code: prettyCode(code),
-    type: r.t?.type_name || "",
+    type: [r.t?.type_name, r.t?.seat ? seatLabel(r.t.seat) : null].filter(Boolean).join(" · "),
     who,
     msg: r.ok ? "Орлоо" : checkInMsg(r),
   }, { headers: { "Cache-Control": "no-store" } });

@@ -6,6 +6,7 @@ import { fmtMnt } from "@/lib/money";
 import { fmtEventRange } from "@/lib/events";
 import { getTicket, canManage, ticketUrl } from "@/lib/tickets";
 import { TICKET_STATUS, prettyCode } from "@/lib/tickets-shared";
+import { seatLabel } from "@/lib/seatmap-shared";
 import { qrDataUri } from "@/lib/qr";
 import { checkInForm } from "../../tickets/actions";
 import Shell from "../../components/Shell";
@@ -58,6 +59,7 @@ export default async function TicketPage({ params, searchParams }) {
         <code className="tk-code">{prettyCode(t.code)}</code>
         <dl className="tk-dl">
           <div><dt>Тасалбар</dt><dd>{t.type_name}</dd></div>
+          {t.seat && <div className="tk-seatrow"><dt>Суудал</dt><dd>{seatLabel(t.seat)}</dd></div>}
           <div><dt>Үнэ</dt><dd>{t.price ? fmtMnt(t.price) : "Үнэгүй"}</dd></div>
           {manage && <div><dt>Эзэмшигч</dt><dd>{holder}</dd></div>}
           <div><dt>Төлөв</dt><dd className={"tk-st " + st[1]}>{st[0]}</dd></div>

@@ -6,6 +6,7 @@ import { fmtMnt, walletBalance } from "@/lib/money";
 import { fmtEventRange } from "@/lib/events";
 import { getCheckout, syncCheckout } from "@/lib/tickets";
 import { HOLD_MIN, prettyCode } from "@/lib/tickets-shared";
+import { seatLabel } from "@/lib/seatmap-shared";
 import { payTicketWallet } from "../../actions";
 import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
@@ -24,7 +25,7 @@ export default async function TicketPay({ params, searchParams }) {
   if (c.status === "pending" && (await syncCheckout(c, 3000)) === "paid") c = await getCheckout(c.code);
   const paid = c.status === "paid";
   const wallet = c.status === "pending" ? Number(await walletBalance(user.id)) : 0;
-  const tickets = paid ? await sql`SELECT code, status FROM tickets WHERE checkout_id = ${c.id} ORDER BY id` : [];
+  const tickets = paid ? await sql`SELECT code, status, seat FROM tickets WHERE checkout_id = ${c.id} ORDER BY id` : [];
   const expired = c.status === "pending" && Date.now() - new Date(c.created_at).getTime() > HOLD_MIN * 60000;
 
   return (
@@ -42,7 +43,7 @@ export default async function TicketPay({ params, searchParams }) {
                 : `Тасалбарыг ${HOLD_MIN} минут танд барьж байна. Төлбөр ормогц тасалбар тань үүснэ.`}
         </p>
         {c.status === "pending" && (
-          <p className="mz-total"><span>{c.type_name} · {c.qty} × {fmtMnt(c.price)}</span><b>{fmtMnt(c.amount)}</b></p>
+          <p className="mz-total"><span>{c.seats ? `${c.qty} суудал` : `${c.type_name} · ${c.qty} × ${fmtMnt(c.price)}`}</span><b>{fmtMnt(c.amount)}</b></p>
         )}
         {c.status === "pending" && c.qpay && <QpayBox code={c.code} qpay={c.qpay} statusUrl="/api/tickets/checkout" />}
         {c.status === "pending" && (
@@ -57,17 +58,18 @@ export default async function TicketPay({ params, searchParams }) {
         <div className="san-pay">
           <div><small>Эвент</small><b><Link href={`/post/${c.post_id}`}>{c.title}</Link></b></div>
           <div><small>Огноо</small><b>{fmtEventRange(c.meta || {})}</b></div>
-          <div><small>Тасалбар</small><b>{c.type_name} · {c.qty} ширхэг</b></div>
+          <div><small>Тасалбар</small><b>{c.seats ? `${c.qty} суудал` : `${c.type_name} · ${c.qty} ширхэг`}</b></div>
+          {c.seats && <div><small>Суудал</small><b>{c.seats.map((x) => x.seat.replace("-", "·")).join(", ")}</b></div>}
           <div><small>Дүн</small><b>{fmtMnt(c.amount)}</b></div>
           <div className="san-code"><small>Төлбөрийн код</small><b>{c.code}</b></div>
         </div>
         {tickets.length > 0 && (
           <div className="tk-paid">
-            {tickets.map((t) => <Link key={t.code} href={`/t/${t.code}`} className="tk-chip">🎟️ {prettyCode(t.code)}</Link>)}
+            {tickets.map((t) => <Link key={t.code} href={`/t/${t.code}`} className="tk-chip">🎟️ {t.seat ? `${seatLabel(t.seat)} · ` : ""}{prettyCode(t.code)}</Link>)}
           </div>
         )}
         <div className="san-cta">
-          {paid ? <Link href="/tickets" className="ss-pill">Миний тасалбар</Link> : <Link href={`/post/${c.post_id}#tickets`} className="ss-pill ghost">Эвент рүү буцах</Link>}
+          {paid ? <Link href="/tickets" className="ss-pill">Миний тасалбар</Link> : <Link href={c.seats ? `/post/${c.post_id}/seats` : `/post/${c.post_id}#tickets`} className="ss-pill ghost">{c.seats ? "Суудлаа солих" : "Эвент рүү буцах"}</Link>}
         </div>
       </div>
     </Shell>
