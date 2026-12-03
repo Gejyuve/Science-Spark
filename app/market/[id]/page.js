@@ -11,7 +11,7 @@ import Delivery from "../Delivery";
 import Gallery from "../Gallery";
 import MagMock from "../MagMock";
 import { getIssue } from "@/lib/magazine";
-import { unitPrice } from "@/lib/magazine-shared";
+import { unitPrice, MEMBER_DISCOUNT } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
 import { ClubAv } from "../../components/ClubBits";
 
@@ -50,6 +50,9 @@ export default async function ProductPage({ params, searchParams }) {
   const desc = issue?.body || p.description;
 
   const price = canOrder ? unitPrice(issue, !!user) : p.price;
+  // Нэвтэрсэн гишүүнд хөнгөлөлттэй үнэ: анхны үнийг зураастай, хувийг ногооноор харуулна
+  const full = canOrder ? Number(issue.print_price) : 0;
+  const off = canOrder && user && price < full ? Math.round(MEMBER_DISCOUNT * 100) : 0;
 
   return (
     <Shell user={user} header="nav">
@@ -63,7 +66,10 @@ export default async function ProductPage({ params, searchParams }) {
           <section className="pf-card mk-buy">
             <small className="mk-kind">{p.type}</small>
             <h1>{p.title}</h1>
-            <b className="mk-price">{price ? fmtMnt(price) : "—"}</b>
+            <div className="mk-pricerow">
+              <b className="mk-price">{price ? fmtMnt(price) : "—"}</b>
+              {off > 0 && <><s className="mk-was">{fmtMnt(full)}</s><span className="mk-off">−{off}% гишүүний хөнгөлөлт</span></>}
+            </div>
             <p className={"mk-stock" + (soldOut ? " out" : "")}>{soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
             {!issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
             <Seller p={p} />
