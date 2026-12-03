@@ -90,14 +90,16 @@ async function Issues() {
   );
 }
 
-const ORDER_TABS = [["", "Хүргэх"], ["sent", "Хүргэлтэд"], ["failed", "Хүргэж чадаагүй"], ["delivered", "Хүргэгдсэн"], ["cancelled", "Цуцалсан"]];
+const ORDER_TABS = [["", "Хүргэх"], ["preorder", "Урьдчилсан"], ["sent", "Хүргэлтэд"], ["failed", "Хүргэж чадаагүй"], ["delivered", "Хүргэгдсэн"], ["cancelled", "Цуцалсан"]];
 
 async function Orders({ st }) {
   const status = ORDER_STATUS[st] ? st : "paid";
   const rows = await sql`
     SELECT o.*, i.number, u.initial, u.first_name, u.email
     FROM magazine_orders o JOIN magazine_issues i ON i.id = o.issue_id LEFT JOIN users u ON u.id = o.user_id
-    WHERE o.status = ${status} ORDER BY CASE WHEN ${status} = 'paid' THEN o.id END ASC, o.id DESC LIMIT 200`;
+    WHERE o.status = ${status} ORDER BY CASE WHEN ${status} IN ('paid', 'preorder') THEN o.id END ASC, o.id DESC LIMIT 200`;
+  // Урьдчилсан захиалгыг дугаараар нь бүлэглэж, дахин хэвлэгдсэн дугаарын бүх захиалгыг нэг товчоор гаргана
+  const pre = status === "preorder" ? [...new Map(rows.map((o) => [o.issue_id, { id: o.issue_id, number: o.number, n: rows.filter((r) => r.issue_id === o.issue_id).length }])).values()] : [];
   return (
     <>
       <p className={"adm-flash " + (courierOn() ? "ok" : "warn")}>
@@ -108,6 +110,20 @@ async function Orders({ st }) {
       <nav className="vd-tabs" aria-label="Захиалгын төлөв">
         {ORDER_TABS.map(([k, l]) => <Link key={k} href={`/admin/magazine?tab=orders${k ? `&st=${k}` : ""}`} className={(st || "") === k ? "on" : ""}>{l}</Link>)}
       </nav>
+      {pre.length > 0 && (
+        <section className="adm-card">
+          <p className="adm-muted">Дууссан дугаарын урьдчилсан захиалга. Дугаар дахин хэвлэгдэж ирмэгц хүргэлтэд гаргана: захиалга «Хүргэх» рүү шилжиж, UBCab руу бүртгэгдэн, захиалагчид мэдэгдэл очно.</p>
+          <div className="mz-order-acts">
+            {pre.map((g) => (
+              <form key={g.id} action={orderAction}>
+                <input type="hidden" name="oid" value="0" />
+                <input type="hidden" name="iid" value={g.id} />
+                <button className="adm-btn" name="act" value="release_all">№{g.number}-ийн {g.n} захиалгыг хүргэлтэд гаргах</button>
+              </form>
+            ))}
+          </div>
+        </section>
+      )}
       {rows.length === 0 ? <section className="adm-card"><p className="adm-empty">Захиалга алга.</p></section> : (
         <div className="mz-list">
           {rows.map((o) => (
@@ -126,6 +142,7 @@ async function Orders({ st }) {
                 {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
               {/* Хүргэлтийн төлвийг бүхэлд нь UBCab мэдээлнэ. Зөвхөн UBCab руу бүртгэж чадаагүй үед дахин илгээх товч гарна. */}
+              {o.status === "preorder" && <div className="mz-order-acts"><button className="adm-btn" name="act" value="release">Хүргэлтэд гаргах</button></div>}
               {courierOn() && o.courier_status && o.courier_status !== "sent" && ["paid", "sent", "failed"].includes(o.status) && (
                 <div className="mz-order-acts"><button className="adm-btn" name="act" value="courier">UBCab руу дахин илгээх</button></div>
               )}

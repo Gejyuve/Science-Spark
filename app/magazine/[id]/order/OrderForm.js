@@ -17,7 +17,7 @@ function Submit({ label, pending }) {
 // Захиалгын маягт. Гишүүнд овог, нэр асуухгүй (профайлаас авна). «Захиалах» дармагц төлбөрийн хуудас (нийт дүн, QPay, хэтэвч) нээгдэнэ.
 // gift: бэлэглэх горим (хүлээн авах газрын нэр, хүлээн авагчийн нэр, утас; гишүүнд ч нэр асууна)
 // bundle: багцын id (units = багц дахь дугаарын тоо, хүргэлтийн жинд); wish: бэлгэнд авах хүсэлт (хаяг, утсыг хүсэлтээс авна)
-export default function OrderForm({ issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init, gift = false, bundle = null, units = 1, wish = null }) {
+export default function OrderForm({ pre = false, issueId, back, readHref, points, perks, price, member, qpay, tariff, oldFee, wallet, maxQty, cities, districts, init, gift = false, bundle = null, units = 1, wish = null }) {
   const [qty, setQty] = useState(1);
   const [city, setCity] = useState(wish ? wish.city : init.city || "Улаанбаатар");
   const fee = magDeliveryFee(tariff, city, qty * units, oldFee);
@@ -137,7 +137,7 @@ export default function OrderForm({ issueId, back, readHref, points, perks, pric
       )}
 
       <div className="mz-acts">
-        <Submit label={gift ? "Бэлэглэх" : "Захиалах"} pending={busy} />
+        <Submit label={gift ? "Бэлэглэх" : pre ? "Урьдчилан захиалах" : "Захиалах"} pending={busy} />
         {readHref && <Link href={readHref} className="mz-btn ghost">Онлайнаар унших</Link>}
         {points && <Pickup points={points} className="mz-btn ghost" />}
       </div>

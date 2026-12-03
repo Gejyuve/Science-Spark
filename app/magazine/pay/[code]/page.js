@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { ensureSchema } from "@/lib/db";
 import { getCheckout, syncCheckout } from "@/lib/magazine";
-import { ORDER_STATUS, MEMBER_DISCOUNT, ORDER_SPARK } from "@/lib/magazine-shared";
+import { ORDER_STATUS, MEMBER_DISCOUNT, ORDER_SPARK, PREORDER_NOTE } from "@/lib/magazine-shared";
 import { fmtMnt, walletBalance } from "@/lib/money";
 import { payWithWallet } from "../../actions";
 import { shipLabel } from "@/lib/ubcab";
@@ -38,10 +38,14 @@ export default async function MagazinePay({ params, searchParams }) {
         {sp.error && <p className="adm-flash bad">{sp.error}</p>}
         <p className="och-sub">
           {paid
-            ? "Төлбөр орж, захиалга тань хүргэлтэд бүртгэгдлээ. Шинжлэх ухааны сэтгүүлийг дэмжсэнд баярлалаа."
+            ? d.pre
+              ? `Төлбөр орж, урьдчилсан захиалга тань бүртгэгдлээ. ${PREORDER_NOTE}`
+              : "Төлбөр орж, захиалга тань хүргэлтэд бүртгэгдлээ. Шинжлэх ухааны сэтгүүлийг дэмжсэнд баярлалаа."
             : c.status === "cancelled"
               ? "Энэ нэхэмжлэх үүсээгүй эсвэл цуцлагдсан байна. Дахин захиална уу."
-              : "Төлбөр ормогц захиалга тэр дор нь баталгаажиж UBCab-ийн хүргэлтэд бүртгэгдэнэ."}
+              : d.pre
+                ? `Энэ дугаар одоогоор дууссан тул урьдчилсан захиалга болно. ${PREORDER_NOTE}`
+                : "Төлбөр ормогц захиалга тэр дор нь баталгаажиж UBCab-ийн хүргэлтэд бүртгэгдэнэ."}
         </p>
         {c.status === "pending" && (
           <p className="mz-total"><span>{d.qty} × {fmtMnt(d.unit)}{d.fee > 0 ? ` + UBCab хүргэлт ${fmtMnt(d.fee)}` : ""}</span><b>{fmtMnt(c.amount)}</b></p>

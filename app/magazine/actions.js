@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, displayName } from "@/lib/auth";
-import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish } from "@/lib/magazine";
-import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice, MEMBER_DISCOUNT } from "@/lib/magazine-shared";
+import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish, issueSoldOut } from "@/lib/magazine";
+import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import { loadSettings } from "@/lib/settings";
 import { inMongolia } from "@/lib/geo";
 import { reverseAddress } from "@/lib/ubcab";
@@ -112,10 +112,13 @@ export async function orderPrint(formData) {
   if (!user && !directPayOn()) go(path, "error", "QPay-ээр төлөх боломж түр алга байна. Удахгүй дахин оролдоорой");
   // UBCab-ийн хаягийн API холбогдсон бол цэгээс хаягийн нэр, шуудангийн кодыг авна (алдаа гарвал алгасна)
   const ua = await reverseAddress(pt.lat, pt.lng);
+  // Дууссан дугаар (маркетын үлдэгдэл 0): урьдчилсан захиалга болно, дахин хэвлэгдмэгц хүргэнэ
+  const pre = !bundle && (await issueSoldOut(issue.id));
   const o = {
     qty, unit, fee, name, lastName, phone, phone2, city, district: district || null, khoroo, address, note: note || null,
     giftTo: giftTo || null, giftNote: giftNote || null, wishId: wish?.id || null,
     issueIds: bundle ? bundle.issueIds : null, bundleId: bundle?.id || null,
+    pre: pre || undefined,
     lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,
   };
   // Төлөгдөөгүй нэхэмжлэх хэт олон үүсгэхгүй (нэг утсанд цагт 5)
@@ -141,7 +144,9 @@ export async function payWithWallet(formData) {
   const id = await payCheckoutWallet(c, user.id);
   if (!id) go(path, "error", "Төлж чадсангүй. Үлдэгдлээ шалгаад дахин оролдоно уу");
   revalidatePath("/magazine/mine");
-  go("/magazine/mine", "ok", courierOn()
+  go("/magazine/mine", "ok", c.data.pre
+    ? `Урьдчилсан захиалга №${id} хүлээн авлаа. ${PREORDER_NOTE}`
+    : courierOn()
     ? `Захиалга №${id} UBCab-ийн хүргэлтэд бүртгэгдлээ. Хүргэгч гарахад танд мэдэгдэл очно`
     : `Захиалга №${id} хүлээн авлаа. Редакц хүргэлтэд өгөхөд танд мэдэгдэл очно`, "#orders");
 }
