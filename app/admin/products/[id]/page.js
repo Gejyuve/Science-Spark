@@ -68,7 +68,6 @@ export default async function AdminProduct({ params, searchParams }) {
                 <div><dt>Жин</dt><dd>{d.weight ? `${d.weight} кг` : "—"}</dd></div>
                 <div><dt>Хайрцаг</dt><dd>{PARCEL_SIZES.find(([k]) => k === d.size)?.slice(1).join(" · ") || "—"}</dd></div>
                 <div><dt>Илгээх газар</dt><dd>{d.from || "—"}</dd></div>
-                <div><dt>Бэлтгэх</dt><dd>{d.prep ? `${d.prep} өдөр` : "—"}</dd></div>
               </dl>
             </>
           ) : <p className="adm-muted">Цахим бүтээгдэхүүн, хүргэлтгүй.</p>}
