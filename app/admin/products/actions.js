@@ -50,7 +50,7 @@ export async function decideProduct(f) {
   back(path, "ok", `${p.title}: ${PRODUCT_STATUS[to][0]}`);
 }
 
-// Супер админ: маркетын ангилал (нэр, хүргэлтгүй эсэх), платформын борлуулагчийн нэр
+// Супер админ: маркетын ангилал (нэр, хүргэлтгүй эсэх)
 export async function saveMarketSetup(f) {
   const me = realUser(await requireSection("products"));
   const path = "/admin/products";
@@ -69,13 +69,30 @@ export async function saveMarketSetup(f) {
     if (old && old !== name) renames.push([old, name]);
   }
   if (!types.length) redirect(`${path}?st=setup&error=${encodeURIComponent("Дор хаяж нэг ангилал үлдээнэ үү")}`);
-  const seller = String(f.get("seller") || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Анрид ХХК";
   // Нэр өөрчилсөн ангиллын бүтээгдэхүүнийг шинэ нэр рүү шилжүүлнэ
   for (const [a, b] of renames) await sql`UPDATE products SET type = ${b}, updated_at = now() WHERE type = ${a}`;
-  // Борлуулагчийг байгууллагын id-аар холбоно (нэрээ сольсон ч холбоо хэвээр)
-  const [org] = await sql`SELECT id, name FROM clubs WHERE kind = 'org' AND status = 'active' AND lower(name) = lower(${seller}) LIMIT 1`;
-  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: org?.name || seller, marketSellerId: org?.id || null });
-  await audit({ actorId: me.id, category: "settings", action: `Маркетын ангилал, борлуулагч хадгалсан (${types.length} ангилал)` });
+  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES) });
+  await audit({ actorId: me.id, category: "settings", action: `Маркетын ангилал хадгалсан (${types.length} ангилал)` });
   revalidatePath("/market", "layout");
   redirect(`${path}?st=setup&ok=${encodeURIComponent("Хадгалагдлаа")}`);
+}
+
+// Супер админ: мерчантын ангилал нэмэх хүсэлтийг батлах (ангилал нэмэгдэнэ) эсвэл татгалзах. Хүсэгчид мэдэгдэл очно.
+export async function decideTypeRequest(f) {
+  const me = realUser(await requireSection("products"));
+  const path = "/admin/products?st=setup";
+  if (me.role !== "superadmin") redirect(path);
+  const rid = String(f.get("rid") || "");
+  const act = String(f.get("act"));
+  const prev = await loadSettings();
+  const reqs = prev.typeRequests || [];
+  const r = reqs.find((x) => String(x.id) === rid);
+  if (!r) redirect(`${path}&error=${encodeURIComponent("Хүсэлт олдсонгүй")}`);
+  const types = prev.productTypes || [];
+  const add = act === "ok" && !types.some((t) => t.name.toLowerCase() === r.name.toLowerCase()) && types.length < MAX_TYPES;
+  await saveSettings({ ...prev, productTypes: add ? [...types, { name: r.name, digital: false }] : types, typeRequests: reqs.filter((x) => x !== r) });
+  await notifyProduct({ to: r.userId, kind: act === "ok" ? "product_type_ok" : "product_type_no", actorId: me.id, productId: null, note: r.name });
+  await audit({ actorId: me.id, category: "settings", action: `Ангилал нэмэх хүсэлт ${act === "ok" ? "баталсан" : "татгалзсан"}: ${r.name}` });
+  revalidatePath("/market", "layout");
+  redirect(`${path}&ok=${encodeURIComponent(act === "ok" ? `«${r.name}» ангилал нэмэгдлээ` : "Хүсэлтээс татгалзлаа")}`);
 }

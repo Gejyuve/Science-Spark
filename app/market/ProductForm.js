@@ -33,7 +33,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
   const top = useRef(null);
   const errors = state?.errors || {};
   const post = needsPost(type, types);
-  const platform = !!p?.platform;
+  const magazine = !!p?.magazine;
   const bundle = p?.kind === "bundle";
   const member = p?.kind === "membership";
   const autoImgs = !imgs.length && (p?.issue_id || bundle) ? p?.images || [] : [];
@@ -140,12 +140,12 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
             {p.items.map((c) => <li key={c.id}><span>{c.title}</span><small>{c.status === "published" ? `${c.stock ?? 0} ш үлдсэн` : "нийтлээгүй"}</small></li>)}
           </ul>
         )}
-        {!platform && <dl className="mk-calc">
+        {<dl className="mk-calc">
           <div><dt>Худалдан авагч төлөх</dt><dd>{price ? fmtMnt(price) : "—"}</dd></div>
           <div><dt>Зуучлалын шимтгэл {COMMISSION_PCT}%</dt><dd>{price ? `−${fmtMnt(feeOf(price))}` : "—"}</dd></div>
           <div className="tot"><dt>Таны авах дүн</dt><dd>{price ? fmtMnt(Number(price) - feeOf(price)) : "—"}</dd></div>
         </dl>}
-        <p className="mc-note">{platform ? "Платформ өөрөө борлуулна, зуучлалын шимтгэл хамаарахгүй. Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө." : "Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө. Мерчантын авах дүнг сар бүрийн тооцоогоор банкны дансанд шилжүүлнэ."}</p>
+        <p className="mc-note">{"Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө. Мерчантын авах дүнг сар бүрийн тооцоогоор банкны дансанд шилжүүлнэ."}</p>
       </section>
 
       <section className="pf-card">
@@ -199,11 +199,11 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
       </section>
 
       <section className="pf-card pf-foot mc-foot" id="send">
-        {stage !== "ready" && !platform && <span className="mk-next">Дараагийн алхам: мерчантын гэрээ</span>}
-        {platform && <span className="mk-next">Платформын бүтээгдэхүүн · борлуулагч: {p.seller}</span>}
+        {stage !== "ready" && !magazine && <span className="mk-next">Дараагийн алхам: мерчантын гэрээ</span>}
+        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.seller || "—"}</span>}
         <span className="pf-grow" />
-        {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}{platform ? "Хадгалах" : "Ноорог хадгалах"}</button>}
-        <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}{platform ? "Маркетад нийтлэх" : "Редакц руу илгээх"}</button>
+        {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}{magazine ? "Хадгалах" : "Ноорог хадгалах"}</button>}
+        <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}{magazine ? "Маркетад нийтлэх" : "Редакц руу илгээх"}</button>
       </section>
     </form>
   );

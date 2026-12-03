@@ -4,11 +4,12 @@ import { ensureSchema } from "@/lib/db";
 import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
-import { loadProduct, merchantStage, canManagePlatform } from "@/lib/market";
+import { loadProduct, merchantStage, canEditProduct } from "@/lib/market";
 import { PRODUCT_STATUS, PRODUCT_EDITABLE, typesOf } from "@/lib/market-shared";
 import Shell from "../../../components/Shell";
 import ProductForm from "../../ProductForm";
 import AgreementStep from "../../AgreementStep";
+import TypeRequest from "../../TypeRequest";
 import { ownerProduct } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -23,14 +24,14 @@ export default async function EditProduct({ params, searchParams }) {
   if (user.is_bot || !(await merchantOpenFor(user))) redirect("/");
   await ensureSchema();
   const p = await loadProduct(Number(id) || 0);
-  if (!p || !(p.platform ? await canManagePlatform(user) : p.user_id === user.id)) notFound();
+  if (!canEditProduct(user, p)) notFound();
   const sup = isSuperAdmin(user);
   const [s, m] = await Promise.all([loadSettings(), loadMerchant({ userId: user.id })]);
   const stage = merchantStage(m);
   const [label, tone] = PRODUCT_STATUS[p.status] || [p.status, "gray"];
   const editable = PRODUCT_EDITABLE.includes(p.status);
   // Гэрээний алхам: «Редакц руу илгээх» дарсны дараа эсвэл мерчантын бүртгэл эхэлсэн бол
-  const showStep = !p.platform && editable && (sp.step === "agreement" || ["form", "sign"].includes(stage) || (stage === "ready" && sp.ok));
+  const showStep = !p.magazine && editable && (sp.step === "agreement" || ["form", "sign"].includes(stage) || (stage === "ready" && sp.ok));
   const next = `/market/${p.id}/edit`;
 
   return (
@@ -40,22 +41,23 @@ export default async function EditProduct({ params, searchParams }) {
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
         <section className="pf-card mc-status mk-title">
           <div className="mc-status-top">
-            <div><small>{p.platform && sup ? <Link href="/admin/products?st=platform">Платформын бүтээгдэхүүн</Link> : <Link href="/market?tab=mine">Миний бүтээгдэхүүн</Link>}</small><h1>{p.title || "Нэргүй бүтээгдэхүүн"}</h1></div>
+            <div><small>{p.magazine && sup ? <Link href="/admin/products?st=published">Маркет</Link> : <Link href="/market?tab=mine">Миний бүтээгдэхүүн</Link>}</small><h1>{p.title || "Нэргүй бүтээгдэхүүн"}</h1></div>
             <span className={"mc-pill " + tone}>{label}</span>
           </div>
           {p.review_note && ["revision_required", "rejected", "hidden"].includes(p.status) && <p className="mc-review">{p.review_note}</p>}
-          {p.status === "published" && !p.platform && <p className="mc-note">Засварлавал редакц дахин шалгаж нийтэлнэ. Тэр хооронд маркетад харагдахгүй.</p>}
+          {p.status === "published" && !p.magazine && <p className="mc-note">Засварлавал редакц дахин шалгаж нийтэлнэ. Тэр хооронд маркетад харагдахгүй.</p>}
           <div className="mk-owner">
             <Link href={`/market/${p.id}`} className="mc-btn ghost">Урьдчилж харах</Link>
             {p.status === "published" && <form action={ownerProduct}><input type="hidden" name="pid" value={p.id} /><button className="mc-btn ghost" name="act" value="hide">Маркетаас авах</button></form>}
-            {["draft", "rejected", "hidden", "revision_required"].includes(p.status) && (!p.platform || sup) && <form action={ownerProduct}><input type="hidden" name="pid" value={p.id} /><button className="mc-btn ghost danger" name="act" value="delete">Устгах</button></form>}
+            {["draft", "rejected", "hidden", "revision_required"].includes(p.status) && (!p.magazine || sup) && <form action={ownerProduct}><input type="hidden" name="pid" value={p.id} /><button className="mc-btn ghost danger" name="act" value="delete">Устгах</button></form>}
           </div>
         </section>
         {editable ? (
-          <ProductForm p={p} tariff={s.ubcab || {}} types={typesOf(s)} stage={p.platform ? "ready" : stage} canDraft={p.platform || p.status !== "published"} />
+          <ProductForm p={p} tariff={s.ubcab || {}} types={typesOf(s)} stage={p.magazine ? "ready" : stage} canDraft={p.magazine || p.status !== "published"} />
         ) : (
           <section className="pf-card"><p className="mc-note">Редакц шалгаж байна. Шийдвэр гармагц мэдэгдэл очно.</p></section>
         )}
+        {editable && !p.magazine && <TypeRequest back={next} />}
         {showStep && <AgreementStep m={m} stage={stage} next={next} />}
       </div>
     </Shell>

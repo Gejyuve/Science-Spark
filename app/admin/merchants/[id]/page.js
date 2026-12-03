@@ -40,7 +40,7 @@ export default async function AdminMerchant({ params, searchParams }) {
   return (
     <>
       <Head user={user} title={merchantName(m)} sub={`Мерчант №${m.id} · ${MERCHANT_TYPES[m.type]}${m.shop_name ? ` · ${m.shop_name}` : ""}`}
-        tools={<Link href="/admin/merchants" className="adm-btn">← Жагсаалт</Link>} />
+        tools={<Link href="/admin/products?st=merchants" className="adm-btn">← Жагсаалт</Link>} />
       <Flash ok={ok} error={error} />
 
       <section className="adm-card mca-top">
@@ -92,7 +92,7 @@ export default async function AdminMerchant({ params, searchParams }) {
 
         <section className="adm-card">
           <div className="adm-card-head"><b>Гэрээ</b></div>
-          {missing.length > 0 && <p className="adm-muted">Гэрээ үүсгэхэд <Link href="/admin/merchants#company">компанийн мэдээлэл</Link> дутуу: {missing.join(", ")}.</p>}
+          {missing.length > 0 && <p className="adm-muted">Гэрээ үүсгэхэд <Link href="/admin/products?st=merchants#company">компанийн мэдээлэл</Link> дутуу: {missing.join(", ")}.</p>}
           {agreements.length === 0 && <p className="adm-empty">{m.status === "approved" ? "Мерчант гэрээгээ нээгээгүй байна." : "Бүртгэл баталгаажсаны дараа гэрээ үүснэ."}</p>}
           <ul className="mca-banks">
             {agreements.map((g) => (

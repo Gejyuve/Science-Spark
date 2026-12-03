@@ -4,7 +4,7 @@ import { ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import { marketOpenFor } from "@/lib/merchant";
-import { loadProduct, canManagePlatform } from "@/lib/market";
+import { loadProduct, canEditProduct } from "@/lib/market";
 import { PRODUCT_STATUS, needsPost, typesOf, fmtMnt } from "@/lib/market-shared";
 import Shell from "../../components/Shell";
 import Delivery from "../Delivery";
@@ -34,10 +34,10 @@ export default async function ProductPage({ params, searchParams }) {
   await ensureSchema();
   const p = await loadProduct(Number(id) || 0);
   // Сэтгүүлийн дугаарын хуудас маркет хаалттай үед ч нээлттэй (захиалга энд хийгдэнэ)
-  const magItem = p?.platform && p.kind === "item" && p.issue_id;
+  const magItem = p?.magazine && p.kind === "item" && p.issue_id;
   if (!magItem && !(await marketOpenFor(user))) redirect("/");
   if (!p) notFound();
-  const owner = user && (p.platform ? await canManagePlatform(user) : p.user_id === user.id);
+  const owner = canEditProduct(user, p);
   const staff = user && ["admin", "superadmin"].includes(user.role);
   if (p.status !== "published" && !owner && !staff) notFound();
   const s = await loadSettings();
@@ -98,15 +98,15 @@ export default async function ProductPage({ params, searchParams }) {
   );
 }
 
-// Борлуулагчийн профайл: платформын борлуулагч бол байгууллагын хуудас руу холбоно
+// Мерчант: мерчантын эзэн байгууллагын админ бол байгууллагын хуудас руу холбоно
 function Seller({ p }) {
   const o = p.sellerOrg;
-  if (!o) return <div className="mk-sel"><span className="mk-sel-k">Борлуулагч</span><b>{p.seller || "Мерчант бүртгэлгүй"}{p.shop_name ? ` · ${p.shop_name}` : ""}</b></div>;
+  if (!o) return <div className="mk-sel"><span className="mk-sel-k">Мерчант</span><b>{p.seller || "Мерчант бүртгэлгүй"}</b></div>;
   return (
     <Link href={`/org/${o.id}`} className="mk-sel">
       <ClubAv c={{ id: o.id, name: o.name, logo: o.logo_id }} size={44} />
       <span>
-        <span className="mk-sel-k">Борлуулагч</span>
+        <span className="mk-sel-k">Мерчант</span>
         <b>{o.name}</b>
         {o.about && <small>{o.about}</small>}
       </span>
