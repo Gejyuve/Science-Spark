@@ -22,7 +22,7 @@ const ICON = {
   merchant_new: ["wallet", "ok"], merchant_bank: ["wallet", "warn"], agreement_signed: ["f_shield", "warn"], agreement_active: ["f_shield", "ok"],
   product_ok: ["wallet", "ok"], product_fix: ["logic", "warn"], product_no: ["logic", "gray"], product_hidden: ["logic", "gray"], product_new: ["wallet", "warn"],
 };
-const AVATAR_KINDS = ["follow", "comment", "reply", "spark", "comment_spark", "club_invite", "club_join", "club_left", "club_request", "club_ok", "club_no", "club_removed", "club_lead_offer", "club_lead_ok", "club_lead_no", "task_new", "task_done", "task_club", "task_club_ok", "task_club_no", "help_new", "mag_order", "mag_req", "mag_wish_new", "merchant_new", "merchant_bank", "agreement_signed", "product_new"];
+const AVATAR_KINDS = ["follow", "comment", "reply", "spark", "comment_spark", "club_invite", "club_join", "club_left", "club_request", "club_ok", "club_no", "club_removed", "club_lead_offer", "club_lead_ok", "club_lead_no", "task_new", "task_done", "task_club", "task_club_ok", "task_club_no", "help_new", "mag_order", "mag_req", "mag_wish_new", "merchant_new", "merchant_bank", "agreement_signed", "product_new", "club_new", "org_new"];
 
 // Улаанбаатарын өдрөөр бүлэглэнэ: Шинэ (уншаагүй) · Өнөөдөр · Өчигдөр · Энэ долоо хоног · Өмнө
 function groupOf(n) {

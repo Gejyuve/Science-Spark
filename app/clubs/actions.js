@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, needsName } from "@/lib/auth";
-import { notify } from "@/lib/notify";
+import { notify, notifyStaff } from "@/lib/notify";
 import { ownImage, cleanPos } from "@/lib/images";
 import { SOCIALS, countWords } from "@/lib/profile";
 import { latinShare, LATIN_LIMIT, LATIN_MSG } from "@/lib/format";
@@ -140,6 +140,7 @@ export async function createClub(prev, fd) {
   await sql`INSERT INTO club_members (user_id, club_id, role) VALUES (${user.id}, ${id}, 'leader') ON CONFLICT (user_id) DO NOTHING`;
   if (!(await hadFirstReward(user.id))) await sql`INSERT INTO points_ledger (user_id, delta, reason) VALUES (${user.id}, ${JOIN_REWARD}, 'club:first')`;
   await inviteBoard(id, v.name, board, user);
+  await notifyStaff({ kind: "club_new", actorId: user.id, note: v.name, clubId: id });
   revalidatePath("/", "layout");
   redirect(`/club/${id}`);
 }
@@ -166,6 +167,7 @@ export async function createOrg(prev, fd) {
   } catch (e) {
     return { error: "Бүртгэхэд алдаа гарлаа. Дахин оролдоно уу." };
   }
+  await notifyStaff({ kind: "org_new", actorId: user.id, note: v.name, clubId: id });
   revalidatePath("/", "layout");
   redirect(`/org/${id}`);
 }
