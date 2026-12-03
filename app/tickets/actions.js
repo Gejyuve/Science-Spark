@@ -234,8 +234,15 @@ export async function pickSeats(formData) {
 }
 
 // Зохион байгуулагч зураглалаа хадгална
+// Зураглалыг зөвхөн суперадмин засна (зохион байгуулагчийн хүсэлтээр)
+async function mapEditor(formData) {
+  const m = await manager(formData);
+  if (m.user?.role !== "superadmin") go(m.path, "error", "Суудлын зураглалыг Science Spark-ийн баг засна");
+  return m;
+}
+
 export async function saveSeatMap(formData) {
-  const { ev, path } = await manager(formData);
+  const { ev, path } = await mapEditor(formData);
   const mapPath = `${path}/map`;
   if (eventCancelled(ev)) go(mapPath, "error", "Цуцлагдсан эвент");
   let raw = null;
@@ -259,7 +266,7 @@ export async function saveSeatMap(formData) {
 
 // Зураглалыг устгана (суудалтай тасалбар зарагдаагүй бол)
 export async function deleteSeatMap(formData) {
-  const { ev, path } = await manager(formData);
+  const { ev, path } = await mapEditor(formData);
   const [h] = await sql`SELECT COUNT(*)::int AS n FROM tickets WHERE post_id = ${ev.id} AND seat IS NOT NULL AND status IN ('valid', 'used')`;
   if (h.n) go(`${path}/map`, "error", "Суудалтай тасалбар зарагдсан тул зураглалыг устгахгүй");
   await sql`DELETE FROM seat_maps WHERE post_id = ${ev.id}`;

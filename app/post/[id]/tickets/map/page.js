@@ -11,7 +11,7 @@ import SeatEditor from "./SeatEditor";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Суудлын зураглал · Science Spark", robots: { index: false } };
 
-// Зохион байгуулагч: танхимын ширээ, суудлын зураглал
+// Суперадмин: танхимын ширээ, суудлын зураглал (зохион байгуулагчийн хүсэлтээр засна)
 export default async function SeatMapPage({ params, searchParams }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const user = await getUser();
@@ -19,7 +19,7 @@ export default async function SeatMapPage({ params, searchParams }) {
   await ensureSchema();
   const ev = await loadEvent(id);
   if (!ev) notFound();
-  if (!canManage(user, ev)) redirect(`/post/${ev.id}`);
+  if (user.role !== "superadmin") redirect(canManage(user, ev) ? `/post/${ev.id}/tickets` : `/post/${ev.id}`);
   const [types, map] = await Promise.all([listTypes(ev.id), loadSeatMap(ev.id)]);
   const tiers = types.map((t, i) => ({ id: t.id, name: t.name, price: t.price, color: TIER_COLORS[i % TIER_COLORS.length] }));
 

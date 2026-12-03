@@ -50,7 +50,12 @@ export default async function ManageTickets({ params, searchParams }) {
       </div>
 
       <section className="ss-card tk-man" id="types">
-        <div className="tk-head"><h2>Тасалбарын төрөл</h2>{!cancelled && <Link href={`/post/${ev.id}/tickets/map`} className="tk-manage">🪑 {map ? "Суудлын зураглал засах" : "Ширээ, суудлын зураглал нэмэх"} →</Link>}</div>
+        <div className="tk-head"><h2>Тасалбарын төрөл</h2>{!cancelled && (user.role === "superadmin"
+          ? <Link href={`/post/${ev.id}/tickets/map`} className="tk-manage">🪑 {map ? "Суудлын зураглал засах" : "Ширээ, суудлын зураглал нэмэх"} →</Link>
+          : map && <Link href={`/post/${ev.id}/seats`} className="tk-manage">🪑 Суудлын зураглал харах →</Link>)}</div>
+        {!cancelled && user.role !== "superadmin" && (
+          <p className="tk-fine">{map ? "Зураглалд өөрчлөлт хэрэгтэй бол" : "Ширээ, суудал сонгуулж тасалбар зарах бол"} <Link href="/help">Тусламж</Link> хэсгээр бидэнд хүсэлт илгээнэ үү. Science Spark-ийн баг танхимын зургийн дагуу зураглалыг тань бэлдэж өгнө.</p>
+        )}
         {map && <p className="tk-muted">Суудлын зураглалтай: төрөл бүрийн тоо нь зураглалд оноосон суудлын тоо байна.</p>}
         {types.length === 0 && <p className="tk-muted">Одоогоор тасалбар нээгээгүй байна.</p>}
         {types.map((t) => {
