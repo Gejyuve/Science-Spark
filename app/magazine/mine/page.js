@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { canSeeMagazine } from "@/lib/magazine";
-import { ORDER_STATUS } from "@/lib/magazine-shared";
+import { ORDER_STATUS, PREORDER_NOTE } from "@/lib/magazine-shared";
 import { deliveryHours } from "@/lib/market-shared";
 import { loadSettings } from "@/lib/settings";
 import { fmtMnt } from "@/lib/money";
@@ -64,6 +64,7 @@ export default async function MyMagazine({ searchParams }) {
                       {o.gift_to && <small className="mz-ord-gift">🎁 Бэлэг · {o.gift_to}</small>}
                       <small>Захиалга №{o.id} · {when(o.created_at)}</small>
                       <small>{[o.last_name, o.name].filter(Boolean).join(" ")}, {phoneFmt(o.phone)}{o.phone2 ? `, ${phoneFmt(o.phone2)}` : ""} · {[o.city, o.district, o.khoroo, o.address].filter(Boolean).join(", ")}</small>
+                      {o.status === "preorder" && <small className="mz-ord-eta">📦 {PREORDER_NOTE}</small>}
                       {(o.status === "paid" || o.status === "sent") && <small className="mz-ord-eta">🚚 {ub ? "Улаанбаатарт" : "Орон нутагт"} {hrs} цагийн дотор хүргэгдэнэ</small>}
                       {o.courier_ref ? <small className="mz-ord-track">Хүргэлтийн дугаар: <b>{o.courier_ref}</b>{o.ship_status ? ` · ${shipLabel(o.ship_status, o.ship_desc)}` : ""}</small>
                         : o.status === "paid" && <small className="mz-ord-track">Хүргэлтийн дугаар удахгүй гарна</small>}

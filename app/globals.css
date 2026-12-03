@@ -4665,6 +4665,8 @@ a.as-row { text-decoration: none; }
 .mk-gal-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mk-buy .mk-type { color: var(--muted); font-size: 12px; }
 .mk-price { font-size: 24px; color: var(--ink); }
+.mk-pre { margin: 2px 0 0; color: #0f8f84; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.mk-buy .mk-read { text-decoration: none; align-self: flex-start; }
 .mk-pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .mk-was { color: var(--muted); font-size: 15px; }
 .mk-off { color: #0f8f84; background: rgba(15, 143, 132, .1); font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }

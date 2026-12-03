@@ -11,7 +11,7 @@ import Delivery from "../Delivery";
 import Gallery from "../Gallery";
 import MagMock from "../MagMock";
 import { getIssue } from "@/lib/magazine";
-import { unitPrice, MEMBER_DISCOUNT } from "@/lib/magazine-shared";
+import { unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
 import { ClubAv } from "../../components/ClubBits";
 
@@ -46,7 +46,9 @@ export default async function ProductPage({ params, searchParams }) {
   const soldOut = p.stockLeft !== null && p.stockLeft !== undefined && p.stockLeft < 1;
   // Сэтгүүлийн нэг дугаар: захиалгын маягт, онлайнаар унших товч, админы оруулсан тайлбар
   const issue = magItem ? await getIssue(p.issue_id, user) : null;
-  const canOrder = issue?.status === "published" && issue.print_price > 0 && p.status === "published" && !soldOut;
+  // Дууссан дугаарыг урьдчилан захиална (хэвлэгдмэгц хүргэнэ)
+  const canOrder = issue?.status === "published" && issue.print_price > 0 && p.status === "published";
+  const pre = canOrder && soldOut;
   const desc = issue?.body || p.description;
 
   const price = canOrder ? unitPrice(issue, !!user) : p.price;
@@ -70,7 +72,9 @@ export default async function ProductPage({ params, searchParams }) {
               <b className="mk-price">{price ? fmtMnt(price) : "—"}</b>
               {off > 0 && <><s className="mk-was">{fmtMnt(full)}</s><span className="mk-off">−{off}% гишүүний хөнгөлөлт</span></>}
             </div>
-            <p className={"mk-stock" + (soldOut ? " out" : "")}>{soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
+            <p className={"mk-stock" + (soldOut ? " out" : "")}>{pre ? "Дууссан · урьдчилсан захиалга авч байна" : soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
+            {pre && <p className="mk-pre">📦 {PREORDER_NOTE}</p>}
+            {!canOrder && issue?.pages > 0 && <Link href={`/magazine/${issue.id}#read`} className="mc-btn mk-cta ghost mk-read">Онлайнаар унших</Link>}
             {!issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
             <Seller p={p} />
           </section>
@@ -87,7 +91,7 @@ export default async function ProductPage({ params, searchParams }) {
           </section>
         )}
 
-        {canOrder && <OrderSection user={user} issue={issue} back={`/market/${p.id}`} error={sp.error} />}
+        {canOrder && <OrderSection user={user} issue={issue} back={`/market/${p.id}`} error={sp.error} pre={pre} />}
         {post ? <Delivery tariff={s.ubcab || {}} weight={d.weight} /> : <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>Сайтаас болон и-мэйлээр хүлээн авна.</span></div>}
       </div>
     </Shell>

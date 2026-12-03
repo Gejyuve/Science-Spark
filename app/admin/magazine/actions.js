@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
 import { notify } from "@/lib/notify";
-import { notifyNewIssue, sendToCourier, deletePages } from "@/lib/magazine";
+import { notifyNewIssue, sendToCourier, deletePages, releasePreorders } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { loadSettings, saveSettings } from "@/lib/settings";
 
@@ -128,7 +128,14 @@ export async function orderAction(formData) {
   await requireSuper();
   const id = Number(formData.get("oid"));
   const path = "/admin/magazine?tab=orders";
-  if (String(formData.get("act")) !== "courier") back(path, "error", "Хүргэлтийн төлвийг UBCab мэдээлнэ");
+  // Урьдчилсан захиалга: дугаар хэвлэгдмэгц нэгийг эсвэл тухайн дугаарын бүгдийг хүргэлтэд гаргана
+  const act = String(formData.get("act"));
+  if (act === "release" || act === "release_all") {
+    const n = await releasePreorders(act === "release" ? { orderId: id } : { issueId: Number(formData.get("iid")) || -1 });
+    refresh();
+    back(`${path}&st=preorder`, n ? "ok" : "error", n ? `${n} урьдчилсан захиалгыг хүргэлтэд гаргалаа` : "Урьдчилсан захиалга олдсонгүй");
+  }
+  if (act !== "courier") back(path, "error", "Хүргэлтийн төлвийг UBCab мэдээлнэ");
   const [o] = await sql`SELECT id FROM magazine_orders WHERE id = ${id}`;
   if (!o) back(path, "error", "Захиалга олдсонгүй");
   const s = await sendToCourier(id);

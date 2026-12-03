@@ -10,7 +10,7 @@ import OrderForm from "./[id]/order/OrderForm";
 
 // Сэтгүүлийн биет хувь захиалах хэсэг (маркетын бүтээгдэхүүний хуудсанд): зочинд гишүүний давуу тал, хаяг, төлбөр.
 // back: алдаа гарвал буцах хуудас
-export default async function OrderSection({ user, issue, back, error }) {
+export default async function OrderSection({ user, issue, back, error, pre = false }) {
   const [[prev], wallet, s] = await Promise.all([
     user ? sql`SELECT name, last_name, phone, phone2, city, district, khoroo, address, lat, lng FROM magazine_orders WHERE user_id = ${user.id} ORDER BY id DESC LIMIT 1` : [null],
     user ? walletBalance(user.id) : 0,
@@ -22,6 +22,7 @@ export default async function OrderSection({ user, issue, back, error }) {
       {error && <p className="adm-flash bad">{error}</p>}
       <OrderForm
         issueId={issue.id}
+        pre={pre}
         back={back}
         readHref={issue.pages > 0 ? `/magazine/${issue.id}#read` : null}
         points={withCoords(s.pickupPoints || [])}
