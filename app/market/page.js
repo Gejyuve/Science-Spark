@@ -24,7 +24,7 @@ export default async function MarketPage({ searchParams }) {
   // Ангиллыг супер админ засна; бүтээгдэхүүнтэй ангилал л харагдана
   const chips = typesOf(s).map((t) => t.name).filter((n) => used.includes(n));
   const type = chips.includes(sp.t) ? sp.t : null;
-  const rows = mine ? await listMine(user.id) : await listPublished({ type });
+  const rows = mine ? await listMine(user) : await listPublished({ type });
   const add = user ? "/market/new" : "/login?next=/market/new";
   // «Сэтгүүл бэлэглэх» карт: сэтгүүлийн дугаарууд байгаа үед Бүгд/Сэтгүүл ангилалд эхэнд нь
   const magItems = mine || (type && type !== "Сэтгүүл") ? [] : rows.filter((p) => p.kind === "item" && p.issues?.length === 1 && p.price > 0);
