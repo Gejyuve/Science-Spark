@@ -95,6 +95,7 @@ export default async function Events({ searchParams }) {
         <div className="ev-cal-head">
           <b>{sel.y} оны {sel.m}-р сар</b>
           <Link href={user ? "/?compose=Эвент" : "/login"} className="ev-add">+ Эвент нэмэх</Link>
+          {user && <Link href="/tickets" className="ev-add ev-mytk">🎟️ Миний тасалбар</Link>}
           <span className="ss-grow" />
           <Link href={q({ m: (() => { const p = addMonths(sel.y, sel.m, -1); return `${p.y}-${String(p.m).padStart(2, "0")}`; })() })} className="ev-nav" aria-label="Өмнөх сар">‹</Link>
           <Link href={q({ m: (() => { const p = addMonths(sel.y, sel.m, 1); return `${p.y}-${String(p.m).padStart(2, "0")}`; })() })} className="ev-nav" aria-label="Дараах сар">›</Link>

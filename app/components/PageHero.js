@@ -1,5 +1,5 @@
 // Хуудасны өнгөлөг толгой: Мод, Нийтлэл, Мэдээ, Даалгавар нэг загвартай, өнгө нь хуудас бүрт өөр.
-// tone: tree | article | news | task | report | help | video | magazine | market
+// tone: tree | article | news | task | report | help | video | magazine | market | ticket
 
 const ART = {
   // Мод: их бие, мөчир, навчис
@@ -73,6 +73,14 @@ const ART = {
       <path d="M100 112l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" className="ph-fill" />
     </>
   ),
+  // Тасалбар: цоолсон тасалбар, од
+  ticket: (
+    <>
+      <path d="M30 64h140v24a14 14 0 0 0 0 28v24H30v-24a14 14 0 0 0 0-28z" />
+      <path d="M128 64v76" strokeDasharray="6 8" />
+      <path d="M78 84l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" className="ph-fill" />
+    </>
+  ),
   video: (
     <>
       <rect x="30" y="50" width="140" height="100" rx="16" />
@@ -82,7 +90,7 @@ const ART = {
   ),
 };
 
-const EMOJI = { tree: "🌳", article: "📖", news: "📡", task: "🧪", report: "📝", help: "🛟", video: "🎬", magazine: "📔", market: "🛒" };
+const EMOJI = { tree: "🌳", article: "📖", news: "📡", task: "🧪", report: "📝", help: "🛟", video: "🎬", magazine: "📔", market: "🛒", ticket: "🎟️" };
 
 export default function PageHero({ tone, title, text, children }) {
   return (
