@@ -72,7 +72,9 @@ export async function saveMarketSetup(f) {
   const seller = String(f.get("seller") || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Анрид ХХК";
   // Нэр өөрчилсөн ангиллын бүтээгдэхүүнийг шинэ нэр рүү шилжүүлнэ
   for (const [a, b] of renames) await sql`UPDATE products SET type = ${b}, updated_at = now() WHERE type = ${a}`;
-  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: seller });
+  // Борлуулагчийг байгууллагын id-аар холбоно (нэрээ сольсон ч холбоо хэвээр)
+  const [org] = await sql`SELECT id, name FROM clubs WHERE kind = 'org' AND status = 'active' AND lower(name) = lower(${seller}) LIMIT 1`;
+  await saveSettings({ ...prev, productTypes: types.slice(0, MAX_TYPES), marketSeller: org?.name || seller, marketSellerId: org?.id || null });
   await audit({ actorId: me.id, category: "settings", action: `Маркетын ангилал, борлуулагч хадгалсан (${types.length} ангилал)` });
   revalidatePath("/market", "layout");
   redirect(`${path}?st=setup&ok=${encodeURIComponent("Хадгалагдлаа")}`);

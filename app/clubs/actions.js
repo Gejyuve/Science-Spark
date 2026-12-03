@@ -190,7 +190,7 @@ export async function updateEntity(prev, fd) {
   // Маркетын платформын борлуулагч байгууллага нэрээ өөрчилбөл сэтгүүлийн борлуулагчийн холбоос хамт шилжинэ
   if (cur.kind === "org" && v.name !== cur.name) {
     const s = await loadSettings();
-    if (String(s.marketSeller || "").toLowerCase() === cur.name.toLowerCase()) {
+    if (Number(s.marketSellerId) === cur.id || (!s.marketSellerId && String(s.marketSeller || "").toLowerCase() === cur.name.toLowerCase())) {
       await saveSettings({ ...s, marketSeller: v.name });
       revalidatePath("/market", "layout");
     }
