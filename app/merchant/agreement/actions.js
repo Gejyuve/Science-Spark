@@ -10,6 +10,8 @@ import { audit } from "@/lib/admin";
 import { mailReady, sendMail } from "@/lib/mail";
 import { merchantOpenFor, loadMerchant, notifySupers } from "@/lib/merchant";
 import { getAgreement, hashContent } from "@/lib/merchant-agreement";
+import { submitAfterAgreement } from "@/lib/market";
+import { notifyProduct } from "@/lib/notify";
 import { AGREEMENT_VERSION as TERMS_VERSION } from "@/lib/agreement";
 
 const OTP_TTL_MIN = 10;
@@ -108,6 +110,15 @@ export async function signAgreement(prev, formData) {
   revalidatePath("/merchant");
   revalidatePath("/admin/merchants");
   const next = nextOf(formData);
-  if (next) { revalidatePath(next); redirect(`${next}?ok=${encodeURIComponent("Гэрээг баталгаажууллаа. Одоо редакц руу илгээнэ үү")}#send`); }
+  // Бүтээгдэхүүний хуудаснаас ирсэн бол тэр бүтээгдэхүүнийг шууд редакц руу илгээнэ
+  const pid = Number(/^\/market\/(\d+)\/edit$/.exec(next || "")?.[1]) || 0;
+  const sent = pid ? await submitAfterAgreement({ userId: user.id, merchantId: m.id, productId: pid }) : null;
+  if (sent) {
+    await notifyProduct({ to: "staff", kind: "product_new", actorId: user.id, productId: pid, note: sent.title });
+    await audit({ actorId: user.id, category: "merchant", action: `Бүтээгдэхүүн редакц руу илгээсэн: ${sent.title}`, targetType: "product", targetId: pid });
+    revalidatePath("/admin/products");
+    redirect(`/market/${pid}?ok=${encodeURIComponent("Гэрээг баталгаажуулж, бүтээгдэхүүнээ редакц руу илгээлээ. Шалгаж нийтлэхэд мэдэгдэл очно")}`);
+  }
+  if (next) { revalidatePath(next); redirect(`${next}?ok=${encodeURIComponent("Гэрээг баталгаажууллаа. Одоо доорх «Редакц руу илгээх» товчийг дарна уу")}#send`); }
   redirect(`/merchant/agreement?ok=${encodeURIComponent("Баталгаажууллаа. Платформын төлөөлөгч баталгаажуулмагц гэрээ хүчин төгөлдөр болно")}`);
 }

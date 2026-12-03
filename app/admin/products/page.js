@@ -9,7 +9,7 @@ import { PRODUCT_STATUS, fmtMnt, typesOf } from "@/lib/market-shared";
 import Head, { Chip, Flash } from "../_c/Head";
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
-const TABS = [["pending_review", "Шалгах"], ["published", "Нийтлэгдсэн"], ["revision_required", "Засвар хүссэн"], ["hidden", "Нуусан"], ["rejected", "Татгалзсан"]];
+const TABS = [["pending_review", "Шалгах"], ["published", "Нийтлэгдсэн"], ["revision_required", "Засвар хүссэн"], ["hidden", "Нуусан"], ["rejected", "Татгалзсан"], ["draft", "Ноорог"]];
 
 // Админ > Маркет: мерчантын илгээсэн бүтээгдэхүүнийг шалгаж нийтлэх
 export default async function AdminProducts({ searchParams }) {
@@ -31,6 +31,7 @@ export default async function AdminProducts({ searchParams }) {
         {tabs.map(([k, l]) => <Link key={k} href={`/admin/products?st=${k}`} className={tab === k ? "on" : ""}>{l}{c[k] ? <em className="mz-badge">{c[k]}</em> : null}</Link>)}
       </nav>
       {tab === "setup" ? <Setup s={await loadSettings()} /> : tab === "platform" ? <Platform rows={rows} /> : <section className="adm-card flush">
+        {tab === "draft" && <p className="adm-muted mka-hint">Мерчант хадгалсан ч редакц руу илгээгээгүй бүтээгдэхүүн. Харах л боломжтой; мерчант «Редакц руу илгээх»-ийг дарсны дараа «Шалгах» хэсэгт орж ирнэ.</p>}
         {rows.length === 0 ? <p className="adm-empty">Энд одоогоор бүтээгдэхүүн алга.</p> : (
           <table className="adm-table">
             <thead><tr><th></th><th>Бүтээгдэхүүн</th><th>Үнэ</th><th>Борлуулагч</th><th>Мерчант</th><th>Илгээсэн</th><th></th></tr></thead>
@@ -43,7 +44,7 @@ export default async function AdminProducts({ searchParams }) {
                   <td>{p.seller || `${p.u_initial || ""}.${p.u_first || ""}`}</td>
                   <td>{p.m_status ? <Chip tone={p.m_status === "approved" ? "ok" : "warn"}>{p.m_status === "approved" ? "Баталгаажсан" : "Шалгаж байна"}</Chip> : "—"}</td>
                   <td>{when(p.submitted_at)}</td>
-                  <td><Link href={`/admin/products/${p.id}`} className="adm-btn">Шалгах</Link></td>
+                  <td><Link href={`/admin/products/${p.id}`} className="adm-btn">{tab === "draft" ? "Харах" : "Шалгах"}</Link></td>
                 </tr>
               ))}
             </tbody>

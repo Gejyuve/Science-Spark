@@ -8,7 +8,7 @@ import Head, { Tabs, Chip, Flash, who } from "../_c/Head";
 import { adminSetRole } from "../actions";
 import { Avatar } from "../../components/Bits";
 
-const TABS = [["", "Бүгд"], ["admin", "Редакц"], ["restricted", "Хязгаарласан"], ["new", "Шинэ"]];
+const TABS = [["", "Бүгд"], ["admin", "Редакц"], ["restricted", "Хязгаарласан"], ["new", "Шинэ"], ["club", "Клуб"], ["org", "Байгууллага"]];
 // Устгах дараалал зөвхөн супер админд
 const DEL_TAB = ["delete", "Устгах дараалал"];
 const ROLE_TONE = { superadmin: "dark", admin: "ok", user: "" };
@@ -21,6 +21,10 @@ export default async function Users({ searchParams }) {
   const t = tabs.some(([k]) => k === tab) ? tab : "";
   const pg = Math.max(1, Number(page) || 1);
   const like = `%${String(q).trim().toLowerCase()}%`;
+  const [k] = await sql`SELECT COUNT(*) FILTER (WHERE kind = 'club')::int AS club, COUNT(*) FILTER (WHERE kind = 'org')::int AS org
+    FROM clubs WHERE status = 'active'`;
+  // Клуб, байгууллага нь clubs хүснэгтэд тусдаа хадгалагддаг тул өөр жагсаалтаар харуулна
+  if (t === "club" || t === "org") return <Entities user={user} t={t} q={q} like={like} pg={pg} tabs={tabs} k={k} ok={ok} error={error} />;
   const rows = await sql`
     SELECT u.id, u.email, u.initial, u.first_name, u.surname, u.role, u.account_type, u.restricted_at, u.delete_pending_at, u.created_at, u.is_bot,
       (SELECT string_agg(note, ' · ' ORDER BY created_at) FROM user_warnings WHERE user_id = u.id) AS warnings,
@@ -57,7 +61,7 @@ export default async function Users({ searchParams }) {
       <Head user={user} title="Хэрэглэгчид" sub={`Нийт ${c.all} хэрэглэгч`} search="/admin/users" q={q} hidden={{ tab: t }} />
       <Flash ok={ok} error={error} />
       <div className="adm-bar">
-        <Tabs cur={t} href={(k) => href(k)} tabs={tabs.map(([k, l]) => [k, l, c[k || "all"]])} />
+        <Tabs cur={t} href={(x) => href(x)} tabs={tabs.map(([x, l]) => [x, l, { ...c, ...k }[x || "all"]])} />
         <span className="ss-grow" />
         <a href={`/admin/users/csv?${new URLSearchParams({ tab: t, q })}`} className="adm-btn">CSV татах</a>
       </div>
@@ -112,6 +116,67 @@ export default async function Users({ searchParams }) {
                       <Link href={`/admin/users/${u.id}`} className={"adm-btn" + (t === "delete" ? " danger" : "")}>{t === "delete" ? "Шийдэх" : "Харах"}</Link>
                     </span>
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+      {(pg > 1 || more) && (
+        <div className="adm-pager">
+          {pg > 1 && <a href={href(t, pg - 1)} className="adm-btn">← Өмнөх</a>}
+          <span>{pg}-р хуудас</span>
+          {more && <a href={href(t, pg + 1)} className="adm-btn">Дараах →</a>}
+        </div>
+      )}
+    </>
+  );
+}
+
+// Клуб, байгууллагын жагсаалт: нэр, удирдагч/админ, гишүүн, дагагч, бүртгүүлсэн огноо
+async function Entities({ user, t, q, like, pg, tabs, k, ok, error }) {
+  const rows = await sql`
+    SELECT c.id, c.kind, c.name, c.logo_id AS avatar, c.field, c.club_type, c.city, c.email, c.created_at,
+      u.id AS lid, u.initial, u.first_name, u.surname, u.email AS lemail,
+      (SELECT COUNT(*) FROM club_members m WHERE m.club_id = c.id)::int AS members,
+      (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = c.id)::int AS followers
+    FROM clubs c LEFT JOIN users u ON u.id = c.leader_id
+    WHERE c.status = 'active' AND c.kind = ${t}
+      AND (${like} = '%%' OR lower(c.name) LIKE ${like} OR lower(COALESCE(c.email,'')) LIKE ${like}
+           OR lower(COALESCE(u.first_name,'')) LIKE ${like} OR lower(COALESCE(u.email,'')) LIKE ${like})
+    ORDER BY c.created_at DESC LIMIT 51 OFFSET ${(pg - 1) * 50}`;
+  const sup = user.role === "superadmin";
+  const more = rows.length > 50;
+  const href = (x, p) => `/admin/users?${new URLSearchParams({ ...(x ? { tab: x } : {}), ...(q ? { q } : {}), ...(p > 1 ? { page: p } : {}) })}`;
+  const org = t === "org";
+  return (
+    <>
+      <Head user={user} title="Хэрэглэгчид" sub={org ? `Нийт ${k.org} байгууллага` : `Нийт ${k.club} клуб`} search="/admin/users" q={q} hidden={{ tab: t }} />
+      <Flash ok={ok} error={error} />
+      <div className="adm-bar">
+        <Tabs cur={t} href={(x) => href(x)} tabs={tabs.map(([x, l]) => [x, l, k[x]])} />
+      </div>
+      <section className="adm-card flush">
+        {rows.length === 0 ? (
+          <p className="adm-empty">{org ? "Байгууллага олдсонгүй." : "Клуб олдсонгүй."}</p>
+        ) : (
+          <table className="adm-table">
+            <thead><tr><th>{org ? "Байгууллага" : "Клуб"}</th><th>{org ? "Админ" : "Удирдагч"}</th><th>{org ? "Чиглэл" : "Төрөл"}</th>{!org && <th>Гишүүн</th>}<th>Дагагч</th><th>Бүртгүүлсэн</th><th></th></tr></thead>
+            <tbody>
+              {rows.slice(0, 50).map((c) => (
+                <tr key={c.id}>
+                  <td>
+                    <span className="adm-user">
+                      <Avatar user={{ id: c.id, first_name: c.name, avatar: c.avatar }} size={32} />
+                      <span><b>{c.name}</b>{sup && c.email && <small>{c.email}</small>}</span>
+                    </span>
+                  </td>
+                  <td>{c.lid ? <Link href={`/admin/users/${c.lid}`}>{who(c)}</Link> : "—"}{sup && c.lemail && <small className="adm-note">{c.lemail}</small>}</td>
+                  <td>{(org ? c.field : c.club_type) || "—"}{c.city ? <small className="adm-note">{c.city}</small> : null}</td>
+                  {!org && <td>{c.members}</td>}
+                  <td>{c.followers}</td>
+                  <td>{fmtDate(c.created_at)}</td>
+                  <td className="adm-right"><Link href={`/${org ? "org" : "club"}/${c.id}`} className="adm-btn">Харах</Link></td>
                 </tr>
               ))}
             </tbody>

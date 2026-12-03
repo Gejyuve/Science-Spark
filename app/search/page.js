@@ -23,10 +23,11 @@ const TABS = [
   ["ann", "Зарлал"],
   ["dict", "Толь"],
   ["user", "Хэрэглэгч"],
+  ["club", "Клуб, байгууллага"],
 ];
 const KIND_OF = { Нийтлэл: "article", Мэдээ: "news", Асуулт: "qa", Бодрол: "qa", Эвент: "event", Зарлал: "ann", Үг: "dict" };
-const SECTION = { article: "Нийтлэл", news: "Мэдээ", qa: "Асуулт", event: "Эвент", ann: "Зарлал", dict: "Толь", user: "Хэрэглэгч" };
-const PREVIEW = { article: 4, news: 2, qa: 3, event: 2, ann: 2, dict: 4, user: 2 };
+const SECTION = { article: "Нийтлэл", news: "Мэдээ", qa: "Асуулт", event: "Эвент", ann: "Зарлал", dict: "Толь", user: "Хэрэглэгч", club: "Клуб, байгууллага" };
+const PREVIEW = { article: 4, news: 2, qa: 3, event: 2, ann: 2, dict: 4, user: 2, club: 4 };
 function Head({ k, n, more, href }) {
   return (
     <div className="sr-head">
@@ -46,6 +47,7 @@ export default async function SearchPage({ searchParams }) {
   await ensureSchema();
   let posts = [];
   let people = [];
+  let clubs = [];
   if (term) {
     const like = `%${term.replace(/[%_\\]/g, "\\$&")}%`;
     posts = await sql`
@@ -65,12 +67,20 @@ export default async function SearchPage({ searchParams }) {
       FROM users u
       WHERE u.first_name ILIKE ${like} OR u.surname ILIKE ${like} OR (u.initial || '.' || u.first_name) ILIKE ${like}
       ORDER BY points DESC LIMIT 20`;
+    // Клуб, байгууллага: нэр, тайлбар, үйл ажиллагааны чиглэлээр
+    clubs = await sql`
+      SELECT c.id, c.kind, c.name, c.logo_id AS avatar, c.field, c.city, c.club_type,
+             (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = c.id)::int AS followers,
+             (c.name ILIKE ${like})::int AS in_name
+      FROM clubs c
+      WHERE c.status = 'active' AND (c.name ILIKE ${like} OR c.about ILIKE ${like} OR c.field ILIKE ${like})
+      ORDER BY in_name DESC, followers DESC LIMIT 20`;
   }
   const following = await followingSet(user);
   const cats = term ? [...NODES.values()].filter((n) => n.path && n.name.toLowerCase().includes(term.toLowerCase())).slice(0, 8) : [];
-  const groups = { article: [], news: [], qa: [], event: [], ann: [], dict: [], user: people };
+  const groups = { article: [], news: [], qa: [], event: [], ann: [], dict: [], user: people, club: clubs };
   for (const p of posts) groups[KIND_OF[p.kind] || "article"].push(p);
-  const total = posts.length + people.length;
+  const total = posts.length + people.length + clubs.length;
   const count = (k) => (k === "all" ? total : groups[k].length);
   const show = (k) => (tab === "all" ? groups[k].slice(0, PREVIEW[k]) : groups[k]);
   const visible = (k) => (tab === "all" || tab === k) && groups[k].length > 0;
@@ -81,7 +91,7 @@ export default async function SearchPage({ searchParams }) {
     <Shell user={user} header="nav">
       <form action="/search" method="get" className="sr-bar" role="search">
         <img className="ic" src="/icons/search.svg" width={18} height={18} alt="" />
-        <input name="q" defaultValue={term} placeholder="Нийтлэл, мэдээ, асуулт, хэрэглэгч хайх…" aria-label="Хайх" autoFocus={!term} />
+        <input name="q" defaultValue={term} placeholder="Нийтлэл, асуулт, хэрэглэгч, клуб, байгууллага хайх…" aria-label="Хайх" autoFocus={!term} />
         {tab !== "all" && <input type="hidden" name="type" value={tab} />}
       </form>
 
@@ -118,7 +128,7 @@ export default async function SearchPage({ searchParams }) {
         <div className="sr-empty">
           <span className="sr-empty-ic"><img className="ic" src="/icons/search.svg" width={22} height={22} alt="" /></span>
           <b>Юу хайх вэ?</b>
-          <p>Нийтлэл, мэдээ, асуулт, эвент, зарлал, Толь-ийн нэр томьёо болон хэрэглэгчдээс хайна.</p>
+          <p>Нийтлэл, мэдээ, асуулт, эвент, зарлал, Толь-ийн нэр томьёо, хэрэглэгч, клуб, байгууллагаас хайна.</p>
         </div>
       )}
 
@@ -219,6 +229,30 @@ export default async function SearchPage({ searchParams }) {
                   ) : (
                     <Link href="/login" className="sr-btn">Дагах</Link>
                   ))}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {visible("club") && (
+        <section className="sr-sec">
+          {head("club")}
+          <div className="sr-grid2">
+            {show("club").map((c) => {
+              const url = `/${c.kind === "org" ? "org" : "club"}/${c.id}`;
+              return (
+                <div key={c.id} className="sr-user">
+                  <Link href={url} className="sr-uav"><Avatar user={{ id: c.id, first_name: c.name, avatar: c.avatar }} size={44} /></Link>
+                  <span className="sr-utext">
+                    <span className="sr-uname">
+                      <Link href={url}><Hl text={c.name} term={term} /></Link>
+                      <em className="sr-lv">{c.kind === "org" ? "Байгууллага" : "Клуб"}</em>
+                    </span>
+                    <small>{[c.kind === "org" ? c.field : c.club_type, c.city, `${c.followers} дагагч`].filter(Boolean).join(" · ")}</small>
+                  </span>
+                  <Link href={url} className="sr-btn ghost">Харах</Link>
                 </div>
               );
             })}
