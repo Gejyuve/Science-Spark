@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { requireSection } from "@/lib/admin";
-import { listForReview, merchantsWithProducts } from "@/lib/market";
+import { listForReview, listUnlinkedMagazines, merchantsWithProducts } from "@/lib/market";
 import { seedPlatform } from "@/app/market/actions";
 import { saveMarketSetup, decideTypeRequest } from "./actions";
 import { loadSettings } from "@/lib/settings";
@@ -24,7 +24,8 @@ export default async function AdminProducts({ searchParams }) {
   const reqs = s.typeRequests || [];
   const tabs = sup ? [...TABS, ["merchants", "Мерчант"], ["setup", "Ангилал"]] : TABS;
   const tab = tabs.some(([k]) => k === st) ? st : st === "platform" ? "published" : "pending_review";
-  const mid = tab === "published" && Number(m) > 0 ? Number(m) : null;
+  const org = tab === "published" && m === "org"; // мерчантад холбогдоогүй сэтгүүлүүд
+  const mid = tab === "published" && Number(m) > 0 ? Number(m) : org ? "org" : null;
   const [[c], [mc]] = await Promise.all([
     sql`SELECT COUNT(*) FILTER (WHERE status = 'pending_review')::int AS pending FROM products`,
     sql`SELECT ((SELECT COUNT(*) FROM merchants WHERE status = 'pending_review')
@@ -40,7 +41,7 @@ export default async function AdminProducts({ searchParams }) {
   if (tab === "merchants") body = <MerchantsPanel ms={ms} q={q} />;
   else if (tab === "setup") body = <Setup s={s} reqs={reqs} />;
   else if (tab === "published" && !mid) body = <Merchants rows={await merchantsWithProducts()} />;
-  else body = <Products rows={await listForReview(tab, mid)} tab={tab} mid={mid} sup={sup} />;
+  else body = <Products rows={await (org ? listUnlinkedMagazines() : listForReview(tab, mid))} tab={tab} mid={mid} sup={sup} />;
   return (
     <>
       <Head user={user} title="Маркет" sub="Бүтээгдэхүүн бүр мерчантаар дамжин борлуулагдана." tools={<div className="mka-tools">{tools}</div>} />
@@ -64,10 +65,10 @@ function Merchants({ rows }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="adm-wrap"><Link href={`/admin/products?st=published&m=${r.id}`} className="mka-mname"><b>{r.name}</b><small>{r.type === "business" ? "Байгууллага" : "Хувь хүн"}{r.magazine ? " · сэтгүүл" : ""}</small></Link></td>
+                  <td className="adm-wrap"><Link href={`/admin/products?st=published&m=${r.id}`} className="mka-mname"><b>{r.name}</b><small>{r.alias ? `${r.alias} · ` : ""}{r.type === "business" ? "Байгууллага" : "Хувь хүн"}{r.magazine ? " · сэтгүүл" : ""}</small></Link></td>
                   <td>{r.published}</td>
                   <td>{r.total}</td>
-                  <td><Chip tone={MERCHANT_STATUS[r.status]?.[1]}>{MERCHANT_STATUS[r.status]?.[0]}</Chip></td>
+                  <td>{r.noMerchant ? <Chip tone="warn">Мерчантаар бүртгүүлээгүй</Chip> : <Chip tone={MERCHANT_STATUS[r.status]?.[1]}>{MERCHANT_STATUS[r.status]?.[0]}</Chip>}</td>
                   <td>{when(r.last_at)}</td>
                   <td className="mka-act"><Link href={`/admin/products?st=published&m=${r.id}`} className="adm-btn">Бараа</Link></td>
                 </tr>
@@ -82,7 +83,7 @@ function Merchants({ rows }) {
 
 // Бүтээгдэхүүний жагсаалт: төлвөөр, эсвэл нэг мерчантын бүх бүтээгдэхүүн (mid)
 function Products({ rows, tab, mid, sup }) {
-  const name = mid ? rows[0]?.seller || `Мерчант №${mid}` : null;
+  const name = mid ? (rows.find((p) => p.magazine)?.sellerOrg?.name || rows[0]?.seller || (mid === "org" ? "Сэтгүүл" : `Мерчант №${mid}`)) : null;
   return (
     <section className="adm-card flush">
       {mid && (
@@ -90,9 +91,10 @@ function Products({ rows, tab, mid, sup }) {
           <Link href="/admin/products?st=published" className="mka-backlink">← Мерчантууд</Link>
           <b>{name}</b>
           <span className="ss-grow" />
-          {sup && <Link href={`/admin/merchants/${mid}`} className="adm-btn">Мерчантын мэдээлэл</Link>}
+          {sup && mid !== "org" && <Link href={`/admin/merchants/${mid}`} className="adm-btn">Мерчантын мэдээлэл</Link>}
         </div>
       )}
+      {mid === "org" && <p className="adm-muted mka-hint">Энэ байгууллагын админ мерчантаар бүртгүүлж батлагдмагц сэтгүүлүүд түүний мерчантад автоматаар шилжинэ. Одоо ч маркетад харагдаж, админ нь засах боломжтой.</p>}
       {tab === "draft" && !mid && <p className="adm-muted mka-hint">Мерчант хадгалсан ч редакц руу илгээгээгүй бүтээгдэхүүн. Харах л боломжтой; мерчант «Редакц руу илгээх»-ийг дарсны дараа «Шалгах» хэсэгт орж ирнэ.</p>}
       {rows.length === 0 ? <p className="adm-empty">Энд одоогоор бүтээгдэхүүн алга.</p> : (
         <div className="mka-scroll">
@@ -111,7 +113,7 @@ function Products({ rows, tab, mid, sup }) {
                   <td>{p.stockLeft == null ? (p.kind === "membership" ? "Хязгааргүй" : "—") : p.stockLeft < 1 ? <span className="mka-out">Дууссан</span> : p.stockLeft}</td>
                   {mid
                     ? <td><Chip tone={PRODUCT_STATUS[p.status]?.[1]}>{PRODUCT_STATUS[p.status]?.[0]}</Chip></td>
-                    : <td>{p.m_id ? <Link href={`/admin/products?st=published&m=${p.m_id}`}>{p.seller}</Link> : "—"}{p.m_status && p.m_status !== "approved" ? <> <Chip tone="warn">{MERCHANT_STATUS[p.m_status]?.[0]}</Chip></> : null}</td>}
+                    : <td>{p.m_id ? <Link href={`/admin/products?st=published&m=${p.m_id}`}>{p.sellerOrg?.name || p.seller}</Link> : p.magazine && p.seller ? <Link href="/admin/products?st=published&m=org">{p.seller}</Link> : "—"}{p.m_status && p.m_status !== "approved" ? <> <Chip tone="warn">{MERCHANT_STATUS[p.m_status]?.[0]}</Chip></> : null}</td>}
                   <td>{when(tab === "published" && !mid ? p.published_at : p.updated_at)}</td>
                   <td className="mka-act">{p.magazine
                     ? (sup ? <Link href={`/market/${p.id}/edit`} className="adm-btn">Засах</Link> : <Link href={`/market/${p.id}`} className="adm-btn">Харах</Link>)

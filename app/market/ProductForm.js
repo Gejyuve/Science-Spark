@@ -200,7 +200,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
 
       <section className="pf-card pf-foot mc-foot" id="send">
         {stage !== "ready" && !magazine && <span className="mk-next">Дараагийн алхам: мерчантын гэрээ</span>}
-        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.seller || "—"}</span>}
+        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.sellerOrg?.name || p.seller || "—"}</span>}
         <span className="pf-grow" />
         {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}{magazine ? "Хадгалах" : "Ноорог хадгалах"}</button>}
         <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}{magazine ? "Маркетад нийтлэх" : "Редакц руу илгээх"}</button>

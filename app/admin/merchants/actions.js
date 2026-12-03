@@ -10,6 +10,7 @@ import { loadMerchant, logStatus, notifyMerchant } from "@/lib/merchant";
 import { MERCHANT_STATUS, merchantName } from "@/lib/merchant-shared";
 import { companyReady, companyMissing, COMPANY_FIELDS } from "@/lib/company";
 import { ensureAgreement, getAgreement, hashContent } from "@/lib/merchant-agreement";
+import { linkMagazinesToMerchant } from "@/lib/market";
 
 // Мерчантыг зөвхөн супер админ шалгаж батална (Админ > Мерчант)
 async function requireSuper() {
@@ -65,6 +66,7 @@ export async function decideMerchant(formData) {
   await audit({ actorId: me.id, category: "merchant", action: `Мерчант: ${MERCHANT_STATUS[m.status][0]} → ${MERCHANT_STATUS[to][0]}${note ? ` (${note.slice(0, 80)})` : ""}`, targetType: "merchant", targetId: id, targetLabel: merchantName(m) });
   // Батлагдмагц гэрээний эхийг бэлдэнэ (платформын мэдээлэл бүрэн бол)
   if (to === "approved") {
+    await linkMagazinesToMerchant(id);
     const s = await loadSettings();
     if (companyReady(s.company)) await ensureAgreement(await loadMerchant({ id }), s.company);
   }
