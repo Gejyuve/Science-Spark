@@ -6,6 +6,7 @@ import { fmtMnt } from "@/lib/money";
 import { fmtEventRange } from "@/lib/events";
 import { myTickets } from "@/lib/tickets";
 import { TICKET_STATUS, prettyCode } from "@/lib/tickets-shared";
+import { seatLabel } from "@/lib/seatmap-shared";
 import { qrDataUri } from "@/lib/qr";
 import { ticketUrl } from "@/lib/tickets";
 import Shell from "../components/Shell";
@@ -39,6 +40,7 @@ export default async function MyTickets() {
                 <b>{t.title}</b>
                 <small>{fmtEventRange(t.meta || {})}</small>
                 {t.meta?.location && <small>{t.meta.format === "Онлайн" ? "Онлайн" : t.meta.location}</small>}
+                {t.seat && <small className="tk-seat">🪑 {seatLabel(t.seat)}</small>}
                 <span className="tk-card-foot"><em>{t.type_name}</em>{t.price ? <em>{fmtMnt(t.price)}</em> : <em>Үнэгүй</em>}<code>{prettyCode(t.code)}</code></span>
               </span>
             </Link>

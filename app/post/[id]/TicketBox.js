@@ -2,7 +2,8 @@ import Link from "next/link";
 import { sql } from "@/lib/db";
 import { fmtMnt } from "@/lib/money";
 import { fmtEventDate } from "@/lib/events";
-import { listTypes, leftOf, saleOpen, saleEnd, canManage, eventCancelled } from "@/lib/tickets";
+import { listTypes, leftOf, saleOpen, saleEnd, canManage, eventCancelled, loadSeatMap } from "@/lib/tickets";
+import { TIER_COLORS } from "@/lib/seatmap-shared";
 import { MAX_PER_ORDER } from "@/lib/tickets-shared";
 import { getTicket } from "../../tickets/actions";
 
@@ -16,6 +17,8 @@ export default async function TicketBox({ post, user, error }) {
   const cancelled = eventCancelled(ev);
   const mine = user ? (await sql`SELECT COUNT(*)::int AS n FROM tickets WHERE post_id = ${post.id} AND user_id = ${user.id} AND status IN ('valid', 'used')`)[0].n : 0;
   const shown = types.filter((t) => t.status === "on" || manage);
+  const seated = types.length ? !!(await loadSeatMap(post.id)) : false;
+  const anyOpen = shown.some((t) => saleOpen(t, ev) && leftOf(t) > 0);
 
   return (
     <section className="tk-box" id="tickets">
@@ -29,7 +32,19 @@ export default async function TicketBox({ post, user, error }) {
         <p className="tk-flash ok">Танд энэ эвентийн {mine} тасалбар байна. <Link href="/tickets">Миний тасалбар →</Link></p>
       )}
       {!types.length && <p className="tk-muted">Тасалбар нээгээгүй байна. Үнэгүй бүртгэл эсвэл төлбөртэй тасалбар нээж болно.</p>}
-      {shown.length > 0 && (
+      {seated && shown.length > 0 && (
+        <>
+          <ul className="tk-tiers">
+            {types.map((t, i) => (t.status === "on" || manage) && (
+              <li key={t.id}><i style={{ background: TIER_COLORS[i % TIER_COLORS.length] }} /><b>{t.name}</b><span>{t.price ? fmtMnt(t.price) : "Үнэгүй"}</span><small>{leftOf(t)} сул суудал</small></li>
+            ))}
+          </ul>
+          {!cancelled && (
+            <Link href={`/post/${post.id}/seats`} className={"evd-btn tk-seatbtn" + (anyOpen ? "" : " ghost")}>{anyOpen ? "🪑 Ширээ, суудал сонгох" : "Суудлын зураглал харах"}</Link>
+          )}
+        </>
+      )}
+      {!seated && shown.length > 0 && (
         <ul className="tk-types">
           {shown.map((t) => {
             const left = leftOf(t);

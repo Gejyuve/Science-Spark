@@ -10,7 +10,9 @@ import { validLocal } from "@/lib/events";
 import {
   loadEvent, canManage, listTypes, leftOf, saleOpen, claimFree, createCheckout, getCheckout, payCheckoutWallet,
   sellerFor, refundEvent, checkIn, notifyBought, notifyOrganizer, mailTickets, eventCancelled,
+  loadSeatMap, reserveSeats, confirmFree,
 } from "@/lib/tickets";
+import { cleanMap, seatIndex, allSeats, MAX_PICK, seatLabel } from "@/lib/seatmap-shared";
 import { MAX_PER_ORDER, MAX_TYPES, MAX_QTY, codeFrom, checkInMsg } from "@/lib/tickets-shared";
 
 const clean = (v, n) => String(v || "").trim().replace(/\s+/g, " ").slice(0, n);
@@ -31,6 +33,7 @@ export async function getTicket(formData) {
   const ev = await loadEvent(postId);
   if (!ev) redirect("/events");
   if (user.restricted_at) go(path, "terr", "Таны эрх хязгаарлагдсан байна", "#tickets");
+  if (await loadSeatMap(ev.id)) redirect(`/post/${ev.id}/seats`);
   const t = (await listTypes(ev.id)).find((x) => x.id === int(formData.get("type")));
   if (!t || !saleOpen(t, ev)) go(path, "terr", "Энэ тасалбарын борлуулалт хаагдсан байна", "#tickets");
   if (t.price === 0) {
@@ -98,13 +101,16 @@ export async function saveType(formData) {
   const note = clean(formData.get("note"), 160) || null;
   const paid = formData.get("paid") === "1";
   const price = paid ? int(formData.get("price")) : 0;
-  const qty = int(formData.get("qty"));
+  let qty = int(formData.get("qty"));
   const perOrder = paid ? int(formData.get("per_order")) : 1;
   const until = String(formData.get("sale_until") || "").trim();
+  // Суудлын зураглалтай эвентэд нийт тоо = тухайн төрөлд оноосон суудлын тоо
+  const map = await loadSeatMap(ev.id);
+  if (map) qty = cur ? allSeats(map).filter((x) => x.type === cur.id).length : 0;
   if (name.length < 2) go(path, "error", "Тасалбарын нэрийг бичнэ үү (жишээ нь «Энгийн», «Оюутан»)");
   if (paid && !(price >= 100 && price <= 10000000)) go(path, "error", "Үнийг 100₮-өөс дээш бичнэ үү");
-  if (!(qty >= 1 && qty <= MAX_QTY)) go(path, "error", "Нийт тоог бичнэ үү");
-  if (paid && !(perOrder >= 1 && perOrder <= MAX_PER_ORDER)) go(path, "error", `Нэг хүн нэг удаад 1-${MAX_PER_ORDER} тасалбар авна`);
+  if (!map && !(qty >= 1 && qty <= MAX_QTY)) go(path, "error", "Нийт тоог бичнэ үү");
+  if (paid && !map && !(perOrder >= 1 && perOrder <= MAX_PER_ORDER)) go(path, "error", `Нэг хүн нэг удаад 1-${MAX_PER_ORDER} тасалбар авна`);
   if (until && !validLocal(until)) go(path, "error", "Борлуулалт хаагдах огноог зөв сонгоно уу");
   if (cur && qty < cur.sold) go(path, "error", `${cur.sold} тасалбар аль хэдийн зарагдсан тул нийт тоог түүнээс бага болгохгүй`);
   if (cur && cur.sold > 0 && (cur.price !== price)) go(path, "error", "Зарагдаж эхэлсэн тасалбарын үнийг өөрчлөхгүй. Шинэ төрөл нэмнэ үү");
@@ -117,11 +123,11 @@ export async function saveType(formData) {
   }
   if (price === 0) merchantId = null;
   if (cur) {
-    await sql`UPDATE ticket_types SET name = ${name}, note = ${note}, price = ${price}, qty = ${qty}, per_order = ${perOrder},
+    await sql`UPDATE ticket_types SET name = ${name}, note = ${note}, price = ${price}, qty = ${qty}, per_order = ${Number.isInteger(perOrder) ? perOrder : cur.per_order},
               sale_until = ${until || null}, merchant_id = ${merchantId} WHERE id = ${cur.id}`;
   } else {
     await sql`INSERT INTO ticket_types (post_id, merchant_id, name, note, price, qty, per_order, sale_until, created_by)
-              VALUES (${ev.id}, ${merchantId}, ${name}, ${note}, ${price}, ${qty}, ${perOrder}, ${until || null}, ${user.id})`;
+              VALUES (${ev.id}, ${merchantId}, ${name}, ${note}, ${price}, ${qty}, ${Number.isInteger(perOrder) ? perOrder : 1}, ${until || null}, ${user.id})`;
   }
   revalidatePath(`/post/${ev.id}`);
   go(path, "ok", cur ? "Тасалбарыг шинэчиллээ" : ev.status === "published" ? "Тасалбар нээгдлээ. Эвентийн хуудсанд харагдаж байна" : "Тасалбар бэлэн. Эвент нийтлэгдмэгц зарагдаж эхэлнэ");
@@ -176,6 +182,87 @@ export async function checkInForm(formData) {
   const back = formData.get("back") === "ticket" && code ? `/t/${code}` : path;
   if (!code) go(back, "error", "Тасалбарын код буруу байна", "#door");
   const r = await checkIn(code, ev, user.id);
-  if (r.ok) go(back, "ok", `✓ ${r.t.type_name} · ${r.t.first_name ? `${r.t.initial}.${r.t.first_name}` : "зочин"} орлоо`, "#door");
+  if (r.ok) go(back, "ok", `✓ ${r.t.type_name}${r.t.seat ? ` · ${seatLabel(r.t.seat)}` : ""} · ${r.t.first_name ? `${r.t.initial}.${r.t.first_name}` : "зочин"} орлоо`, "#door");
   go(back, "error", checkInMsg(r), "#door");
+}
+
+// --- Ширээ, суудал ---
+
+// Худалдан авагч сонгосон суудлуудаа баталгаажуулна: үнэгүй бол шууд, төлбөртэй бол төлбөрийн хуудас руу
+export async function pickSeats(formData) {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  await ensureSchema();
+  const ev = await loadEvent(int(formData.get("post")));
+  if (!ev) redirect("/events");
+  const path = `/post/${ev.id}/seats`;
+  if (user.restricted_at) go(path, "error", "Таны эрх хязгаарлагдсан байна");
+  const map = await loadSeatMap(ev.id);
+  if (!map) redirect(`/post/${ev.id}`);
+  let ids = [];
+  try { ids = JSON.parse(String(formData.get("seats") || "[]")); } catch (e) {}
+  ids = [...new Set((Array.isArray(ids) ? ids : []).map(String))];
+  if (!ids.length) go(path, "error", "Суудлаа сонгоно уу");
+  if (ids.length > MAX_PICK) go(path, "error", `Нэг удаад ${MAX_PICK} хүртэл суудал сонгоно`);
+  const idx = seatIndex(map);
+  const types = Object.fromEntries((await listTypes(ev.id)).map((t) => [t.id, t]));
+  const picks = [];
+  for (const id of ids) {
+    const seat = idx[id];
+    const t = seat && types[seat.type];
+    if (!t) go(path, "error", `${id} суудал зарагдахгүй байна`);
+    if (!saleOpen(t, ev)) go(path, "error", `«${t.name}» тасалбарын борлуулалт хаагдсан байна`);
+    picks.push({ seat: id, type_id: t.id, price: t.price });
+  }
+  // Төлбөртэй суудлууд нэг мерчантынх байна (нэг төлбөрөөр нэг мерчантад)
+  const merchants = new Set(picks.filter((x) => x.price > 0).map((x) => types[x.type_id].merchant_id));
+  if (merchants.size > 1) go(path, "error", "Өөр өөр борлуулагчийн суудлыг тусад нь авна уу");
+  const [p] = await sql`SELECT COUNT(*)::int AS n FROM ticket_checkouts WHERE user_id = ${user.id} AND status = 'pending' AND created_at > now() - interval '1 hour'`;
+  if (p.n >= 5) go(path, "error", "Төлөгдөөгүй төлбөр олон байна. Өмнөхөө төлөх эсвэл түр хүлээгээд дахин оролдоно уу");
+  // Үнэгүй суудал: нэг хүн нэг эвентэд MAX_PICK хүртэл
+  if (picks.every((x) => x.price === 0)) {
+    const [h] = await sql`SELECT COUNT(*)::int AS n FROM tickets WHERE post_id = ${ev.id} AND user_id = ${user.id} AND status IN ('valid', 'used')`;
+    if (h.n + picks.length > MAX_PICK) go(path, "error", `Үнэгүй суудлыг нэг хүн ${MAX_PICK} хүртэл авна`);
+  }
+  const code = await reserveSeats(user, ev, picks, ev.title);
+  if (!code) go(path, "error", "Уучлаарай, сонгосон суудлын зарим нь дөнгөж сая захиалагдлаа. Дахин сонгоно уу");
+  if (picks.every((x) => x.price === 0)) {
+    await confirmFree(await getCheckout(code));
+    revalidatePath(`/post/${ev.id}`);
+  }
+  redirect(`/tickets/pay/${code}`);
+}
+
+// Зохион байгуулагч зураглалаа хадгална
+export async function saveSeatMap(formData) {
+  const { ev, path } = await manager(formData);
+  const mapPath = `${path}/map`;
+  if (eventCancelled(ev)) go(mapPath, "error", "Цуцлагдсан эвент");
+  let raw = null;
+  try { raw = JSON.parse(String(formData.get("map") || "")); } catch (e) {}
+  const types = await listTypes(ev.id);
+  const data = cleanMap(raw, types.map((t) => t.id));
+  if (typeof data === "string") go(mapPath, "error", data);
+  // Зарагдсан суудал зураглалд хэвээр, ижил төрөлтэй үлдэнэ
+  const idx = seatIndex(data);
+  const sold = await sql`SELECT seat, type_id FROM tickets WHERE post_id = ${ev.id} AND seat IS NOT NULL AND status IN ('valid', 'used')`;
+  const lost = sold.filter((t) => !idx[t.seat] || idx[t.seat].type !== t.type_id);
+  if (lost.length) go(mapPath, "error", `Зарагдсан суудлыг хасах, төрлийг нь солих боломжгүй: ${lost.slice(0, 6).map((t) => t.seat).join(", ")}`);
+  await sql.transaction([
+    sql`INSERT INTO seat_maps (post_id, data) VALUES (${ev.id}, ${JSON.stringify(data)}::jsonb)
+        ON CONFLICT (post_id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+    ...types.map((t) => sql`UPDATE ticket_types SET qty = ${allSeats(data).filter((x) => x.type === t.id).length} WHERE id = ${t.id}`),
+  ]);
+  revalidatePath(`/post/${ev.id}`);
+  go(mapPath, "ok", `Хадгаллаа: ${data.tables.length} ширээ, ${allSeats(data).length} суудал`);
+}
+
+// Зураглалыг устгана (суудалтай тасалбар зарагдаагүй бол)
+export async function deleteSeatMap(formData) {
+  const { ev, path } = await manager(formData);
+  const [h] = await sql`SELECT COUNT(*)::int AS n FROM tickets WHERE post_id = ${ev.id} AND seat IS NOT NULL AND status IN ('valid', 'used')`;
+  if (h.n) go(`${path}/map`, "error", "Суудалтай тасалбар зарагдсан тул зураглалыг устгахгүй");
+  await sql`DELETE FROM seat_maps WHERE post_id = ${ev.id}`;
+  revalidatePath(`/post/${ev.id}`);
+  go(path, "ok", "Суудлын зураглалыг устгалаа. Тасалбарын нийт тоог шинээр оруулна уу");
 }
