@@ -54,7 +54,7 @@ export default async function MarketPage({ searchParams }) {
           <div className="mk-grid">
             {giftIssues.length > 0 && (
               <Link href="/market/gift" className="mk-card gift">
-                <span className="mk-card-img mock"><MagMock issues={giftIssues} /><em className="mk-tag">Бэлэг</em>{user && <em className="mk-disc">−{Math.round(MEMBER_DISCOUNT * 100)}%</em>}</span>
+                <span className="mk-card-img mk-gift-img"><img src="/magazine/gift-bundle.webp" alt="Улаан туузаар боосон «Гэж Юу Вэ?» сэтгүүлүүд" loading="lazy" /><em className="mk-tag">Бэлэг</em>{user && <em className="mk-disc">−{Math.round(MEMBER_DISCOUNT * 100)}%</em>}</span>
                 <span className="mk-card-body">
                   <b>Сэтгүүл бэлэглэх</b>
                   <strong>{fmtMnt(giftFrom)}-өөс</strong>
@@ -92,12 +92,21 @@ export default async function MarketPage({ searchParams }) {
                 </span>
               </>);
               const href = mine ? `/market/${p.id}/edit` : `/market/${p.id}`;
+              // Сэтгүүлийн багц: «Захиалах» (аль нэг дугаар дууссан бол «Урьдчилан захиалах»)
+              const magBundle = !mine && p.magazine && p.kind === "bundle" && p.price > 0;
+              const out = p.stockLeft !== null && p.stockLeft < 1;
+              if (magBundle) return (
+                <div key={p.id} className="mk-card has-acts">
+                  <Link href={href} className="mk-card-main">{inner}</Link>
+                  <span className="mk-card-acts"><Link href={`${href}#order`} className="mc-btn">{out ? "Урьдчилан захиалах" : "Захиалах"}</Link></span>
+                </div>
+              );
               if (!mag) return <Link key={p.id} href={href} className="mk-card">{inner}</Link>;
               return (
                 <div key={p.id} className="mk-card has-acts">
                   <Link href={href} className="mk-card-main">{inner}</Link>
                   <span className="mk-card-acts">
-                    <Link href={`${href}#order`} className="mc-btn">Захиалах</Link>
+                    <Link href={`${href}#order`} className="mc-btn">{out ? "Урьдчилан захиалах" : "Захиалах"}</Link>
                     <Link href={`/magazine/${p.issue_id}#read`} className="mc-btn ghost">Унших</Link>
                   </span>
                 </div>
