@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadSettings } from "@/lib/settings";
-import { companyReady } from "@/lib/company";
+import { companyReady, companyMissing } from "@/lib/company";
 import { ensureAgreement, getAgreement } from "@/lib/merchant-agreement";
 import { MERCHANT_TYPES } from "@/lib/merchant-shared";
 import { startMerchant } from "../merchant/actions";
@@ -9,7 +9,7 @@ import AgreementDoc from "../merchant/agreement/AgreementDoc";
 import SignPanel from "../merchant/agreement/SignPanel";
 
 // «Редакц руу илгээх»-ийн өмнөх сүүлийн алхам: мерчантын мэдээлэл, гэрээ баталгаажуулалт
-export default async function AgreementStep({ m, stage, next }) {
+export default async function AgreementStep({ m, stage, next, sup = false }) {
   let body = null;
   if (stage === "none") {
     body = (
@@ -54,7 +54,7 @@ export default async function AgreementStep({ m, stage, next }) {
         <SignPanel aid={full.id} hash={full.content_hash} next={next} title={null} />
       </>
     ) : (
-      <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note">Гэрээ бэлтгэгдэж байна. Бэлэн болмогц мэдэгдэнэ.</p></section>
+      <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note"><Waiting m={m} company={s.company} sup={sup} /></p></section>
     );
   } else if (stage === "ready") {
     const done = m.agreement || m.agreementOpen;
@@ -70,4 +70,16 @@ export default async function AgreementStep({ m, stage, next }) {
     body = <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note">Таны борлуулах эрх түдгэлзсэн байна. <Link href="/merchant" className="mc-link">Дэлгэрэнгүй</Link></p></section>;
   }
   return <div id="agreement" className="mc-col mk-agreement">{body}</div>;
+}
+
+// Гэрээ яагаад хараахан бэлэн биш байгааг тодорхой хэлнэ (өмнө нь үргэлж «бэлтгэгдэж байна» гэдэг байсан)
+export function Waiting({ m, company, sup }) {
+  if (!["approved", "pending_review"].includes(m.status)) return <>Мерчантын бүртгэлээ илгээсний дараа гэрээ байгуулна. <Link href="/merchant" className="mc-link">Мерчантын бүртгэл</Link></>;
+  if (!(m.bank || m.pendingBank)) return <>Гэрээнд банкны данс шаардлагатай. <Link href="/merchant#bank" className="mc-link">Данс нэмэх</Link></>;
+  if (!companyReady(company)) {
+    return sup
+      ? <>Гэрээ үүсгэхэд платформын компанийн мэдээлэл дутуу: {companyMissing(company).join(", ")}. <Link href="/admin/products?st=merchants#company" className="mc-link">Бөглөх</Link></>
+      : <>Платформын талын мэдээллийг бүрдүүлж байна. Гэрээ бэлэн болмогц мэдэгдэнэ.</>;
+  }
+  return <>Гэрээ бэлтгэгдэж байна. Бэлэн болмогц мэдэгдэнэ.</>;
 }
