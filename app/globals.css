@@ -5137,3 +5137,8 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .se-panel input:not([type="range"]), .se-panel select, .se-size input { padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
 .se-panel input[type="range"] { accent-color: var(--teal); }
 .se-panel select { min-width: 140px; }
+.sc-mini { display: block; margin: 10px 0; text-decoration: none; transition: border-color 0.15s; }
+.sc-mini:hover { border-color: #2fc4b4; }
+.sc-mini .sc-svg { cursor: pointer; max-height: none; }
+.sc-mini .sc-seat, .sc-mini .sc-top { pointer-events: none; }
+.tk-tiers small { white-space: nowrap; }
