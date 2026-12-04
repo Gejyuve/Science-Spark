@@ -5,7 +5,7 @@ import { resolveLatLng } from "@/lib/pickup";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
-import { notify } from "@/lib/notify";
+import { notify, notifyProduct } from "@/lib/notify";
 import { notifyNewIssue, sendToCourier, deletePages, releasePreorders } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { loadSettings, saveSettings } from "@/lib/settings";
@@ -19,7 +19,6 @@ async function requireSuper() {
 
 const clean = (v, n) => String(v || "").trim().slice(0, n);
 const back = (path, key, msg) => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
-const mnt = (v) => Math.min(10000000, Math.max(0, Math.round(Number(v) / 100) * 100 || 0));
 const refresh = () => {
   revalidatePath("/admin/magazine", "layout");
   revalidatePath("/magazine", "layout");
@@ -31,12 +30,9 @@ async function issueFields(formData, id = null) {
   const f = {
     number: Math.round(Number(formData.get("number"))),
     title: clean(formData.get("title"), 140),
-    body: clean(formData.get("body"), 2000) || null,
     copyright: clean(formData.get("copyright"), 120) || null,
     issuedOn: /^\d{4}-\d{2}-\d{2}$/.test(String(formData.get("issued_on") || "")) ? formData.get("issued_on") : null,
-    price: mnt(formData.get("price_mnt")),
     preview: Math.min(50, Math.max(10, Math.round(Number(formData.get("preview_pages")) || 0))),
-    print: mnt(formData.get("print_price")),
   };
   if (!(f.number >= 1 && f.number <= 10000)) return { error: "Дугаарын тоог бичнэ үү" };
   if (f.title.length < 2) return { error: "Дугаарын гарчгийг бичнэ үү" };
@@ -45,27 +41,27 @@ async function issueFields(formData, id = null) {
   return f;
 }
 
-// Шинэ дугаар үүсгэнэ (хөтөч дараа нь PDF-ийг шууд оруулна). Үнийг супер админ өөрөө бичнэ (анхны утга нь 10,000₮).
+// Шинэ дугаар үүсгэнэ (хөтөч дараа нь PDF-ийг шууд оруулна). Онлайн, хэвлэмэл үнэ, тайлбарыг Маркетын бүтээгдэхүүнээс засна.
 export async function createIssue(formData) {
   const me = await requireSuper();
   const f = await issueFields(formData);
   if (f.error) return f;
-  const [n] = await sql`INSERT INTO magazine_issues (number, title, body, copyright, issued_on, price_mnt, preview_pages, print_price, created_by)
-                        VALUES (${f.number}, ${f.title}, ${f.body}, ${f.copyright}, ${f.issuedOn}, ${f.price}, ${f.preview}, ${f.print}, ${me.id}) RETURNING id`;
+  const [n] = await sql`INSERT INTO magazine_issues (number, title, copyright, issued_on, preview_pages, created_by)
+                        VALUES (${f.number}, ${f.title}, ${f.copyright}, ${f.issuedOn}, ${f.preview}, ${me.id}) RETURNING id`;
   await audit({ actorId: me.id, category: "content", action: "Сэтгүүлийн дугаар нэмсэн", targetType: "magazine", targetId: n.id, targetLabel: `№${f.number} ${f.title}` });
   refresh();
   return { id: n.id };
 }
 
-// Дугаарын мэдээлэл, үнийг засна
+// Дугаарын мэдээллийг засна (үнэ, тайлбар нь Маркетад)
 export async function saveIssue(formData) {
   const me = await requireSuper();
   const id = Number(formData.get("iid")) || 0;
   const path = `/admin/magazine/${id}`;
   const f = await issueFields(formData, id);
   if (f.error) back(path, "error", f.error);
-  const [u] = await sql`UPDATE magazine_issues SET number = ${f.number}, title = ${f.title}, body = ${f.body}, copyright = ${f.copyright}, issued_on = ${f.issuedOn},
-                          price_mnt = ${f.price}, preview_pages = ${f.preview}, print_price = ${f.print}, updated_at = now()
+  const [u] = await sql`UPDATE magazine_issues SET number = ${f.number}, title = ${f.title}, copyright = ${f.copyright}, issued_on = ${f.issuedOn},
+                          preview_pages = ${f.preview}, updated_at = now()
                         WHERE id = ${id} RETURNING id`;
   if (!u) back("/admin/magazine", "error", "Дугаар олдсонгүй");
   await audit({ actorId: me.id, category: "content", action: "Сэтгүүлийн дугаар засварласан", targetType: "magazine", targetId: id, targetLabel: `№${f.number} ${f.title}` });
@@ -99,10 +95,22 @@ export async function setIssueStatus(formData) {
   if (!i) back("/admin/magazine", "error", "Дугаар олдсонгүй");
   if (status === "published" && i.pages < 1) back(`/admin/magazine/${id}`, "error", "Нийтлэхийн өмнө PDF файлаа оруулна уу");
   await sql`UPDATE magazine_issues SET status = ${status}, updated_at = now() WHERE id = ${id}`;
-  if (status === "published" && i.status !== "published") await notifyNewIssue(i);
+  let note = "";
+  if (status === "published" && i.status !== "published") {
+    await notifyNewIssue(i);
+    // Маркетад ноорог бүтээгдэхүүн үүсгэж, сэтгүүлийн мерчантад үнэ, тайлбарыг нь оруулахыг мэдэгдэнэ
+    const { seedPlatformProducts } = await import("@/lib/market");
+    await seedPlatformProducts().catch(() => 0);
+    const [p] = await sql`SELECT id, user_id, status FROM products WHERE issue_id = ${id} AND seller = 'platform' AND kind = 'item' LIMIT 1`;
+    if (p && p.status !== "published") {
+      await notifyProduct({ to: p.user_id, kind: "product_price", actorId: me.id, productId: p.id, note: `№${i.number} ${i.title}` });
+      note = ". Маркетад ноорог бүтээгдэхүүн үүслээ: үнэ, тайлбарыг тэндээс оруулна уу";
+    }
+    revalidatePath("/market", "layout");
+  }
   await audit({ actorId: me.id, category: "content", action: `Сэтгүүлийн төлөв: ${ISSUE_STATUS[status][0]}`, targetType: "magazine", targetId: id, targetLabel: `№${i.number} ${i.title}` });
   refresh();
-  back(`/admin/magazine/${id}`, "ok", `Төлөв: ${ISSUE_STATUS[status][0]}`);
+  back(`/admin/magazine/${id}`, "ok", `Төлөв: ${ISSUE_STATUS[status][0]}${note}`);
 }
 
 // Худалдаж авсан, захиалсан хүнгүй дугаарыг л бүрмөсөн устгана (бусад үед архивлана)

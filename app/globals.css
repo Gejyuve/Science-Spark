@@ -848,9 +848,12 @@ details.mod summary { cursor: pointer; }
 .adm-flash.bad { background: #fde8e9; color: #cc2633; }
 
 .adm-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
-.adm-stat { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); }
+.adm-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); container-type: inline-size; }
 .adm-stat span { font-size: 12px; font-weight: 500; color: #708c9e; }
-.adm-stat b { font-size: 28px; font-weight: 700; color: var(--ink); }
+.adm-stat b { --max: 28px; font-size: var(--max); font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+/* Урт утгыг картын өргөнд багтаана: үсэг бүр ≈ 0.64em (тод кирилл) */
+.adm-stat b[style] { font-size: clamp(15px, calc(100cqi / (var(--len) * 0.64)), var(--max)); }
+.adm-stat span, .adm-stat small { overflow-wrap: anywhere; }
 .adm-stat small { font-size: 11px; color: var(--muted); }
 .adm-stat.warn b { color: #c2400d; }
 .adm-stat.bad b { color: #cc2633; }
@@ -980,7 +983,7 @@ details.mod summary { cursor: pointer; }
   .adm-search { flex: 1; }
   .adm-search input { width: 100%; }
   .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .adm-stat b { font-size: 22px; }
+  .adm-stat b { --max: 22px; }
   .adm-pop form { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; }
   .adm-pop input { width: auto; flex: 1; }
   /* Хүснэгтийн үйлдлийн товчнууд нэг мөрөнд, хүснэгт хажуу тийш гүйнэ */
@@ -5142,3 +5145,11 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .sc-mini .sc-svg { cursor: pointer; max-height: none; }
 .sc-mini .sc-seat, .sc-mini .sc-top { pointer-events: none; }
 .tk-tiers small { white-space: nowrap; }
+
+/* Тоо, утгын картууд: урт утга хайрцгаасаа хэзээ ч хальж гарахгүй (grid/flex доторх min-width: auto-г тэглэнэ) */
+.adm-stat > *, .fin-income b, .san-pool b, .san-count b, .ov-score b, .tl-stat-n, .wd-support b, .och-wallet b, .wl-level b,
+.tk-day b, .mk-price, .vd-pl-count b, .mz-info h1 { min-width: 0; overflow-wrap: anywhere; }
+.mk-online { margin-top: 12px; }
+@media (min-width: 721px) { .mk-online { max-width: calc(50% - 8px); } }
+.mz-adm-market { margin: 0 0 12px; }
+.mz-adm-market a { color: #00a89b; font-weight: 600; }

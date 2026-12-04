@@ -50,12 +50,12 @@ export default async function ProductPage({ params, searchParams }) {
   const d = p.delivery || {};
   const post = needsPost(p.type, typesOf(s));
   const soldOut = p.stockLeft !== null && p.stockLeft !== undefined && p.stockLeft < 1;
-  // Сэтгүүлийн нэг дугаар: захиалгын маягт, онлайнаар унших товч, админы оруулсан тайлбар
+  // Сэтгүүлийн нэг дугаар: захиалгын маягт, онлайнаар унших товч. Тайлбар, үнийг Маркетаас засна.
   const issue = magItem ? await getIssue(p.issue_id, user) : null;
   // Дууссан дугаарыг урьдчилан захиална (хэвлэгдмэгц хүргэнэ)
   const canOrder = issue?.status === "published" && issue.print_price > 0 && p.status === "published";
   const pre = canOrder && soldOut;
-  const desc = issue?.body || p.description;
+  const desc = p.description || issue?.body;
 
   const price = canOrder ? unitPrice(issue, !!user) : p.price;
   // Нэвтэрсэн гишүүнд хөнгөлөлттэй үнэ: анхны үнийг зураастай, хувийг ногооноор харуулна

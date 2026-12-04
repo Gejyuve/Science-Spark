@@ -1,4 +1,4 @@
-// Дугаарын талбарууд: нэмэх, засах хоёрт ижил. Үнийг төгрөгөөр (0 = үнэгүй / зарахгүй).
+// Дугаарын талбарууд: нэмэх, засах хоёрт ижил. Үнэ, тайлбарыг зөвхөн Маркетаас засна (сэтгүүлийн бүтээгдэхүүн).
 export function IssueFields({ i = {} }) {
   return (
     <>
@@ -8,11 +8,8 @@ export function IssueFields({ i = {} }) {
       </div>
       <label className="vd-f"><span>Гарчиг</span><input name="title" defaultValue={i.title || ""} maxLength={140} required placeholder="Жишээ: Сансрын эрин" /></label>
       <label className="vd-f"><span>Зохиогчийн эрх</span><input name="copyright" defaultValue={i.copyright || ""} maxLength={120} placeholder="Жишээ: Анрид ХХК" /></label>
-      <label className="vd-f"><span>Тайлбар</span><textarea name="body" defaultValue={i.body || ""} maxLength={2000} rows={3} className="vd-in" placeholder="Энэ дугаарт юу багтсан бэ? (заавал биш)" /></label>
       <div className="vd-opts">
-        <label><span>Онлайн унших үнэ (₮)</span><input name="price_mnt" type="number" min={0} max={10000000} step={100} defaultValue={i.price_mnt ?? 10000} required /></label>
         <label><span>Үнэгүй харах хуудас</span><input name="preview_pages" type="number" min={10} max={50} defaultValue={Math.max(10, i.preview_pages ?? 10)} required /></label>
-        <label><span>Биет хувийн үнэ (₮, 0 = зарахгүй)</span><input name="print_price" type="number" min={0} max={10000000} step={100} defaultValue={i.print_price ?? 0} required /></label>
       </div>
     </>
   );
