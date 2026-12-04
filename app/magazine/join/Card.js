@@ -22,13 +22,12 @@ export default function JoinCard({ r, action, st = "", who }) {
       <div className="mz-addr">
         <span><small>Зохиогч</small><b>{r.name}</b>{r.job && <span>{r.job}</span>}{r.org && <span>{r.org}</span>}</span>
         <span><small>Холбогдох</small><a href={`tel:${r.phone}`}>{phoneFmt(r.phone)}</a>{r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}</span>
-        {r.link && <span><small>Холбоос</small><a href={r.link} target="_blank" rel="noopener noreferrer nofollow">{r.link.replace(/^https?:\/\//, "").slice(0, 60)}</a></span>}
+        {r.link && <span><small>Google Doc</small><a href={r.link} target="_blank" rel="noopener noreferrer nofollow">{r.link.replace(/^https?:\/\//, "").slice(0, 60)}</a></span>}
       </div>
       <div className="mz-order-acts">
         <input name="reply" defaultValue={r.reply || ""} maxLength={1000} placeholder="Хариу (зохиогчид харагдана): хугацаа, хэмжээ, дараагийн алхам" />
-        {r.status !== "accepted" && r.status !== "done" && <button className="adm-btn teal" name="act" value="accept">Хүлээн авах</button>}
-        {r.status !== "done" && <button className="adm-btn teal" name="act" value="done">Нийтлэгдсэн</button>}
-        {r.status !== "declined" && r.status !== "done" && <button className="adm-btn danger" name="act" value="decline">Татгалзах</button>}
+        {r.status !== "accepted" && <button className="adm-btn teal" name="act" value="accept">Хүлээн авах</button>}
+        {r.status !== "declined" && <button className="adm-btn danger" name="act" value="decline">Татгалзах</button>}
       </div>
     </form>
   );

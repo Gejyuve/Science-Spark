@@ -198,20 +198,20 @@ export async function sendJoin(prev, formData) {
   const phone = phoneOf(formData.get("phone"));
   const email = emailOf(formData.get("email"));
   const rawLink = clean(formData.get("link"), 400);
-  const link = rawLink ? (/^https?:\/\/\S+\.\S+/i.test(rawLink) ? rawLink : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(rawLink) ? `https://${rawLink}` : null) : "";
+  const link = /^(https:\/\/)?docs\.google\.com\/\S+$/i.test(rawLink) ? rawLink.replace(/^(?!https:\/\/)/i, "https://") : null;
   if (title.length < 4) return { error: "Санал болгох сэдэв, ажлын гарчгаа бичнэ үү" };
   if (message.length < 40) return { error: "Бүтээлийнхээ агуулгыг товч бичнэ үү (40-өөс дээш тэмдэгт)" };
   if (name.length < 2) return { error: "Нэрээ бичнэ үү" };
   if (job.length < 2) return { error: "Мэргэжил, ажил эсвэл сургуулиа бичнэ үү" };
   if (!phone) return { error: "Утасны дугаараа 8 оронтойгоор бичнэ үү" };
   if (email === null) return { error: "Имэйл хаяг буруу байна" };
-  if (link === null) return { error: "Холбоос буруу байна. https://-ээр эхэлсэн хаяг оруулна уу" };
+  if (!link) return { error: "Бичвэрийнхээ засах эрхтэй Google Doc холбоосыг (https://docs.google.com/...) оруулна уу" };
   if (formData.get("agree") !== "on") return { error: "Сэтгүүлийн бичих дүрмийг зөвшөөрнө үү" };
   const [open] = await sql`SELECT COUNT(*)::int AS n FROM magazine_requests WHERE user_id = ${user.id} AND kind = 'join' AND status = 'new'`;
   if (open.n >= 3) return { error: "Танд хариу хүлээж буй 3 санал байна. Редакцын хариуг аваад дахин илгээнэ үү" };
   const [target] = await sql`SELECT id, number FROM magazine_issues WHERE status = 'soon' ORDER BY number, id LIMIT 1`;
   const [r] = await sql`INSERT INTO magazine_requests (user_id, issue_id, kind, section, rubric, title, name, job, org, phone, email, link, message)
-            VALUES (${user.id}, ${target?.id || null}, 'join', ${sec.key}, ${rubric}, ${title}, ${name}, ${job}, ${org || null}, ${phone}, ${email || null}, ${link || null}, ${message})
+            VALUES (${user.id}, ${target?.id || null}, 'join', ${sec.key}, ${rubric}, ${title}, ${name}, ${job}, ${org || null}, ${phone}, ${email || null}, ${link}, ${message})
             RETURNING id`;
   const note = `${sec.name} · ${rubric} · «${title}»`;
   for (const id of await joinEditorIds()) {

@@ -128,8 +128,9 @@ export default function Join({ theme = null, me = null, className = "mz-btn ghos
                 placeholder={s.key === "visual" ? "Ямар бүтээл, хэдэн зураг, хаана хэзээ авсан, ямар техникээр хийсэн зэргийг бичнэ үү" : "Юуны тухай, гол санаа юу вэ, хэдэн үг орчим, ямар эх сурвалжид тулгуурлах зэргийг бичнэ үү"} />
               <small className="mj-count">{v.message.length} / 3000</small>
             </label>
-            <label className="vd-f"><span>Бэлэн эх эсвэл өмнөх бүтээлийн холбоос <em>заавал биш</em></span>
-              <input name="link" className="vd-in" value={v.link} onChange={set("link")} maxLength={400} placeholder="Google Docs, Drive, портфолио, өмнө нийтлэгдсэн нийтлэлийн холбоос" />
+            <label className="vd-f"><span>Google Doc холбоос</span>
+              <input name="link" type="url" className="vd-in" value={v.link} onChange={set("link")} required maxLength={400} placeholder="https://docs.google.com/document/d/..." />
+              <small className="mj-hint">Та бичвэрийнхээ засах (edit) эрхтэй Google Doc холбоосыг тавина уу. Doc-доо бичвэрийн гарчиг, бичээчийн мэдээлэл (нэр, мэргэжил, хөрөг зураг), тохирох зургуудыг давхар хавсаргаарай.</small>
             </label>
             <div className="vd-opts">
               <label><span>Нэр</span><input value={me.name} readOnly className="vd-in mz-ro" /><input type="hidden" name="name" value={me.name} /></label>

@@ -13,7 +13,7 @@ import { joinAction } from "../actions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Сэтгүүлд оролцох саналууд · Science Spark", robots: { index: false } };
 
-const TABS = [["", "Шинэ"], ["accepted", "Хүлээн авсан"], ["done", "Нийтлэгдсэн"], ["declined", "Татгалзсан"]];
+const TABS = [["", "Шинэ"], ["accepted", "Хүлээн авсан"], ["declined", "Татгалзсан"]];
 
 // «Оролцох» саналууд: супер админ болон сэтгүүл эрхлэгч байгууллагын (Unread Media) удирдагч үзэж, хариулна.
 // mag_join мэдэгдэл энд нээгдэнэ.
