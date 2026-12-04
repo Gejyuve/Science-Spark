@@ -7,14 +7,16 @@ import { MN_CITIES } from "@/lib/profile";
 import { walletBalance, fmtMnt } from "@/lib/money";
 import { loadSettings } from "@/lib/settings";
 import OrderForm from "./[id]/order/OrderForm";
+import { joinTheme } from "@/lib/magazine";
 
 // Сэтгүүлийн биет хувь захиалах хэсэг (маркетын бүтээгдэхүүний хуудсанд): зочинд гишүүний давуу тал, хаяг, төлбөр.
 // back: алдаа гарвал буцах хуудас
 export default async function OrderSection({ user, issue, back, error, pre = false }) {
-  const [[prev], wallet, s] = await Promise.all([
+  const [[prev], wallet, s, theme] = await Promise.all([
     user ? sql`SELECT name, last_name, phone, phone2, city, district, khoroo, address, lat, lng FROM magazine_orders WHERE user_id = ${user.id} ORDER BY id DESC LIMIT 1` : [null],
     user ? walletBalance(user.id) : 0,
     loadSettings(),
+    joinTheme(),
   ]);
   const pct = Math.round(MEMBER_DISCOUNT * 100);
   return (
@@ -26,6 +28,7 @@ export default async function OrderSection({ user, issue, back, error, pre = fal
         back={back}
         readHref={issue.pages > 0 ? `/magazine/${issue.id}#read` : null}
         points={withCoords(s.pickupPoints || [])}
+        join={{ theme, me: user ? { name: displayName(user), email: user.email || "", phone: prev?.phone || "" } : null }}
         perks={user ? null : { pct, member: unitPrice(issue, true), spark: ORDER_SPARK }}
         price={unitPrice(issue, !!user)}
         member={!!user}

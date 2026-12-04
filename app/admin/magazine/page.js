@@ -11,6 +11,7 @@ import { phoneFmt } from "../../magazine/Bits";
 import { orderAction, requestAction, savePickup, updateUbcab } from "./actions";
 import { loadSettings } from "@/lib/settings";
 import NewIssue from "./NewIssue";
+import JoinCard from "../../magazine/join/Card";
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
@@ -180,7 +181,7 @@ async function Requests({ st }) {
       </nav>
       {rows.length === 0 ? <section className="adm-card"><p className="adm-empty">Хүсэлт алга.</p></section> : (
         <div className="mz-list">
-          {rows.map((r) => (
+          {rows.map((r) => r.kind === "join" ? <JoinCard key={r.id} r={r} action={requestAction} who={who(r)} /> : (
             <form key={r.id} action={requestAction} className="adm-card mz-order">
               <input type="hidden" name="rid" value={r.id} />
               <div className="mz-order-top">
