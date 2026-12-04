@@ -5153,3 +5153,5 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 @media (min-width: 721px) { .mk-online { max-width: calc(50% - 8px); } }
 .mz-adm-market { margin: 0 0 12px; }
 .mz-adm-market a { color: #00a89b; font-weight: 600; }
+/* Гишүүний хөнгөлөлтийн тэмдэг: маркетын картын баруун дээд буланд */
+.mk-disc { position: absolute; z-index: 9; right: 8px; top: 8px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #19c3a6, #0f8f84); color: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; box-shadow: 0 4px 12px rgba(15, 143, 132, .35); }

@@ -9,7 +9,7 @@ import { typesOf, PRODUCT_STATUS, fmtMnt } from "@/lib/market-shared";
 import Shell from "../components/Shell";
 import PageHero from "../components/PageHero";
 import MagMock from "./MagMock";
-import { memberPrice } from "@/lib/magazine-shared";
+import { memberPrice, MEMBER_DISCOUNT } from "@/lib/magazine-shared";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Маркет · Science Spark" };
@@ -54,7 +54,7 @@ export default async function MarketPage({ searchParams }) {
           <div className="mk-grid">
             {giftIssues.length > 0 && (
               <Link href="/market/gift" className="mk-card gift">
-                <span className="mk-card-img mock"><MagMock issues={giftIssues} /><em className="mk-tag">Бэлэг</em></span>
+                <span className="mk-card-img mock"><MagMock issues={giftIssues} /><em className="mk-tag">Бэлэг</em>{user && <em className="mk-disc">−{Math.round(MEMBER_DISCOUNT * 100)}%</em>}</span>
                 <span className="mk-card-body">
                   <b>Сэтгүүл бэлэглэх</b>
                   <strong>{fmtMnt(giftFrom)}-өөс</strong>
@@ -66,17 +66,21 @@ export default async function MarketPage({ searchParams }) {
             {rows.map((p) => {
               // Сэтгүүлийн дугаар: картын доор «Захиалах» (дууссан бол урьдчилсан захиалга) ба «Унших» товч
               const mag = !mine && p.kind === "item" && p.issue_id && p.issues?.length === 1;
+              // Нэвтэрсэн гишүүнд сэтгүүлийн дугаар, багцын картын баруун дээд буланд ногоон «−10%»
+              const disc = !!(p.price && user && !mine && p.magazine && ["item", "bundle"].includes(p.kind));
+              const badge = disc ? <em className="mk-disc">−{Math.round(MEMBER_DISCOUNT * 100)}%</em> : null;
               const inner = (<>
-                {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} /><em className="mk-tag">Сэтгүүл</em></span> : (
+                {p.issues?.length ? <span className="mk-card-img mock"><MagMock issues={p.issues} /><em className="mk-tag">Сэтгүүл</em>{badge}</span> : (
                   <span className={"mk-card-img" + (p.kind === "bundle" && p.images.length > 1 ? " grid" : "") + (p.issue_id || p.kind === "bundle" ? " cover" : "")}>
                   {(p.kind === "bundle" ? p.images.slice(0, 4) : p.images.slice(0, 1)).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
                   {!p.images.length && p.kind === "membership" && <span className="mk-ph">{p.months || 12} сар</span>}
                   {p.kind === "bundle" && <em className="mk-tag">Багц</em>}
+                  {badge}
                 </span>)}
                 <span className="mk-card-body">
                   <b>{p.title || "Нэргүй"}</b>
                   {/* Сэтгүүлийн дугаар, багц: нэвтэрсэн гишүүнд 10% хөнгөлөлттэй үнэ, анхны үнийг зураастай */}
-                  {p.price && user && !mine && p.magazine && ["item", "bundle"].includes(p.kind)
+                  {disc
                     ? <strong>{fmtMnt(memberPrice(p.price, true))} <s className="mk-was">{fmtMnt(p.price)}</s></strong>
                     : <strong>{p.price ? fmtMnt(p.price) : "—"}</strong>}
                   {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : (
