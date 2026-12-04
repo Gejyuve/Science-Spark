@@ -54,7 +54,7 @@ export default async function MarketPage({ searchParams }) {
           <div className="mk-grid">
             {giftIssues.length > 0 && (
               <Link href="/market/gift" className="mk-card gift">
-                <span className="mk-card-img mock"><MagMock issues={giftIssues} /><em className="mk-tag">Бэлэг</em>{user && <em className="mk-disc">−{Math.round(MEMBER_DISCOUNT * 100)}%</em>}</span>
+                <span className="mk-card-img mk-gift-img"><img src="/magazine/gift-bundle.webp" alt="Улаан туузаар боосон «Гэж Юу Вэ?» сэтгүүлүүд" loading="lazy" /><em className="mk-tag">Бэлэг</em>{user && <em className="mk-disc">−{Math.round(MEMBER_DISCOUNT * 100)}%</em>}</span>
                 <span className="mk-card-body">
                   <b>Сэтгүүл бэлэглэх</b>
                   <strong>{fmtMnt(giftFrom)}-өөс</strong>
