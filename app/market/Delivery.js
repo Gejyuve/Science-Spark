@@ -12,8 +12,8 @@ export default function Delivery({ tariff = {}, weight }) {
   return (
     <div className="mk-mp">
       <div className="mk-mp-head">
-        <img className="mk-mp-logo" src="/icons/ubcab.png" width={40} height={40} alt="UBCab" />
-        <span><b>UBCab хүргэлт</b><small>Хот дотор болон орон нутагт хүргэнэ</small></span>
+        <img className="mk-mp-logo" src="/icons/ubcab.png" width={40} height={40} alt="UBCab Express" />
+        <span><b>UBCab Express хүргэлт</b><small>Хот дотор болон орон нутагт хүргэнэ</small></span>
       </div>
       <dl className="mk-mp-rows">
         {row("Улаанбаатарт", true)}

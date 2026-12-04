@@ -45,10 +45,10 @@ export default async function MagazinePay({ params, searchParams }) {
               ? "Энэ нэхэмжлэх үүсээгүй эсвэл цуцлагдсан байна. Дахин захиална уу."
               : d.pre
                 ? `Энэ дугаар одоогоор дууссан тул урьдчилсан захиалга болно. ${PREORDER_NOTE}`
-                : "Төлбөр ормогц захиалга тэр дор нь баталгаажиж UBCab-ийн хүргэлтэд бүртгэгдэнэ."}
+                : "Төлбөр ормогц захиалга тэр дор нь баталгаажиж UBCab Express-ийн хүргэлтэд бүртгэгдэнэ."}
         </p>
         {c.status === "pending" && (
-          <p className="mz-total"><span>{d.qty} × {fmtMnt(d.unit)}{d.fee > 0 ? ` + UBCab хүргэлт ${fmtMnt(d.fee)}` : ""}</span><b>{fmtMnt(c.amount)}</b></p>
+          <p className="mz-total"><span>{d.qty} × {fmtMnt(d.unit)}{d.fee > 0 ? ` + UBCab Express хүргэлт ${fmtMnt(d.fee)}` : ""}</span><b>{fmtMnt(c.amount)}</b></p>
         )}
         {c.status === "pending" && c.qpay && <QpayBox code={c.code} qpay={c.qpay} statusUrl="/api/magazine/checkout" />}
         {c.status === "pending" && mine && (
@@ -74,7 +74,7 @@ export default async function MagazinePay({ params, searchParams }) {
         </div>
         {guest && (
           <p className="och-note info">
-            Энэ хуудасны холбоосыг хадгалаарай: захиалгынхаа явцыг эндээс харна. UBCab-ийн хүргэгч {d.phone}{d.phone2 ? ` эсвэл ${d.phone2}` : ""} дугаар руу залгаж хүргэнэ.
+            Энэ хуудасны холбоосыг хадгалаарай: захиалгынхаа явцыг эндээс харна. UBCab Express-ийн хүргэгч {d.phone}{d.phone2 ? ` эсвэл ${d.phone2}` : ""} дугаар руу залгаж хүргэнэ.
           </p>
         )}
         {guest && !user && (

@@ -161,7 +161,7 @@ function Setup({ s, reqs }) {
       )}
       <form action={saveMarketSetup} className="adm-card adm-set">
         <div className="adm-card-head"><b>Ангилал</b></div>
-        <p className="adm-muted small">Шинэ ангиллыг хоосон мөрөнд бичиж нэмнэ. Нэрийг арилгавал ангилал устна. Маркетын шүүлтүүрт бүтээгдэхүүнтэй ангилал л харагдана. Хүргэлтгүй ангиллын бүтээгдэхүүнд UBCab хүргэлт шаардахгүй.</p>
+        <p className="adm-muted small">Шинэ ангиллыг хоосон мөрөнд бичиж нэмнэ. Нэрийг арилгавал ангилал устна. Маркетын шүүлтүүрт бүтээгдэхүүнтэй ангилал л харагдана. Хүргэлтгүй ангиллын бүтээгдэхүүнд UBCab Express хүргэлт шаардахгүй.</p>
         <div className="mka-types">
           {rows.map((t, i) => (
             <div key={i} className="mka-type">
