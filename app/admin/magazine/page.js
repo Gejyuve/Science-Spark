@@ -104,7 +104,7 @@ async function Orders({ st }) {
     <>
       <p className={"adm-flash " + (courierOn() ? "ok" : "warn")}>
         {courierOn()
-          ? `UBCab холбогдсон${ubcabTest() ? " (туршилтын сервер)" : ""}: захиалга бүр төлөгдмөгц UBCab руу бүртгэгдэж, хүргэлтийн явц энд шинэчлэгдэнэ.`
+          ? `UBCab Express холбогдсон${ubcabTest() ? " (туршилтын сервер)" : ""}: захиалга бүр төлөгдмөгц UBCab Express рүү бүртгэгдэж, хүргэлтийн явц энд шинэчлэгдэнэ.`
           : <>UBCab холбогдоогүй тул захиалга энд л ирнэ, танд мэдэгдэл очно. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулж холбоно (Сэтгүүл &gt; Хүргэлт).</>}
       </p>
       <nav className="vd-tabs" aria-label="Захиалгын төлөв">
@@ -112,7 +112,7 @@ async function Orders({ st }) {
       </nav>
       {pre.length > 0 && (
         <section className="adm-card">
-          <p className="adm-muted">Дууссан дугаарын урьдчилсан захиалга. Дугаар дахин хэвлэгдэж ирмэгц хүргэлтэд гаргана: захиалга «Хүргэх» рүү шилжиж, UBCab руу бүртгэгдэн, захиалагчид мэдэгдэл очно.</p>
+          <p className="adm-muted">Дууссан дугаарын урьдчилсан захиалга. Дугаар дахин хэвлэгдэж ирмэгц хүргэлтэд гаргана: захиалга «Хүргэх» рүү шилжиж, UBCab Express рүү бүртгэгдэн, захиалагчид мэдэгдэл очно.</p>
           <div className="mz-order-acts">
             {pre.map((g) => (
               <form key={g.id} action={orderAction}>
@@ -139,16 +139,16 @@ async function Orders({ st }) {
                 <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? ` · ${o.addr_label}` : ""}
                   {o.lat != null && <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noopener">Газрын зураг</a>}</span>
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
-                {(o.courier_status || o.courier_ref) && <span><small>UBCab</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
+                {(o.courier_status || o.courier_ref) && <span><small>UBCab Express</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
               {/* Хүргэлтийн төлвийг бүхэлд нь UBCab мэдээлнэ. Зөвхөн UBCab руу бүртгэж чадаагүй үед дахин илгээх товч гарна. */}
               {o.status === "preorder" && <div className="mz-order-acts"><button className="adm-btn" name="act" value="release">Хүргэлтэд гаргах</button></div>}
               {courierOn() && o.courier_status && o.courier_status !== "sent" && ["paid", "sent", "failed"].includes(o.status) && (
-                <div className="mz-order-acts"><button className="adm-btn" name="act" value="courier">UBCab руу дахин илгээх</button></div>
+                <div className="mz-order-acts"><button className="adm-btn" name="act" value="courier">UBCab Express рүү дахин илгээх</button></div>
               )}
               <details className="mz-order-del">
                 <summary>Устгах</summary>
-                <p className="adm-muted small">Туршилтын захиалгыг бүр мөсөн устгана. Түүний мөнгөний бичилт (төлбөр, буцаалт, шимтгэл) хамт устна. UBCab-д бүртгэгдсэн бол тэндээс тусад нь цуцлана.</p>
+                <p className="adm-muted small">Туршилтын захиалгыг бүр мөсөн устгана. Түүний мөнгөний бичилт (төлбөр, буцаалт, шимтгэл) хамт устна. UBCab Express-т бүртгэгдсэн бол тэндээс тусад нь цуцлана.</p>
                 <input type="hidden" name="st" value={st || ""} />
                 <label><input type="checkbox" name="sure" /> Туршилтын захиалга</label>
                 <button className="adm-btn danger" name="act" value="delete">Бүр мөсөн устгах</button>
@@ -232,13 +232,13 @@ async function Delivery() {
   const s = await loadSettings();
   return (
     <form action={updateUbcab} className="adm-card adm-set" id="ubcab">
-      <div className="adm-card-head"><b>UBCab хүргэлт</b></div>
-      <p className="adm-muted small">Маркет болон сэтгүүлийн биет хувийн хүргэлтийн үнийг UBCab-тай тохирсон тарифаар бөглөнө. Хоосон бол худалдан авагчид «тарифаар» гэж харагдана.</p>
+      <div className="adm-card-head"><b>UBCab Express хүргэлт</b></div>
+      <p className="adm-muted small">Маркет болон сэтгүүлийн биет хувийн хүргэлтийн үнийг UBCab Express-тэй тохирсон тарифаар бөглөнө. Хоосон бол худалдан авагчид «тарифаар» гэж харагдана.</p>
       <dl className="adm-ubcab">
         <div><dt>Захиалга илгээх</dt><dd>{ubcabOn() ? <>Холбогдсон{ubcabTest() ? " · туршилтын сервер" : ""}</> : <>Холбогдоогүй. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулна уу</>}</dd></div>
         <div><dt>Сервер</dt><dd><code>{apiUrl()}</code></dd></div>
         <div><dt>Төлөв хүлээн авах</dt><dd>{webhookOn() ? "Тохируулсан" : <>Тохируулаагүй. Vercel-д <code>UBCAB_WEBHOOK_SECRET</code> оруулна уу</>}</dd></div>
-        <div><dt>UBCab-д өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code> · толгой <code>{WEBHOOK_HEADER}</code></dd></div>
+        <div><dt>UBCab Express-т өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code> · толгой <code>{WEBHOOK_HEADER}</code></dd></div>
         <div><dt>Хаягийн API</dt><dd>{addressOn() ? "Холбогдсон" : "Холбогдоогүй (заавал биш)"}</dd></div>
       </dl>
       <div className="adm-co-grid">

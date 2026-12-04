@@ -199,7 +199,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
               ))}
             </div>
             <Err e={errors.size} />
-            <p className="mc-note">Бараа UBCab-ийн агуулахад байрлана. Захиалга орж ирэхэд хүлээн авагчийн хаягийг UBCab-ийн хүргэлтийн системд автоматаар бүртгэж, шууд хүргэлтэд гаргана.</p>
+            <p className="mc-note">Бараа UBCab Express-ийн агуулахад байрлана. Захиалга орж ирэхэд хүлээн авагчийн хаягийг UBCab Express-ийн хүргэлтийн системд автоматаар бүртгэж, шууд хүргэлтэд гаргана.</p>
           </div>
         )}
       </section>

@@ -31,7 +31,7 @@ export default async function OrderPage({ params, searchParams }) {
           <div className="mz-info">
             <Link href={`/magazine/${issue.id}`} className="mz-crumb">№{issue.number} дугаар</Link>
             <h1>Биет хувь захиалах</h1>
-            <p className="mz-meta">{issue.title} · нэг хувь {user ? <><s>{fmtMnt(issue.print_price)}</s> {fmtMnt(unit)}</> : fmtMnt(issue.print_price)} · UBCab хүргэлт</p>
+            <p className="mz-meta">{issue.title} · нэг хувь {user ? <><s>{fmtMnt(issue.print_price)}</s> {fmtMnt(unit)}</> : fmtMnt(issue.print_price)} · UBCab Express хүргэлт</p>
           </div>
         </section>
         <OrderSection user={user} issue={issue} error={sp.error} />

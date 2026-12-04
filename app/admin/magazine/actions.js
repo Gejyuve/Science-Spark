@@ -162,12 +162,12 @@ export async function orderAction(formData) {
     refresh();
     back(`${path}&st=preorder`, n ? "ok" : "error", n ? `${n} урьдчилсан захиалгыг хүргэлтэд гаргалаа` : "Урьдчилсан захиалга олдсонгүй");
   }
-  if (act !== "courier") back(path, "error", "Хүргэлтийн төлвийг UBCab мэдээлнэ");
+  if (act !== "courier") back(path, "error", "Хүргэлтийн төлвийг UBCab Express мэдээлнэ");
   const [o] = await sql`SELECT id FROM magazine_orders WHERE id = ${id}`;
   if (!o) back(path, "error", "Захиалга олдсонгүй");
   const s = await sendToCourier(id);
   refresh();
-  back(path, s === "sent" ? "ok" : "error", s === "sent" ? "UBCab руу илгээлээ" : s ? `UBCab хүлээж авсангүй (${s.replace(/^failed: ?/, "")}). Хаягийг шалгаад дахин оролдоно уу` : "UBCab холбогдоогүй эсвэл захиалга хаагдсан байна");
+  back(path, s === "sent" ? "ok" : "error", s === "sent" ? "UBCab Express рүү илгээлээ" : s ? `UBCab Express хүлээж авсангүй (${s.replace(/^failed: ?/, "")}). Хаягийг шалгаад дахин оролдоно уу` : "UBCab Express холбогдоогүй эсвэл захиалга хаагдсан байна");
 }
 
 // Байршуулах хүсэлтийн хариу: хүлээн авах, татгалзах, нийтлэгдсэн гэж тэмдэглэх
@@ -218,7 +218,7 @@ export async function updateUbcab(f) {
   const { mongolPost, ...rest } = prev;
   await saveSettings({ ...rest, ubcab });
   const changed = JSON.stringify(prev.ubcab || {}) !== JSON.stringify(ubcab);
-  if (changed) await audit({ actorId: me.id, category: "settings", action: "UBCab хүргэлтийн тариф өөрчилсөн" });
+  if (changed) await audit({ actorId: me.id, category: "settings", action: "UBCab Express хүргэлтийн тариф өөрчилсөн" });
   revalidatePath("/", "layout");
-  back("/admin/magazine?tab=delivery", "ok", changed ? "UBCab хүргэлтийн тариф хадгалагдлаа" : "Өөрчлөлт алга");
+  back("/admin/magazine?tab=delivery", "ok", changed ? "UBCab Express хүргэлтийн тариф хадгалагдлаа" : "Өөрчлөлт алга");
 }
