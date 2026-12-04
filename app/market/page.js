@@ -92,12 +92,21 @@ export default async function MarketPage({ searchParams }) {
                 </span>
               </>);
               const href = mine ? `/market/${p.id}/edit` : `/market/${p.id}`;
+              // Сэтгүүлийн багц: «Захиалах» (аль нэг дугаар дууссан бол «Урьдчилан захиалах»)
+              const magBundle = !mine && p.magazine && p.kind === "bundle" && p.price > 0;
+              const out = p.stockLeft !== null && p.stockLeft < 1;
+              if (magBundle) return (
+                <div key={p.id} className="mk-card has-acts">
+                  <Link href={href} className="mk-card-main">{inner}</Link>
+                  <span className="mk-card-acts"><Link href={`${href}#order`} className="mc-btn">{out ? "Урьдчилан захиалах" : "Захиалах"}</Link></span>
+                </div>
+              );
               if (!mag) return <Link key={p.id} href={href} className="mk-card">{inner}</Link>;
               return (
                 <div key={p.id} className="mk-card has-acts">
                   <Link href={href} className="mk-card-main">{inner}</Link>
                   <span className="mk-card-acts">
-                    <Link href={`${href}#order`} className="mc-btn">Захиалах</Link>
+                    <Link href={`${href}#order`} className="mc-btn">{out ? "Урьдчилан захиалах" : "Захиалах"}</Link>
                     <Link href={`/magazine/${p.issue_id}#read`} className="mc-btn ghost">Унших</Link>
                   </span>
                 </div>

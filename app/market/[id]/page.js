@@ -10,7 +10,7 @@ import Shell from "../../components/Shell";
 import Delivery from "../Delivery";
 import Gallery from "../Gallery";
 import MagMock from "../MagMock";
-import { getIssue } from "@/lib/magazine";
+import { getIssue, giftBundle } from "@/lib/magazine";
 import { unitPrice, memberPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
 import { ClubPerson } from "../../components/ClubBits";
@@ -54,7 +54,11 @@ export default async function ProductPage({ params, searchParams }) {
   const issue = magItem ? await getIssue(p.issue_id, user) : null;
   // Дууссан дугаарыг урьдчилан захиална (хэвлэгдмэгц хүргэнэ)
   const canOrder = issue?.status === "published" && issue.print_price > 0 && p.status === "published";
-  const pre = canOrder && soldOut;
+  // Сэтгүүлийн бүх дугаарын багц: захиалгын маягттай; аль нэг дугаар дууссан бол урьдчилсан захиалга
+  const gb = p.magazine && p.kind === "bundle" && p.status === "published" ? await giftBundle() : null;
+  const bundleOrder = gb && gb.id === p.id ? gb : null;
+  const bundleIssue = bundleOrder ? await getIssue(bundleOrder.issueIds[0], user) : null;
+  const pre = (canOrder || !!bundleIssue) && soldOut;
   const desc = p.description || issue?.body;
 
   // Сэтгүүлийн багцад ч гишүүнд 10% хөнгөлөлт (төлбөрт ч мөн адил тооцогддог)
@@ -83,7 +87,7 @@ export default async function ProductPage({ params, searchParams }) {
             <p className={"mk-stock" + (soldOut ? " out" : "")}>{pre ? "Дууссан · урьдчилсан захиалга авч байна" : soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
             {pre && <p className="mk-pre">📦 {PREORDER_NOTE}</p>}
             {!canOrder && issue?.pages > 0 && <Link href={`/magazine/${issue.id}#read`} className="mc-btn mk-cta ghost mk-read">Онлайнаар унших</Link>}
-            {!issue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
+            {!issue && !bundleIssue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}
             <Seller p={p} user={user} org={org} follows={follows} />
           </section>
         </div>
@@ -100,6 +104,7 @@ export default async function ProductPage({ params, searchParams }) {
         )}
 
         {canOrder && <OrderSection user={user} issue={issue} back={`/market/${p.id}`} error={sp.error} pre={pre} />}
+        {bundleIssue && <OrderSection user={user} issue={bundleIssue} bundle={bundleOrder} back={`/market/${p.id}`} error={sp.error} pre={pre} />}
         {post ? <Delivery tariff={s.ubcab || {}} weight={d.weight} /> : <div className="mk-digital"><b>Хүргэлт шаардлагагүй</b><span>Сайтаас болон и-мэйлээр хүлээн авна.</span></div>}
       </div>
     </Shell>

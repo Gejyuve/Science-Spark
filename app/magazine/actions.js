@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, displayName, realUser } from "@/lib/auth";
-import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, joinEditorIds, canReviewJoin, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish, issueSoldOut } from "@/lib/magazine";
+import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, joinEditorIds, canReviewJoin, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish, issueSoldOut, anySoldOut } from "@/lib/magazine";
 import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import { loadSettings } from "@/lib/settings";
 import { inMongolia } from "@/lib/geo";
@@ -114,8 +114,9 @@ export async function orderPrint(formData) {
   if (!user && !directPayOn()) go(path, "error", "QPay-ээр төлөх боломж түр алга байна. Удахгүй дахин оролдоорой");
   // UBCab-ийн хаягийн API холбогдсон бол цэгээс хаягийн нэр, шуудангийн кодыг авна (алдаа гарвал алгасна)
   const ua = await reverseAddress(pt.lat, pt.lng);
-  // Дууссан дугаар (маркетын үлдэгдэл 0): урьдчилсан захиалга болно, дахин хэвлэгдмэгц хүргэнэ
-  const pre = !bundle && (await issueSoldOut(issue.id));
+  // Дууссан дугаар (маркетын үлдэгдэл 0): урьдчилсан захиалга болно, дахин хэвлэгдмэгц хүргэнэ.
+  // Багц: аль нэг дугаар нь дууссан бол бүхэлдээ урьдчилсан захиалга (хэвлэгдмэгц бүх дугаарыг хамт илгээнэ)
+  const pre = bundle ? await anySoldOut(bundle.issueIds) : await issueSoldOut(issue.id);
   const o = {
     qty, unit, fee, name, lastName, phone, phone2, city, district: district || null, khoroo, address, note: note || null,
     giftTo: giftTo || null, giftNote: giftNote || null, wishId: wish?.id || null,

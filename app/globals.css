@@ -5220,3 +5220,5 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
   .mj-why, .mj-secs, .mj-rubs { grid-template-columns: 1fr; }
   .mj-hero h2, .mj-tab h2 { font-size: 20px; }
 }
+/* «Урьдчилан захиалах» нэг мөрөнд багтана */
+.mk-card-acts .mc-btn { white-space: nowrap; padding: 0 6px; letter-spacing: -.01em; }
