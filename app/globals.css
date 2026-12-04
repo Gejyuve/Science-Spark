@@ -5155,3 +5155,68 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .mz-adm-market a { color: #00a89b; font-weight: 600; }
 /* Гишүүний хөнгөлөлтийн тэмдэг: маркетын картын баруун дээд буланд */
 .mk-disc { position: absolute; z-index: 9; right: 8px; top: 8px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #19c3a6, #0f8f84); color: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; box-shadow: 0 4px 12px rgba(15, 143, 132, .35); }
+/* «Оролцох»: сэтгүүлийн дараагийн дугаарт хувь нэмэр оруулах цонх (app/magazine/Join.js) */
+.mj-modal { position: relative; max-width: 720px; display: flex; flex-direction: column; gap: 16px; }
+.mj-x { position: absolute; top: 14px; right: 16px; border: 0; background: none; font-size: 28px; line-height: 1; color: var(--muted); cursor: pointer; }
+.mj-hero h2, .mj-tab h2, .mj-done h2 { margin: 0 32px 8px 0; color: var(--ink); font-size: 22px; line-height: 1.25; }
+.mj-hero p { margin: 0 0 8px; color: var(--text); font-size: 14.5px; line-height: 1.6; }
+.mj-why { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mj-why li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.5; color: var(--text); }
+.mj-why b { color: var(--ink); font-size: 13.5px; }
+.mj-theme { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--teal-bg); color: var(--text); font-size: 13.5px; line-height: 1.5; }
+.mj-theme b { color: var(--ink); }
+.mj-h3 { margin: 4px 0 0; color: var(--ink); font-size: 16px; }
+.mj-secs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mj-sec { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 14px 18px; border: 1px solid var(--border); border-left: 5px solid var(--mj); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.mj-sec:hover, .mj-sec:focus-visible { border-color: var(--mj); box-shadow: 0 6px 18px rgba(15, 42, 51, .1); transform: translateY(-1px); }
+.mj-sec b { color: var(--mji, var(--mj)); font-size: 16px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; }
+.mj-sec span { font-size: 13px; line-height: 1.5; }
+.mj-sec small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.mj-fine { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.mj-fine a { color: var(--teal); }
+.mj-back { align-self: flex-start; margin-right: 40px; padding: 0; border: 0; background: none; color: var(--teal); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.mj-tab { padding: 4px 0 4px 16px; border-left: 6px solid var(--mj); }
+.mj-tab h2 { color: var(--mji, var(--mj)); font-size: 24px; font-weight: 800; text-transform: uppercase; letter-spacing: .01em; }
+.mj-tab p { margin: 0; color: var(--text); font-size: 14px; line-height: 1.6; }
+.mj-form { display: flex; flex-direction: column; gap: 14px; }
+.mj-rubs { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.mj-rubs legend { margin-bottom: 8px; padding: 0; color: var(--ink); font-size: 14px; font-weight: 700; }
+.mj-rub { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 10px 36px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; font-size: 12.5px; line-height: 1.45; color: var(--text); transition: border-color .15s, background .15s; }
+.mj-rub input { position: absolute; left: 12px; top: 12px; margin: 0; accent-color: var(--mj); }
+.mj-rub b { color: var(--ink); font-size: 13.5px; }
+.mj-rub small { color: var(--muted); font-size: 11.5px; font-style: italic; }
+.mj-rub:hover { border-color: var(--mj); }
+.mj-rub.on { border-color: var(--mj); box-shadow: inset 0 0 0 1px var(--mj); background: color-mix(in srgb, var(--mj) 7%, var(--surface)); }
+.mj-guide { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.55; color: var(--text); }
+.mj-guide b { color: var(--ink); font-size: 13.5px; }
+.mj-guide p, .mj-guide ul { margin: 4px 0 0; }
+.mj-guide ul { padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.mj-guide summary { color: var(--ink); font-weight: 700; cursor: pointer; }
+.mj-form .vd-opts label:not(.adm-check) { flex: 1 1 190px; }
+.mj-form label em { color: var(--muted); font-weight: 400; font-style: normal; font-size: 11.5px; }
+.mj-hint { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+.mj-count { align-self: flex-end; color: var(--muted); font-size: 11.5px; }
+.mj-agree { display: flex; align-items: flex-start; gap: 10px; color: var(--text); font-size: 13px; line-height: 1.5; cursor: pointer; }
+.mj-agree input { margin-top: 3px; accent-color: var(--teal); }
+.mj-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.mj-login { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 14px; }
+.mj-login p { margin: 0; color: var(--text); font-size: 13.5px; }
+.mj-done { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0 4px; text-align: center; }
+.mj-done h2 { margin: 0; }
+.mj-done p { margin: 0; max-width: 460px; color: var(--text); font-size: 14.5px; line-height: 1.6; }
+.mj-done .mj-foot { justify-content: center; margin-top: 6px; }
+/* Редакцын хариулах карт, /magazine/join */
+.mj-card { border-left: 4px solid var(--mj); }
+.mj-pill { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--mj) 14%, transparent); color: var(--mji, var(--mj)); font-size: 12px; font-weight: 700; }
+.mj-title { color: var(--ink); font-size: 15px; }
+.mj-card .mz-order-top small a { color: var(--teal); text-decoration: none; }
+.mj-filter { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; margin: 0; }
+.mj-filter a { display: inline-block; width: auto; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 13px; text-decoration: none; }
+.mj-filter a.on { border-color: var(--mj, var(--teal)); color: var(--mji, var(--mj, var(--teal))); font-weight: 700; }
+/* Харанхуй горимд тод өнгө хангалттай ялгарна */
+:root[data-theme="dark"] .mj-modal, :root[data-theme="dark"] .mj-card, :root[data-theme="dark"] .mj-filter { --mji: var(--mj); }
+:root[data-theme="dark"] .mj-modal *, :root[data-theme="dark"] .mj-card *, :root[data-theme="dark"] .mj-filter * { --mji: var(--mj); }
+@media (max-width: 720px) {
+  .mj-why, .mj-secs, .mj-rubs { grid-template-columns: 1fr; }
+  .mj-hero h2, .mj-tab h2 { font-size: 20px; }
+}

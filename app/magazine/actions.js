@@ -3,14 +3,16 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
-import { getUser, displayName } from "@/lib/auth";
-import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish, issueSoldOut } from "@/lib/magazine";
+import { getUser, displayName, realUser } from "@/lib/auth";
+import { canSeeMagazine, getIssue, hasIssueAccess, payIssue, notifySupers, joinEditorIds, canReviewJoin, courierOn, createCheckout, directPayOn, getCheckout, payCheckoutWallet, giftBundle, getWish, issueSoldOut } from "@/lib/magazine";
 import { REQUEST_KIND, BANNER_SIZES, MAX_ORDER_QTY, UB_DISTRICTS, AIMAG_CENTERS, magDeliveryFee, unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import { loadSettings } from "@/lib/settings";
 import { inMongolia } from "@/lib/geo";
 import { reverseAddress } from "@/lib/ubcab";
 import { MN_CITIES } from "@/lib/profile";
 import { walletBalance, fmtMnt } from "@/lib/money";
+import { JOIN_SECTION } from "@/lib/magazine-join";
+import { notify } from "@/lib/notify";
 import { currentPeriod } from "@/lib/spark";
 
 const clean = (v, n) => String(v || "").trim().replace(/\s+/g, " ").slice(0, n);
@@ -177,4 +179,66 @@ export async function sendRequest(formData) {
   await notifySupers({ kind: "mag_req", actorId: user.id, note: `${REQUEST_KIND[kind]}${target ? ` · №${target.number}` : ""} · ${org || name || displayName(user)}`, magId: target?.id || null });
   revalidatePath("/magazine/request");
   go("/magazine/request", "ok", "Хүсэлтийг тань хүлээн авлаа. Редакц шийдвэрлээд танд мэдэгдэнэ", "#mine");
+}
+
+// «Оролцох»: дараагийн дугаарт хувь нэмэр оруулах хүсэлт (нээгдэх цонхноос). Хариуг цонхондоо харуулна.
+export async function sendJoin(prev, formData) {
+  const user = await getUser();
+  if (!user) return { error: "Хүсэлт илгээхийн тулд нэвтэрнэ үү" };
+  await ensureSchema();
+  if (user.restricted_at) return { error: "Таны эрх хязгаарлагдсан байна" };
+  const sec = JOIN_SECTION[formData.get("section")];
+  if (!sec) return { error: "Оролцох буланг сонгоно уу" };
+  const rubric = sec.rubrics.map((r) => r[0]).includes(formData.get("rubric")) ? formData.get("rubric") : "Бусад";
+  const title = clean(formData.get("title"), 160);
+  const message = text(formData.get("message"), 3000);
+  const name = clean(formData.get("name"), 80);
+  const job = clean(formData.get("job"), 120);
+  const org = clean(formData.get("org"), 120);
+  const phone = phoneOf(formData.get("phone"));
+  const email = emailOf(formData.get("email"));
+  const rawLink = clean(formData.get("link"), 400);
+  const link = /^(https:\/\/)?docs\.google\.com\/\S+$/i.test(rawLink) ? rawLink.replace(/^(?!https:\/\/)/i, "https://") : null;
+  if (title.length < 4) return { error: "Санал болгох сэдэв, ажлын гарчгаа бичнэ үү" };
+  if (message.length < 40) return { error: "Бүтээлийнхээ агуулгыг товч бичнэ үү (40-өөс дээш тэмдэгт)" };
+  if (name.length < 2) return { error: "Нэрээ бичнэ үү" };
+  if (job.length < 2) return { error: "Мэргэжил, ажил эсвэл сургуулиа бичнэ үү" };
+  if (!phone) return { error: "Утасны дугаараа 8 оронтойгоор бичнэ үү" };
+  if (email === null) return { error: "Имэйл хаяг буруу байна" };
+  if (!link) return { error: "Бичвэрийнхээ засах эрхтэй Google Doc холбоосыг (https://docs.google.com/...) оруулна уу" };
+  if (formData.get("agree") !== "on") return { error: "Сэтгүүлийн бичих дүрмийг зөвшөөрнө үү" };
+  const [open] = await sql`SELECT COUNT(*)::int AS n FROM magazine_requests WHERE user_id = ${user.id} AND kind = 'join' AND status = 'new'`;
+  if (open.n >= 3) return { error: "Танд хариу хүлээж буй 3 санал байна. Редакцын хариуг аваад дахин илгээнэ үү" };
+  const [target] = await sql`SELECT id, number FROM magazine_issues WHERE status = 'soon' ORDER BY number, id LIMIT 1`;
+  const [r] = await sql`INSERT INTO magazine_requests (user_id, issue_id, kind, section, rubric, title, name, job, org, phone, email, link, message)
+            VALUES (${user.id}, ${target?.id || null}, 'join', ${sec.key}, ${rubric}, ${title}, ${name}, ${job}, ${org || null}, ${phone}, ${email || null}, ${link}, ${message})
+            RETURNING id`;
+  const note = `${sec.name} · ${rubric} · «${title}»`;
+  for (const id of await joinEditorIds()) {
+    if (id !== user.id) await notify({ userId: id, kind: "mag_join", actorId: user.id, note, magId: target?.id || null });
+  }
+  revalidatePath("/magazine/request");
+  revalidatePath("/magazine/join");
+  return { ok: true, id: r.id, section: sec.name };
+}
+
+// Оролцох хүсэлтэд хариулах: супер админ эсвэл сэтгүүл эрхлэгч байгууллагын удирдагч
+export async function joinAction(formData) {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  if (!(await canReviewJoin(user))) redirect("/");
+  const me = realUser(user);
+  const id = Number(formData.get("rid"));
+  const next = { accept: "accepted", decline: "declined", done: "done" }[String(formData.get("act"))];
+  const reply = text(formData.get("reply"), 1000) || null;
+  const st = String(formData.get("st") || "");
+  const path = `/magazine/join${st ? `?st=${st}` : ""}`;
+  if (!next) go(path, "error", "Үйлдэл буруу");
+  const [r] = await sql`UPDATE magazine_requests SET status = ${next}, reply = COALESCE(${reply}, reply), updated_at = now()
+                        WHERE id = ${id} AND kind = 'join' AND status <> ${next} RETURNING user_id, issue_id`;
+  if (!r) go(path, "error", "Санал олдсонгүй эсвэл аль хэдийн шийдсэн");
+  if (r.user_id) await notify({ userId: r.user_id, kind: next === "accepted" ? "mag_req_ok" : next === "declined" ? "mag_req_no" : "mag_req_done", actorId: me.id, note: reply, magId: r.issue_id });
+  revalidatePath("/magazine/join");
+  revalidatePath("/admin/magazine", "layout");
+  go(path, "ok", "Хариуг илгээлээ");
 }

@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser, realUser } from "@/lib/auth";
+import { getUser, realUser, displayName } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
-import { canSeeMagazine, getIssue, hasIssueAccess, freePages } from "@/lib/magazine";
+import { canSeeMagazine, getIssue, hasIssueAccess, freePages, joinTheme } from "@/lib/magazine";
 import { walletBalance, fmtMnt } from "@/lib/money";
 import Shell from "../../components/Shell";
 import Reader from "../Reader";
 import { IssueMock } from "../Bits";
 import { unlockIssue } from "../actions";
 import Spark from "../../components/Spark";
+import Join from "../Join";
 
 export const dynamic = "force-dynamic";
 
@@ -71,9 +72,10 @@ export default async function IssuePage({ params, searchParams }) {
   const issue = await getIssue(id, user);
   if (!issue) notFound();
   const access = hasIssueAccess(user, issue, issue.unlocked);
-  const [[first], wallet] = await Promise.all([
+  const [[first], wallet, theme] = await Promise.all([
     sql`SELECT width, height FROM magazine_pages WHERE issue_id = ${issue.id} AND page = 1`,
     user ? walletBalance(user.id) : 0,
+    joinTheme(),
   ]);
   const ratio = first?.width && first?.height ? first.width / first.height : 210 / 297;
   const free = Math.min(freePages(issue), issue.pages);
@@ -97,12 +99,12 @@ export default async function IssuePage({ params, searchParams }) {
             {issue.body && <p className="mz-body">{issue.body}</p>}
             {sp.error && <p className="adm-flash bad">{sp.error}</p>}
             {sp.ok && <p className="adm-flash ok">{sp.ok}</p>}
-            {!live && <p className="vd-note">{issue.status === "soon" ? "Энэ дугаар удахгүй гарна. Нийтлэл, зар байршуулах хүсэлтээ одоо илгээгээрэй." : "Энэ дугаарыг бэлтгэж байна. Зөвхөн танд харагдаж байна."}</p>}
+            {!live && <p className="vd-note">{issue.status === "soon" ? "Энэ дугаар удахгүй гарна. «Сэтгүүлд оролцох» товчоор саналаа одоо илгээгээрэй." : "Энэ дугаарыг бэлтгэж байна. Зөвхөн танд харагдаж байна."}</p>}
             <span className="mz-acts">
               {live && access && issue.pages > 0 && <a href="#read" className="mz-btn">{issue.unlocked && issue.last_page > 1 ? `${issue.last_page}-р хуудаснаас үргэлжлүүлэх` : "Унших"}</a>}
               {live && !access && <a href="#read" className="mz-btn ghost">Эхний {free} хуудсыг үнэгүй унших</a>}
               {live && issue.print_price > 0 && <Link href={`/magazine/${issue.id}/order`} className="mz-btn ghost">🚚 Биет хувь захиалах</Link>}
-              <Link href="/magazine/request" className={"mz-btn" + (live ? " ghost" : "")}>Сэтгүүлд оролцох</Link>
+              <Join theme={theme} me={user ? { name: displayName(user), email: user.email || "" } : null} className={"mz-btn" + (live ? " ghost" : "")} label="Сэтгүүлд оролцох" />
             </span>
             {buy && <div className="mz-buy">{buy}</div>}
           </div>
