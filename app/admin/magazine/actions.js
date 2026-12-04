@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { requireSection, audit } from "@/lib/admin";
 import { notify, notifyProduct } from "@/lib/notify";
-import { notifyNewIssue, sendToCourier, deletePages, releasePreorders } from "@/lib/magazine";
+import { notifyNewIssue, sendToCourier, deletePages, releasePreorders, returnStock } from "@/lib/magazine";
 import { ISSUE_STATUS, MAX_PAGES } from "@/lib/magazine-shared";
 import { loadSettings, saveSettings } from "@/lib/settings";
 
@@ -145,6 +145,7 @@ export async function orderAction(formData) {
                           LEFT JOIN magazine_checkouts c ON c.order_id = o.id WHERE o.id = ${id}`;
     if (!o) back(to, "error", "Захиалга олдсонгүй");
     await sql.transaction([
+      returnStock(id),
       sql`DELETE FROM money_ledger WHERE ref_id = ${id} AND kind IN ('mag_print', 'mag_refund')`,
       sql`DELETE FROM money_ledger WHERE kind = 'fee' AND account = 'out' AND note = ${o.code || ""} AND ${!!o.code}`,
       sql`DELETE FROM magazine_checkouts WHERE order_id = ${id}`,
