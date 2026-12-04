@@ -25,6 +25,9 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
   const [up, setUp] = useState(0);
   const [imgErr, setImgErr] = useState("");
   const [price, setPrice] = useState(p?.price ? String(p.price) : "");
+  // Сэтгүүлийн дугаар: онлайн унших үнэ (үнэ, тайлбарыг зөвхөн энд засна)
+  const issueItem = !!p?.magazine && p?.kind === "item" && !!p?.issue_id;
+  const [online, setOnline] = useState(p?.onlinePrice != null ? String(p.onlinePrice) : "");
   const d = p?.delivery || {};
   const [weight, setWeight] = useState(d.weight ? String(d.weight) : "");
   const [size, setSize] = useState(d.size || "");
@@ -114,7 +117,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
         <h2>3. Үнэ, тоо ширхэг</h2>
         <div className="pf-grid2">
           <div className="mc-field">
-            <label className="pf-label" htmlFor="pr-price"><span>Үнэ<i>*</i></span></label>
+            <label className="pf-label" htmlFor="pr-price"><span>{issueItem ? "Хэвлэмэл хувийн үнэ" : "Үнэ"}<i>*</i></span></label>
             <div className={"pf-input" + (errors.price ? " bad" : "")}>
               <input id="pr-price" inputMode="numeric" value={group(price)} onChange={(e) => setPrice(digits(e.target.value))} placeholder="50,000" />
               <span>₮</span>
@@ -135,6 +138,17 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
             </div>
           )}
         </div>
+        {issueItem && (
+          <div className="mc-field mk-online">
+            <label className="pf-label" htmlFor="pr-online"><span>Онлайн унших үнэ (0 бол үнэгүй)</span></label>
+            <div className={"pf-input" + (errors.online ? " bad" : "")}>
+              <input id="pr-online" inputMode="numeric" value={online === "0" ? "0" : group(online)} onChange={(e) => setOnline(digits(e.target.value))} placeholder="10,000" />
+              <span>₮</span>
+            </div>
+            <input type="hidden" name="online_price" value={online} />
+            <Err e={errors.online} />
+          </div>
+        )}
         {bundle && p.items?.length > 0 && (
           <ul className="mk-bitems">
             {p.items.map((c) => <li key={c.id}><span>{c.title}</span><small>{c.status === "published" ? `${c.stock ?? 0} ш үлдсэн` : "нийтлээгүй"}</small></li>)}

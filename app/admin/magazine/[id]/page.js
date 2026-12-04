@@ -13,7 +13,7 @@ import { saveIssue, setIssueStatus, deleteIssue } from "../actions";
 const NEXT = { draft: ["soon", "published"], soon: ["draft", "published"], published: ["archived"], archived: ["published"] };
 const ACT = { draft: "Бэлтгэж байна болгох", soon: "«Удахгүй гарна» гэж харуулах", published: "Нийтлэх", archived: "Архивлах" };
 
-// Нэг дугаарыг засах: мэдээлэл, үнэ, PDF оруулах, төлөв
+// Нэг дугаарыг засах: мэдээлэл, PDF оруулах, төлөв (үнэ, тайлбар нь Маркетад)
 export default async function AdminIssue({ params, searchParams }) {
   const user = await requireSection("magazine");
   if (user.role !== "superadmin") redirect("/admin");
@@ -25,6 +25,8 @@ export default async function AdminIssue({ params, searchParams }) {
       (SELECT COALESCE(SUM(bytes), 0) FROM magazine_pages p WHERE p.issue_id = i.id)::bigint AS bytes
     FROM magazine_issues i WHERE i.id = ${Number(id) || 0}`;
   if (!i) notFound();
+  // Үнэ, тайлбарыг зөвхөн Маркетын бүтээгдэхүүнээс засна
+  const [prod] = await sql`SELECT id, status FROM products WHERE issue_id = ${i.id} AND seller = 'platform' AND kind = 'item' ORDER BY id LIMIT 1`;
   return (
     <>
       <Head user={user} title={`Сэтгүүл №${i.number}`} sub={i.title} tools={<Link href="/admin/magazine" className="adm-btn">← Бүх дугаар</Link>} />
@@ -37,7 +39,11 @@ export default async function AdminIssue({ params, searchParams }) {
       </div>
       <div className="vd-admin-grid">
         <section className="adm-card">
-          <div className="adm-card-head"><b>Мэдээлэл, үнэ</b></div>
+          <div className="adm-card-head"><b>Мэдээлэл</b></div>
+          <p className="adm-muted mz-adm-market">
+            Онлайн болон хэвлэмэл үнэ, тайлбарыг зөвхөн Маркетаас засна.{" "}
+            {prod ? <Link href={`/market/${prod.id}/edit`}>Маркетад засах →</Link> : "Дугаарыг нийтлэхэд Маркетад бүтээгдэхүүн нь автоматаар үүснэ."}
+          </p>
           <form action={saveIssue} className="vd-form">
             <input type="hidden" name="iid" value={i.id} />
             <IssueFields i={i} />

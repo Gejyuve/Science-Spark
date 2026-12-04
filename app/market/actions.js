@@ -51,6 +51,9 @@ async function readProduct(f, userId, strict, p = null) {
   const size = PARCEL_SIZES.some(([k]) => k === f.get("size")) ? String(f.get("size")) : null;
   const from = POST_FROM.includes(String(f.get("from"))) ? String(f.get("from")) : null;
   const returnPolicy = txt(f, "return_policy", 1000) || null;
+  // Сэтгүүлийн дугаар: онлайн унших үнэ (0 = үнэгүй)
+  const online = p?.magazine && p.kind === "item" && p.issue_id ? int(f, "online_price") : null;
+  if (online !== null && online > PRICE_MAX) e.online = `Үнэ ${PRICE_MAX.toLocaleString("en-US")}₮-өөс ихгүй байна`;
   const post = needsPost(type, types);
 
   if (title && title.length < 3) e.title = "Нэр хэт богино байна";
@@ -73,7 +76,7 @@ async function readProduct(f, userId, strict, p = null) {
     }
   }
   const delivery = post ? { method: "ubcab", weight, size, from } : { method: "digital" };
-  return { e, row: { title, type, description, ids, price, stock, delivery, returnPolicy } };
+  return { e, row: { title, type, description, ids, price, stock, delivery, returnPolicy, online: e.online ? null : online } };
 }
 
 // Хадгалах (ноорог) эсвэл редакц руу илгээх. Илгээхийн өмнө мерчантын гэрээ баталгаажсан байх ёстой.
@@ -105,12 +108,21 @@ export async function saveProduct(prev, f) {
                 delivery = ${JSON.stringify(r.delivery)}::jsonb, return_policy = ${r.returnPolicy}, status = ${st},
                 published_at = CASE WHEN ${st} = 'published' THEN COALESCE(published_at, now()) ELSE published_at END, reviewed_by = ${user.id}, updated_at = now()
               WHERE id = ${pid}`;
+    // Сэтгүүлийн үнэ, тайлбарын цорын ганц эх сурвалж нь Маркет: дугаарын хэвлэмэл, онлайн үнэ, тайлбарыг энд шинэчилнэ
+    if (p.kind === "item" && p.issue_id) {
+      await sql`UPDATE magazine_issues SET print_price = COALESCE(${r.price}::int, print_price), price_mnt = COALESCE(${r.online}::int, price_mnt),
+                  body = ${r.description || null}, updated_at = now() WHERE id = ${p.issue_id}`;
+      revalidatePath("/magazine", "layout");
+      revalidatePath("/admin/magazine", "layout");
+      revalidatePath("/");
+    }
     await audit({ actorId: user.id, category: "merchant", action: `Сэтгүүлийн бүтээгдэхүүн ${submit ? "нийтэлсэн" : "хадгалсан"}: ${r.title}`, targetType: "product", targetId: pid });
     // Сэтгүүлийн мерчант үнэ, үлдэгдэл зэргийг өөрчилбөл супер админд мэдэгдэнэ
     if (!isSuperAdmin(user)) {
       const was = [p.price, p.stock].join("/"), now = [r.price, r.stock].join("/");
+      const onl = r.online !== null && r.online !== p.onlinePrice ? `, онлайн ${r.online.toLocaleString("en-US")}₮` : "";
       await notifyProduct({ to: "super", kind: "product_edit", actorId: user.id, productId: pid,
-        note: `${r.title}${was !== now ? ` · үнэ ${(r.price ?? 0).toLocaleString("en-US")}₮${r.stock != null ? `, үлдэгдэл ${r.stock}` : ""}` : ""}` });
+        note: `${r.title}${was !== now ? ` · үнэ ${(r.price ?? 0).toLocaleString("en-US")}₮${r.stock != null ? `, үлдэгдэл ${r.stock}` : ""}` : ""}${onl}` });
     }
     revalidatePath("/market", "layout");
     if (submit) redirect(`/market/${pid}?ok=${encodeURIComponent("Маркетад нийтэллээ")}`);

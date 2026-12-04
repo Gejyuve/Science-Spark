@@ -29,11 +29,13 @@ export default function Head({ user, title, sub, search, q, hidden = {}, tag = "
   );
 }
 
+// Урт утга (жишээ нь «Нийтлэгдсэн») картаасаа хальж гарахгүйн тулд үсгийн тоогоор жижгэрнэ (CSS --len)
 export function Stat({ label, value, note, tone }) {
+  const len = typeof value === "string" || typeof value === "number" ? String(value).length : 0;
   return (
     <div className={"adm-stat" + (tone ? " " + tone : "")}>
       <span>{label}</span>
-      <b>{value}</b>
+      <b style={len > 4 ? { "--len": len } : undefined}>{value}</b>
       {note && <small>{note}</small>}
     </div>
   );
