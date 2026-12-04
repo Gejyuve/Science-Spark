@@ -216,7 +216,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
         {/* Гэрээний алхам: засах хуудсанд маягтын доор, шинэ бүтээгдэхүүнд мерчантын гэрээний хуудас руу */}
         {stage === "blocked" && !magazine && <span className="mk-next">Таны борлуулах эрх түдгэлзсэн байна. <a href="/merchant" className="mc-link">Дэлгэрэнгүй</a></span>}
         {!["ready", "blocked"].includes(stage) && !magazine && (
-          <span className="mk-next">Дараагийн алхам: <a href={p ? "#agreement" : stage === "sign" ? "/merchant/agreement" : "/merchant"} target={p ? undefined : "_blank"} className="mc-link">мерчантын гэрээ</a></span>
+          <span className="mk-next">Дараагийн алхам: <a href="#agreement" className="mc-link">мерчантын гэрээ</a></span>
         )}
         {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.sellerOrg?.name || p.seller || "—"}</span>}
         <span className="pf-grow" />

@@ -26,7 +26,7 @@ export default async function MerchantAgreementPage({ searchParams }) {
   if (user.is_bot || !(await merchantOpenFor(user))) redirect("/");
   await ensureSchema();
   const m = await loadMerchant({ userId: user.id });
-  if (!m) redirect("/merchant");
+  if (!m) redirect("/merchant/agreement/draft");
 
   const s = await loadSettings();
   // Платформын мэдээлэл бүрэн үед л шинэ гэрээ бэлдэнэ (хоосон талтай гэрээ үүсгэхгүй)
@@ -50,7 +50,7 @@ export default async function MerchantAgreementPage({ searchParams }) {
             </div>
             {a && <span className={"mc-pill " + tone}>{label}</span>}
           </div>
-          {!a && <p className="mc-note"><Waiting m={m} company={s.company} sup={isSuperAdmin(user)} /></p>}
+          {!a && <p className="mc-note"><Waiting m={m} company={s.company} sup={isSuperAdmin(user)} /> <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link></p>}
           {a?.status === "pending_platform" && <p className="mc-note">Платформын төлөөлөгч баталгаажуулмагц гэрээ хүчин төгөлдөр болно.</p>}
           {a && <div className="ag-tools"><PrintButton /></div>}
         </section>
