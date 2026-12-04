@@ -50,7 +50,7 @@ function Intro({ again, org }) {
   return (
     <section className="pf-card mc-intro">
       <h1>{again ? "Дахин өргөдөл гаргах" : "Мерчантын бүртгэл"}</h1>
-      <p className="mc-lead">Байгууллагаараа бараа, тасалбар борлуулах эрх. Зуучлалын шимтгэл 4%.</p>
+      <p className="mc-lead">Байгууллагаараа бараа, тасалбар борлуулах эрх. Зуучлалын шимтгэл 4%. <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link></p>
       <OrgStart org={org} />
     </section>
   );

@@ -8,6 +8,7 @@ import Shell from "../../components/Shell";
 import ProductForm from "../ProductForm";
 import TypeRequest from "../TypeRequest";
 import { typesOf } from "@/lib/market-shared";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Бүтээгдэхүүн байршуулах · Science Spark" };
@@ -20,13 +21,21 @@ export default async function NewProduct({ searchParams }) {
   if (user.is_bot || !(await merchantOpenFor(user))) redirect("/");
   await ensureSchema();
   const [s, m] = await Promise.all([loadSettings(), loadMerchant({ userId: user.id })]);
+  const stage = merchantStage(m);
   return (
     <Shell user={user} header="nav">
       <div className="mc-page mk-page">
         {sp.error && <p className="mc-flash bad">{sp.error}</p>}
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
         <section className="pf-card mk-title"><small>Маркет</small><h1>Бүтээгдэхүүн байршуулах</h1></section>
-        <ProductForm p={null} tariff={s.ubcab || {}} types={typesOf(s)} stage={merchantStage(m)} />
+        <ProductForm p={null} tariff={s.ubcab || {}} types={typesOf(s)} stage={stage} />
+        {!["ready", "blocked"].includes(stage) && (
+          <section className="pf-card" id="agreement">
+            <h2>Мерчантын гэрээ</h2>
+            <p className="mc-note">Маркетад борлуулахын тулд байгууллага тань Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%. Ноорог хадгалсны дараа энэ хуудсанд гэрээний алхам гарна.</p>
+            <p className="mc-note"><Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link> · <Link href="/merchant" className="mc-link">Мерчантын бүртгэл</Link></p>
+          </section>
+        )}
         <TypeRequest back="/market/new" />
       </div>
     </Shell>

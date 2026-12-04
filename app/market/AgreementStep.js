@@ -14,7 +14,7 @@ export default async function AgreementStep({ m, stage, next, sup = false, org =
     body = (
       <section className="pf-card">
         <h2>Мерчантын гэрээ</h2>
-        <p className="mc-note">Маркетад борлуулахын тулд Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%.</p>
+        <p className="mc-note">Маркетад борлуулахын тулд Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%. <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link></p>
         <OrgStart org={org} next={next} />
       </section>
     );
@@ -31,7 +31,7 @@ export default async function AgreementStep({ m, stage, next, sup = false, org =
       <>
         <section className="pf-card mk-stephead">
           <h2>Мерчантын гэрээ · талуудын мэдээлэл</h2>
-          <p className="mc-note">Гэрээнд таны мэдээлэл ингэж орно. {m.review_note ? <b>Засвар: {m.review_note}</b> : null}</p>
+          <p className="mc-note">Гэрээнд таны мэдээлэл ингэж орно. <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link> {m.review_note ? <b>Засвар: {m.review_note}</b> : null}</p>
         </section>
         <MerchantForm m={m} next={next} />
       </>
@@ -50,7 +50,7 @@ export default async function AgreementStep({ m, stage, next, sup = false, org =
         <SignPanel aid={full.id} hash={full.content_hash} next={next} title={null} />
       </>
     ) : (
-      <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note"><Waiting m={m} company={s.company} sup={sup} /></p></section>
+      <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note"><Waiting m={m} company={s.company} sup={sup} /> <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link></p></section>
     );
   } else if (stage === "ready") {
     const done = m.agreement || m.agreementOpen;
