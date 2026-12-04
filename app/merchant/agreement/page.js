@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ensureSchema } from "@/lib/db";
-import { getUser, needsName } from "@/lib/auth";
+import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import { companyReady } from "@/lib/company";
 import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
@@ -10,6 +10,7 @@ import Shell from "../../components/Shell";
 import AgreementDoc from "./AgreementDoc";
 import SignPanel from "./SignPanel";
 import PrintButton from "./PrintButton";
+import { Waiting } from "../../market/AgreementStep";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мерчантын гэрээ · Science Spark" };
@@ -49,7 +50,7 @@ export default async function MerchantAgreementPage({ searchParams }) {
             </div>
             {a && <span className={"mc-pill " + tone}>{label}</span>}
           </div>
-          {!a && <p className="mc-note">{!["approved", "pending_review"].includes(m.status) ? "Бүртгэлээ илгээсний дараа гэрээ байгуулна." : !(m.bank || m.pendingBank) ? "Баталгаажсан банкны данс шаардлагатай." : "Гэрээ бэлтгэгдэж байна. Бэлэн болмогц мэдэгдэнэ."}</p>}
+          {!a && <p className="mc-note"><Waiting m={m} company={s.company} sup={isSuperAdmin(user)} /></p>}
           {a?.status === "pending_platform" && <p className="mc-note">Платформын төлөөлөгч баталгаажуулмагц гэрээ хүчин төгөлдөр болно.</p>}
           {a && <div className="ag-tools"><PrintButton /></div>}
         </section>

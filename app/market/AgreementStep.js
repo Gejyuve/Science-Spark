@@ -1,33 +1,29 @@
 import Link from "next/link";
 import { loadSettings } from "@/lib/settings";
-import { companyReady } from "@/lib/company";
+import { companyReady, companyMissing } from "@/lib/company";
 import { ensureAgreement, getAgreement } from "@/lib/merchant-agreement";
-import { MERCHANT_TYPES } from "@/lib/merchant-shared";
-import { startMerchant } from "../merchant/actions";
+import OrgStart from "../merchant/OrgStart";
 import MerchantForm from "../merchant/MerchantForm";
 import AgreementDoc from "../merchant/agreement/AgreementDoc";
 import SignPanel from "../merchant/agreement/SignPanel";
 
 // «Редакц руу илгээх»-ийн өмнөх сүүлийн алхам: мерчантын мэдээлэл, гэрээ баталгаажуулалт
-export default async function AgreementStep({ m, stage, next }) {
+export default async function AgreementStep({ m, stage, next, sup = false, org = null }) {
   let body = null;
   if (stage === "none") {
     body = (
       <section className="pf-card">
         <h2>Мерчантын гэрээ</h2>
         <p className="mc-note">Маркетад борлуулахын тулд Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%.</p>
-        <div className="mc-types">
-          {Object.keys(MERCHANT_TYPES).map((k) => (
-            <form key={k} action={startMerchant}>
-              <input type="hidden" name="type" value={k} />
-              <input type="hidden" name="next" value={next} />
-              <button className="mc-type">
-                <span><b>{k === "individual" ? "Хувь хүн" : "Хуулийн этгээд"}</b><small>{k === "individual" ? "Иргэн" : "ХХК, ТББ, сургууль"}</small></span>
-                <img className="ic" src="/icons/chev16.svg" width={16} height={16} alt="" />
-              </button>
-            </form>
-          ))}
-        </div>
+        <OrgStart org={org} next={next} />
+      </section>
+    );
+  } else if (stage === "form" && m.type !== "business") {
+    body = (
+      <section className="pf-card">
+        <h2>Мерчантын гэрээ</h2>
+        <p className="mc-note">Одоогоор мерчантаар зөвхөн байгууллага бүртгүүлнэ. Хувь хүний бүртгэлээ байгууллагаар дахин эхлүүлнэ үү.</p>
+        <OrgStart org={org} next={next} />
       </section>
     );
   } else if (stage === "form") {
@@ -54,7 +50,7 @@ export default async function AgreementStep({ m, stage, next }) {
         <SignPanel aid={full.id} hash={full.content_hash} next={next} title={null} />
       </>
     ) : (
-      <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note">Гэрээ бэлтгэгдэж байна. Бэлэн болмогц мэдэгдэнэ.</p></section>
+      <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note"><Waiting m={m} company={s.company} sup={sup} /></p></section>
     );
   } else if (stage === "ready") {
     const done = m.agreement || m.agreementOpen;
@@ -70,4 +66,16 @@ export default async function AgreementStep({ m, stage, next }) {
     body = <section className="pf-card"><h2>Мерчантын гэрээ</h2><p className="mc-note">Таны борлуулах эрх түдгэлзсэн байна. <Link href="/merchant" className="mc-link">Дэлгэрэнгүй</Link></p></section>;
   }
   return <div id="agreement" className="mc-col mk-agreement">{body}</div>;
+}
+
+// Гэрээ яагаад хараахан бэлэн биш байгааг тодорхой хэлнэ (өмнө нь үргэлж «бэлтгэгдэж байна» гэдэг байсан)
+export function Waiting({ m, company, sup }) {
+  if (!["approved", "pending_review"].includes(m.status)) return <>Мерчантын бүртгэлээ илгээсний дараа гэрээ байгуулна. <Link href="/merchant" className="mc-link">Мерчантын бүртгэл</Link></>;
+  if (!(m.bank || m.pendingBank)) return <>Гэрээнд банкны данс шаардлагатай. <Link href="/merchant#bank" className="mc-link">Данс нэмэх</Link></>;
+  if (!companyReady(company)) {
+    return sup
+      ? <>Гэрээ үүсгэхэд платформын компанийн мэдээлэл дутуу: {companyMissing(company).join(", ")}. <Link href="/admin/products?st=merchants#company" className="mc-link">Бөглөх</Link></>
+      : <>Платформын талын мэдээллийг бүрдүүлж байна. Гэрээ бэлэн болмогц мэдэгдэнэ.</>;
+  }
+  return <>Гэрээ бэлтгэгдэж байна. Бэлэн болмогц мэдэгдэнэ.</>;
 }

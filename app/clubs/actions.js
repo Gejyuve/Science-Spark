@@ -392,7 +392,7 @@ export async function acceptLead(fd) {
   const club = Number(fd.get("club_id"));
   if (user.restricted_at) redirect(`/club/${club}?err=${encodeURIComponent("Таны эрх хязгаарлагдсан тул удирдагч болох боломжгүй")}`);
   const [m] = await sql`SELECT 1 FROM club_members WHERE club_id = ${club} AND user_id = ${user.id}`;
-  const [c] = await sql`SELECT id, name, leader_id FROM clubs WHERE id = ${club} AND status = 'active' AND lead_offer_to = ${user.id}`;
+  const [c] = await sql`SELECT id, name, kind, leader_id FROM clubs WHERE id = ${club} AND status = 'active' AND lead_offer_to = ${user.id}`;
   if (!m || !c) redirect(`/club/${club}`);
   const [done] = await sql`UPDATE clubs SET leader_id = ${user.id}, lead_offer_to = NULL, updated_at = now()
     WHERE id = ${club} AND lead_offer_to = ${user.id} AND leader_id IS NOT DISTINCT FROM ${c.leader_id} RETURNING id`;
@@ -400,6 +400,12 @@ export async function acceptLead(fd) {
   if (c.leader_id) await sql`UPDATE club_members SET role = 'board' WHERE club_id = ${club} AND user_id = ${c.leader_id}`;
   await sql`UPDATE club_members SET role = 'leader' WHERE club_id = ${club} AND user_id = ${user.id}`;
   await sql`DELETE FROM club_invites WHERE club_id = ${club} AND user_id = ${user.id}`;
+  // Байгууллагын мерчант (бүртгэл, гэрээ, бараа) шинэ админд шилжинэ. Шинэ админ өөр мерчанттай бол шилжүүлэхгүй.
+  if (c.kind === "org" && c.leader_id) {
+    const [mv] = await sql`UPDATE merchants SET user_id = ${user.id}, updated_at = now()
+                           WHERE org_id = ${club} AND user_id = ${c.leader_id} AND NOT EXISTS (SELECT 1 FROM merchants WHERE user_id = ${user.id}) RETURNING id`;
+    if (mv) await sql`UPDATE products SET user_id = ${user.id}, updated_at = now() WHERE user_id = ${c.leader_id} AND seller = 'merchant'`;
+  }
   if (c.leader_id) await notify({ userId: c.leader_id, kind: "club_lead_ok", actorId: user.id, note: c.name, clubId: club });
   revalidatePath("/", "layout");
   redirect(`/club/${club}?lead=ok`);

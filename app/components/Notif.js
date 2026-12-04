@@ -19,7 +19,7 @@ const ICON = {
   welcome: ["pts", "ok"], email_ok: ["f_shield", "ok"], pw_changed: ["shield", "warn"],
   merchant_ok: ["f_shield", "ok"], merchant_fix: ["logic", "warn"], merchant_no: ["logic", "gray"], merchant_suspended: ["logic", "bad"],
   merchant_reinstated: ["f_shield", "ok"], merchant_terminated: ["logic", "gray"], merchant_bank_ok: ["wallet", "ok"], merchant_bank_no: ["wallet", "gray"],
-  merchant_new: ["wallet", "ok"], merchant_bank: ["wallet", "warn"], agreement_signed: ["f_shield", "warn"], agreement_active: ["f_shield", "ok"],
+  merchant_new: ["wallet", "ok"], merchant_bank: ["wallet", "warn"], agreement_signed: ["f_shield", "warn"], agreement_ready: ["f_shield", "warn"], agreement_active: ["f_shield", "ok"],
   product_ok: ["wallet", "ok"], product_fix: ["logic", "warn"], product_no: ["logic", "gray"], product_hidden: ["logic", "gray"], product_new: ["wallet", "warn"], product_edit: ["wallet", "warn"], product_price: ["wallet", "warn"], product_soldout: ["wallet", "warn"], product_type_req: ["wallet", "warn"], product_type_ok: ["wallet", "ok"], product_type_no: ["logic", "gray"],
   ticket_ok: ["f_ticket", "ok"], ticket_sold: ["f_ticket", "ok"], ticket_soldout: ["f_ticket", "ok"], ticket_cancel: ["wallet", "gray"], ticket_cancel_staff: ["wallet", "warn"], ticket_soon: ["f_ticket", "ok"],
 };

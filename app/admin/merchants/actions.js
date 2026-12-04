@@ -161,6 +161,13 @@ export async function updateCompany(f) {
   await saveSettings({ ...prev, company });
   const changed = COMPANY_FIELDS.filter(([k]) => (prev.company || {})[k] !== company[k]).map(([, l]) => l);
   if (changed.length) await audit({ actorId: me.id, category: "settings", action: `Компанийн мэдээлэл өөрчилсөн: ${changed.join(", ")}` });
+  // Компанийн мэдээлэл анх бүрдэхэд гэрээ хүлээж байсан мерчантуудад «гэрээ бэлэн» мэдэгдэл очно
+  if (!companyReady(prev.company) && companyReady(company)) {
+    const waiting = await sql`SELECT m.id, m.user_id FROM merchants m
+                              WHERE m.status IN ('approved', 'pending_review')
+                                AND NOT EXISTS (SELECT 1 FROM merchant_agreements a WHERE a.merchant_id = m.id AND a.status IN ('pending_platform', 'active'))`;
+    for (const m of waiting) await notifyMerchant(m, "agreement_ready", me.id);
+  }
   refresh();
   back("/admin/merchants", "ok", changed.length ? "Компанийн мэдээлэл хадгалагдлаа" : "Өөрчлөлт алга");
 }

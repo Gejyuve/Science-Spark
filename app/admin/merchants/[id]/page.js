@@ -45,7 +45,7 @@ export default async function AdminMerchant({ params, searchParams }) {
 
       <section className="adm-card mca-top">
         <Chip tone={MERCHANT_STATUS[m.status]?.[1]}>{MERCHANT_STATUS[m.status]?.[0]}</Chip>
-        <small>Илгээсэн: {when(m.submitted_at)} · Шийдвэрлэсэн: {when(m.reviewed_at)}{m.user_id ? <> · Хэрэглэгч: <Link href={`/u/${m.user_id}`}>профайл</Link></> : null}</small>
+        <small>Илгээсэн: {when(m.submitted_at)} · Шийдвэрлэсэн: {when(m.reviewed_at)}{m.org_id ? <> · Байгууллага: <Link href={`/org/${m.org_id}`}>профайл</Link></> : null}{m.user_id ? <> · Админ: <Link href={`/u/${m.user_id}`}>профайл</Link></> : null}</small>
         {m.review_note && <p className="adm-muted">Сүүлийн тайлбар: {m.review_note}</p>}
         {acts.length > 0 && (
           <form action={decideMerchant} className="mca-acts">

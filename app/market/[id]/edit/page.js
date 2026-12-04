@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { ensureSchema } from "@/lib/db";
 import { getUser, needsName, isSuperAdmin } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
-import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
+import { merchantOpenFor, loadMerchant, ledOrg } from "@/lib/merchant";
 import { loadProduct, merchantStage, canEditProduct } from "@/lib/market";
 import { PRODUCT_STATUS, PRODUCT_EDITABLE, typesOf } from "@/lib/market-shared";
 import Shell from "../../../components/Shell";
@@ -26,12 +26,12 @@ export default async function EditProduct({ params, searchParams }) {
   const p = await loadProduct(Number(id) || 0);
   if (!canEditProduct(user, p)) notFound();
   const sup = isSuperAdmin(user);
-  const [s, m] = await Promise.all([loadSettings(), loadMerchant({ userId: user.id })]);
+  const [s, m, org] = await Promise.all([loadSettings(), loadMerchant({ userId: user.id }), ledOrg(user.id)]);
   const stage = merchantStage(m);
   const [label, tone] = PRODUCT_STATUS[p.status] || [p.status, "gray"];
   const editable = PRODUCT_EDITABLE.includes(p.status);
-  // Гэрээний алхам: «Редакц руу илгээх» дарсны дараа эсвэл мерчантын бүртгэл эхэлсэн бол
-  const showStep = !p.magazine && editable && (sp.step === "agreement" || ["form", "sign"].includes(stage) || (stage === "ready" && sp.ok));
+  // Гэрээний алхам: гэрээ дутуу бол үргэлж маягтын доор харагдана (өмнө нь «Редакц руу илгээх» дарсны дараа л гардаг байсан)
+  const showStep = !p.magazine && editable && (sp.step === "agreement" || stage !== "ready" || !!sp.ok);
   const next = `/market/${p.id}/edit`;
 
   return (
@@ -57,8 +57,8 @@ export default async function EditProduct({ params, searchParams }) {
         ) : (
           <section className="pf-card"><p className="mc-note">Редакц шалгаж байна. Шийдвэр гармагц мэдэгдэл очно.</p></section>
         )}
+        {showStep && <AgreementStep m={m} stage={stage} next={next} sup={sup} org={org} />}
         {editable && !p.magazine && <TypeRequest back={next} />}
-        {showStep && <AgreementStep m={m} stage={stage} next={next} />}
       </div>
     </Shell>
   );
