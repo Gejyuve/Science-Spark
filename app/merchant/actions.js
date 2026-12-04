@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { audit } from "@/lib/admin";
-import { merchantOpenFor, loadMerchant, logStatus, notifySupers } from "@/lib/merchant";
+import { merchantOpenFor, loadMerchant, logStatus, notifySupers, ledOrg } from "@/lib/merchant";
 import {
   MERCHANT_TYPES, EDITABLE, PRODUCT_TYPES, BANKS, DOC_KINDS, INDIVIDUAL_FIELDS, BUSINESS_FIELDS, normalize, check,
 } from "@/lib/merchant-shared";
@@ -22,28 +22,30 @@ async function me() {
   return user;
 }
 
-// «Мерчант болох»: төрлөө сонгоход ноорог үүснэ. Татгалзсан бол дахин өргөдөл гаргаж болно.
+// «Мерчант болох»: одоогоор зөвхөн байгууллага (хуулийн этгээд) бүртгүүлнэ. Хэрэглэгчийн удирддаг байгууллагын нэрээр ноорог үүснэ.
+// Татгалзсан, эсвэл хувь хүнээр эхэлсэн ноорог бол байгууллагаар дахин эхлүүлнэ.
 export async function startMerchant(formData) {
   const user = await me();
-  const type = String(formData.get("type") || "");
-  if (!MERCHANT_TYPES[type]) back("error", "Мерчантын төрлөө сонгоно уу");
+  const type = "business";
+  const org = await ledOrg(user.id);
+  if (!org) back("error", "Мерчантаар зөвхөн байгууллага бүртгүүлнэ. Эхлээд байгууллагын профайлаа үүсгэнэ үү");
   const [ex] = await sql`SELECT id, status, type FROM merchants WHERE user_id = ${user.id}`;
-  if (ex && ex.status !== "rejected") back("error", "Танд мерчантын бүртгэл аль хэдийн байна");
+  const restart = ex && (ex.status === "rejected" || (ex.type === "individual" && EDITABLE.includes(ex.status)));
+  if (ex && !restart) back("error", "Танд мерчантын бүртгэл аль хэдийн байна");
   let id;
   if (ex) {
-    await sql`UPDATE merchants SET status = 'draft', type = ${type}, review_note = NULL, updated_at = now() WHERE id = ${ex.id}`;
-    await logStatus(ex.id, ex.status, "draft", "Дахин өргөдөл гаргаж эхэлсэн", user.id);
+    await sql`UPDATE merchants SET status = 'draft', type = ${type}, org_id = ${org.id}, review_note = NULL, updated_at = now() WHERE id = ${ex.id}`;
+    if (ex.status !== "draft") await logStatus(ex.id, ex.status, "draft", "Дахин өргөдөл гаргаж эхэлсэн", user.id);
     id = ex.id;
   } else {
-    const [m] = await sql`INSERT INTO merchants (user_id, type) VALUES (${user.id}, ${type}) ON CONFLICT (user_id) DO NOTHING RETURNING id`;
+    const [m] = await sql`INSERT INTO merchants (user_id, type, org_id) VALUES (${user.id}, ${type}, ${org.id}) ON CONFLICT (user_id) DO NOTHING RETURNING id`;
     if (!m) back("error", "Танд мерчантын бүртгэл аль хэдийн байна");
     id = m.id;
     await logStatus(id, null, "draft", null, user.id);
-    // И-мэйлийг бүртгэлийн хаягаар урьдчилж бөглөнө
-    if (type === "individual") await sql`INSERT INTO merchant_individual_profiles (merchant_id, email, first_name) VALUES (${id}, ${user.email || null}, ${user.first_name || null}) ON CONFLICT DO NOTHING`;
-    else await sql`INSERT INTO merchant_business_profiles (merchant_id, rep_email) VALUES (${id}, ${user.email || null}) ON CONFLICT DO NOTHING`;
   }
-  await audit({ actorId: user.id, category: "merchant", action: `Мерчантын бүртгэл эхлүүлсэн (${MERCHANT_TYPES[type]})`, targetType: "merchant", targetId: id });
+  // Байгууллагын нэр, төлөөлөгчийн и-мэйлийг урьдчилж бөглөнө
+  await sql`INSERT INTO merchant_business_profiles (merchant_id, legal_name, rep_email) VALUES (${id}, ${org.name}, ${user.email || null}) ON CONFLICT DO NOTHING`;
+  await audit({ actorId: user.id, category: "merchant", action: `Мерчантын бүртгэл эхлүүлсэн (${org.name})`, targetType: "merchant", targetId: id });
   revalidatePath("/merchant");
   const next = nextOf(formData);
   redirect(next ? `${next}#agreement` : "/merchant");
@@ -136,6 +138,9 @@ export async function saveMerchant(prev, formData) {
   if (!m) return { error: "Мерчантын бүртгэл олдсонгүй" };
   if (!EDITABLE.includes(m.status)) return { error: "Одоогийн төлөвт мэдээллээ засах боломжгүй" };
   const submit = formData.get("intent") === "submit";
+  // Одоогоор хувь хүнээр мерчант бүртгүүлэхгүй, байгууллагын профайлгүй бол илгээхгүй
+  if (submit && m.type !== "business") return { error: "Одоогоор мерчантаар зөвхөн байгууллага бүртгүүлнэ" };
+  if (submit && !(await ledOrg(user.id))) return { error: "Байгууллагын профайлын админ байх шаардлагатай" };
   const f = readForm(formData, m.type, submit);
   // Ноорог хадгалахад буруу форматтай талбарыг хоосон хадгална, илгээхэд бүгд зөв байх ёстой
   if (!submit) for (const k of Object.keys(f.errors)) if (k in f.profile) f.profile[k] = null;

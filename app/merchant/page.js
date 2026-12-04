@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { ensureSchema } from "@/lib/db";
 import { getUser, needsName } from "@/lib/auth";
-import { merchantOpenFor, loadMerchant } from "@/lib/merchant";
+import { merchantOpenFor, loadMerchant, ledOrg } from "@/lib/merchant";
 import {
   MERCHANT_TYPES, MERCHANT_STATUS, BANK_STATUS, EDITABLE, INDIVIDUAL_FIELDS, BUSINESS_FIELDS, DOC_KINDS, merchantName,
 } from "@/lib/merchant-shared";
@@ -10,7 +10,8 @@ import Shell from "../components/Shell";
 import MerchantForm from "./MerchantForm";
 import BankFields from "./BankFields";
 import Docs from "./Docs";
-import { startMerchant, changeBank, withdrawMerchant } from "./actions";
+import { changeBank, withdrawMerchant } from "./actions";
+import OrgStart from "./OrgStart";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мерчант · Science Spark" };
@@ -25,39 +26,32 @@ export default async function MerchantPage({ searchParams }) {
   if (needsName(user)) redirect("/profile/edit");
   if (user.is_bot || !(await merchantOpenFor(user))) redirect("/");
   await ensureSchema();
-  const m = await loadMerchant({ userId: user.id });
+  const [m, org] = await Promise.all([loadMerchant({ userId: user.id }), ledOrg(user.id)]);
+  // Хувь хүнээр эхэлсэн, хараахан илгээгээгүй бүртгэл: одоогоор зөвхөн байгууллага бүртгүүлэх тул байгууллагаар дахин эхлүүлнэ
+  const personDraft = m && m.type !== "business" && EDITABLE.includes(m.status);
 
   return (
     <Shell user={user} header="nav">
       <div className="mc-page">
         {sp.error && <p className="mc-flash bad">{sp.error}</p>}
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
-        {!m ? <Intro /> : m.status !== "draft" && <Status m={m} />}
-        {m && EDITABLE.includes(m.status) && <MerchantForm m={m} />}
+        {!m ? <Intro org={org} /> : m.status !== "draft" && <Status m={m} />}
+        {personDraft && <Intro org={org} again />}
+        {m && !personDraft && EDITABLE.includes(m.status) && <MerchantForm m={m} />}
         {m && !EDITABLE.includes(m.status) && m.status !== "rejected" && <Summary m={m} />}
-        {m && m.status === "rejected" && <Intro again />}
+        {m && m.status === "rejected" && <Intro org={org} again />}
         {m && m.log.length > 1 && <History log={m.log} />}
       </div>
     </Shell>
   );
 }
 
-function Intro({ again }) {
+function Intro({ again, org }) {
   return (
     <section className="pf-card mc-intro">
       <h1>{again ? "Дахин өргөдөл гаргах" : "Мерчантын бүртгэл"}</h1>
-      <p className="mc-lead">Бараа, тасалбар борлуулах эрх. Зуучлалын шимтгэл 4%.</p>
-      <div className="mc-types">
-        {Object.entries(MERCHANT_TYPES).map(([k, label]) => (
-          <form key={k} action={startMerchant}>
-            <input type="hidden" name="type" value={k} />
-            <button className="mc-type">
-              <span><b>{k === "individual" ? "Хувь хүн" : "Хуулийн этгээд"}</b><small>{k === "individual" ? "Иргэн" : "ХХК, ТББ, сургууль"}</small></span>
-              <img className="ic" src="/icons/chev16.svg" width={16} height={16} alt="" />
-            </button>
-          </form>
-        ))}
-      </div>
+      <p className="mc-lead">Байгууллагаараа бараа, тасалбар борлуулах эрх. Зуучлалын шимтгэл 4%.</p>
+      <OrgStart org={org} />
     </section>
   );
 }

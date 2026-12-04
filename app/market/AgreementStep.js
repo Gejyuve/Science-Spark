@@ -2,32 +2,28 @@ import Link from "next/link";
 import { loadSettings } from "@/lib/settings";
 import { companyReady, companyMissing } from "@/lib/company";
 import { ensureAgreement, getAgreement } from "@/lib/merchant-agreement";
-import { MERCHANT_TYPES } from "@/lib/merchant-shared";
-import { startMerchant } from "../merchant/actions";
+import OrgStart from "../merchant/OrgStart";
 import MerchantForm from "../merchant/MerchantForm";
 import AgreementDoc from "../merchant/agreement/AgreementDoc";
 import SignPanel from "../merchant/agreement/SignPanel";
 
 // «Редакц руу илгээх»-ийн өмнөх сүүлийн алхам: мерчантын мэдээлэл, гэрээ баталгаажуулалт
-export default async function AgreementStep({ m, stage, next, sup = false }) {
+export default async function AgreementStep({ m, stage, next, sup = false, org = null }) {
   let body = null;
   if (stage === "none") {
     body = (
       <section className="pf-card">
         <h2>Мерчантын гэрээ</h2>
         <p className="mc-note">Маркетад борлуулахын тулд Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%.</p>
-        <div className="mc-types">
-          {Object.keys(MERCHANT_TYPES).map((k) => (
-            <form key={k} action={startMerchant}>
-              <input type="hidden" name="type" value={k} />
-              <input type="hidden" name="next" value={next} />
-              <button className="mc-type">
-                <span><b>{k === "individual" ? "Хувь хүн" : "Хуулийн этгээд"}</b><small>{k === "individual" ? "Иргэн" : "ХХК, ТББ, сургууль"}</small></span>
-                <img className="ic" src="/icons/chev16.svg" width={16} height={16} alt="" />
-              </button>
-            </form>
-          ))}
-        </div>
+        <OrgStart org={org} next={next} />
+      </section>
+    );
+  } else if (stage === "form" && m.type !== "business") {
+    body = (
+      <section className="pf-card">
+        <h2>Мерчантын гэрээ</h2>
+        <p className="mc-note">Одоогоор мерчантаар зөвхөн байгууллага бүртгүүлнэ. Хувь хүний бүртгэлээ байгууллагаар дахин эхлүүлнэ үү.</p>
+        <OrgStart org={org} next={next} />
       </section>
     );
   } else if (stage === "form") {
