@@ -26,7 +26,7 @@ export default async function AdminMagazine({ searchParams }) {
 
   return (
     <>
-      <Head user={user} title="Сэтгүүл" sub="Дугаар нэмэх, PDF оруулах, онлайн унших үнэ, биет хувийн захиалга, нийтлэл, баннер байршуулах хүсэлт." />
+      <Head user={user} title="Сэтгүүл" sub="Дугаар нэмэх, PDF оруулах, биет хувийн захиалга, нийтлэл, баннер байршуулах хүсэлт." />
       <Flash ok={ok} error={error} />
 
       <nav className="vd-tabs" aria-label="Сэтгүүл">
@@ -112,9 +112,13 @@ async function Orders({ st }) {
       </nav>
       {pre.length > 0 && (
         <section className="adm-card">
-          <p className="adm-muted">Дууссан дугаарын урьдчилсан захиалга. Дугаар дахин хэвлэгдэж ирмэгц хүргэлтэд гаргана: захиалга «Хүргэх» рүү шилжиж, UBCab Express рүү бүртгэгдэн, захиалагчид мэдэгдэл очно.</p>
+          <p className="adm-muted">Дууссан дугаарын урьдчилсан захиалга. Хэвлэгдсэн дугааруудаа UBCab Express-ийн агуулахад хүргэж, Маркетад үлдэгдлээ нэмсний дараа «Хэвлэлтээс гарсан» дарна: бүх урьдчилсан захиалга «Хүргэх» рүү шилжиж, UBCab Express рүү бүртгэгдэн, захиалагчид мэдэгдэл очно.</p>
           <div className="mz-order-acts">
-            {pre.map((g) => (
+            <form action={orderAction}>
+              <input type="hidden" name="oid" value="0" />
+              <button className="adm-btn teal" name="act" value="release_every">Хэвлэлтээс гарсан · {rows.length} захиалгыг UBCab Express рүү илгээх</button>
+            </form>
+            {pre.length > 1 && pre.map((g) => (
               <form key={g.id} action={orderAction}>
                 <input type="hidden" name="oid" value="0" />
                 <input type="hidden" name="iid" value={g.id} />

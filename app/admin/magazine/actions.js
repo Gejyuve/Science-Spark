@@ -158,8 +158,9 @@ export async function orderAction(formData) {
   }
   // Урьдчилсан захиалга: дугаар хэвлэгдмэгц нэгийг эсвэл тухайн дугаарын бүгдийг хүргэлтэд гаргана
   const act = String(formData.get("act"));
-  if (act === "release" || act === "release_all") {
-    const n = await releasePreorders(act === "release" ? { orderId: id } : { issueId: Number(formData.get("iid")) || -1 });
+  if (act === "release" || act === "release_all" || act === "release_every") {
+    // «Хэвлэлтээс гарсан»: бүх урьдчилсан захиалгыг нэг дор UBCab Express рүү
+    const n = await releasePreorders(act === "release" ? { orderId: id } : act === "release_every" ? {} : { issueId: Number(formData.get("iid")) || -1 });
     refresh();
     back(`${path}&st=preorder`, n ? "ok" : "error", n ? `${n} урьдчилсан захиалгыг хүргэлтэд гаргалаа` : "Урьдчилсан захиалга олдсонгүй");
   }
