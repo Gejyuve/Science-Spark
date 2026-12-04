@@ -11,7 +11,7 @@ import Delivery from "../Delivery";
 import Gallery from "../Gallery";
 import MagMock from "../MagMock";
 import { getIssue } from "@/lib/magazine";
-import { unitPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
+import { unitPrice, memberPrice, MEMBER_DISCOUNT, PREORDER_NOTE } from "@/lib/magazine-shared";
 import OrderSection from "../../magazine/OrderSection";
 import { ClubPerson } from "../../components/ClubBits";
 import { clubFollowSet } from "@/lib/clubs";
@@ -57,10 +57,12 @@ export default async function ProductPage({ params, searchParams }) {
   const pre = canOrder && soldOut;
   const desc = p.description || issue?.body;
 
-  const price = canOrder ? unitPrice(issue, !!user) : p.price;
+  // Сэтгүүлийн багцад ч гишүүнд 10% хөнгөлөлт (төлбөрт ч мөн адил тооцогддог)
+  const magBundle = p.magazine && p.kind === "bundle" && p.price > 0;
+  const price = canOrder ? unitPrice(issue, !!user) : magBundle ? memberPrice(p.price, !!user) : p.price;
   // Нэвтэрсэн гишүүнд хөнгөлөлттэй үнэ: анхны үнийг зураастай, хувийг ногооноор харуулна
-  const full = canOrder ? Number(issue.print_price) : 0;
-  const off = canOrder && user && price < full ? Math.round(MEMBER_DISCOUNT * 100) : 0;
+  const full = canOrder ? Number(issue.print_price) : magBundle ? Number(p.price) : 0;
+  const off = (canOrder || magBundle) && user && price < full ? Math.round(MEMBER_DISCOUNT * 100) : 0;
 
   return (
     <Shell user={user} header="nav">
