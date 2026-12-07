@@ -251,6 +251,11 @@ details.mod summary { cursor: pointer; }
   border-radius: 28px; box-shadow: 0 8px 14px rgba(51, 89, 102, 0.12); padding: 6px 23px 0;
   backdrop-filter: blur(8px);
 }
+/* Наалттай үед картын дээрх 10px зай болон бөөрөнхий булангаар доорх контент харагдахгүй: хуудасны өнгөөр таглана */
+.ss-header:not(.static)::before {
+  content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 40px var(--bg); clip-path: inset(-11px -16px 50% -16px);
+}
 .ss-topnav { display: flex; justify-content: center; align-items: center; gap: 12px; height: 80px; }
 .ss-round {
   width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface);
@@ -360,6 +365,7 @@ details.mod summary { cursor: pointer; }
   .ss-projects { display: none; }
   .ss-side .ss-grow, .ss-side .theme-toggle { display: none; }
   .ss-header { position: static; padding: 4px 12px 0; }
+  .ss-header::before { display: none; }
   .ss-topnav { gap: 6px; height: 64px; }
   .ss-round { width: 36px; height: 36px; }
   .ss-logo { width: 60px; }
