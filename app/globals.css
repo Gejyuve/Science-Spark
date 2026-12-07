@@ -3862,6 +3862,11 @@ button.ss-composer { width: 100%; border: 0; font: inherit; text-align: left; cu
 .bt-note { max-width: 640px; margin: 0; font-size: 13px; line-height: 1.5; }
 .bt-unread { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #e5484d; color: #fff; font-style: normal; font-size: 11px; }
 .pf-botbar { position: relative; z-index: 1; max-width: 880px; margin: 16px auto 0; }
+/* Профайл засах: буцах товч */
+.pf-backrow { position: relative; z-index: 1; max-width: 800px; margin: 12px auto -6px; }
+.pf-back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: var(--card-shadow); }
+.pf-back:hover { color: var(--accent); }
+.pf-back img { transform: rotate(90deg); }
 
 /* Оч хүлээлгийн хөдөлгөөн (Spark.js): логоны том од амьсгалж гэрэлтэн, жижиг оч ээлжлэн анивчина */
 .spk { display: inline-grid; place-items: center; width: var(--spk); height: var(--spk); flex: none; vertical-align: middle; }
