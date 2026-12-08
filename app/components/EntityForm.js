@@ -13,6 +13,18 @@ import { COUNTRIES, MN_CITIES, SOCIALS, countWords } from "@/lib/profile";
 import { useDraft, hhmm } from "@/lib/useDraft";
 import Spark from "./Spark";
 
+// Textarea that grows with its text, so long descriptions never sit in a tiny inner scroll box.
+function GrowArea(props) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight + 2, 560) + "px";
+  }, [props.value]);
+  return <textarea ref={ref} {...props} />;
+}
+
 const MONTHS = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"];
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: THIS_YEAR - 1950 + 1 }, (_, i) => THIS_YEAR - i);
@@ -230,7 +242,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <>
             <Label required>Байгууллагын тухай</Label>
             <div className={"pf-area" + (lat(about) || wc(about) > 100 ? " bad" : "")}>
-              <textarea name="about" rows={3} required value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Байгууллага тань юу хийдэг вэ?" {...msg("Байгууллагынхаа тухай бичнэ үү")} />
+              <GrowArea className="pf-autogrow" name="about" rows={6} required value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Байгууллага тань юу хийдэг вэ?" {...msg("Байгууллагынхаа тухай бичнэ үү")} />
               <span className={lat(about) || wc(about) > 100 ? "bad" : ""}>{lat(about) ? LATIN_MSG : `${wc(about)} / 100 үг`}</span>
             </div>
           </>
@@ -273,12 +285,12 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <>
             <Label required>Клубийн тухай</Label>
             <div className={"pf-area" + (lat(about) ? " bad" : "")}>
-              <textarea name="about" rows={3} required maxLength={500} value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Клуб тань юугаар хичээллэдэг, хэнд зориулагдсан бэ?" {...msg(lat(about) ? LATIN_MSG : "Клубийнхаа тухай бичнэ үү")} />
+              <GrowArea className="pf-autogrow" name="about" rows={6} required maxLength={500} value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Клуб тань юугаар хичээллэдэг, хэнд зориулагдсан бэ?" {...msg(lat(about) ? LATIN_MSG : "Клубийнхаа тухай бичнэ үү")} />
               <span className={lat(about) ? "bad" : ""}>{lat(about) ? LATIN_MSG : `${about.length} / 500`}</span>
             </div>
             <Label>Клубийн дүрэм</Label>
             <div className={"pf-area" + (lat(rules) ? " bad" : "")}>
-              <textarea name="rules" rows={3} maxLength={1000} value={rules} onChange={(ev) => setRules(ev.target.value)} placeholder="1. Бусдыг хүндэлж, нээлттэй санал солилцоно. 2. …" />
+              <GrowArea className="pf-autogrow" name="rules" rows={6} maxLength={1000} value={rules} onChange={(ev) => setRules(ev.target.value)} placeholder="1. Бусдыг хүндэлж, нээлттэй санал солилцоно. 2. …" />
               <span className={lat(rules) ? "bad" : ""}>{lat(rules) ? LATIN_MSG : `${rules.length} / 1000`}</span>
             </div>
           </>
