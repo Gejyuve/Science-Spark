@@ -42,3 +42,29 @@ export async function switchBot(fd) {
   const next = String(fd.get("next") || "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : b ? "/" : "/admin/bots");
 }
+
+// «Дэлхий хаана»: олон улсын байгууллагын (NASA, CERN г.м) албан бус мэдээний хаяг.
+// Шинэ бот + түүний удирддаг байгууллагын профайл (clubs.world) нэг дор үүснэ. Хүн админгүй: бот л мэдээ илгээнэ.
+// Дараа нь супер админ ботоор орж лого, ковер, танилцуулгаа бөглөнө.
+export async function createWorldOrg(fd) {
+  const me = await superOnly();
+  const name = String(fd.get("name") || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  let website = String(fd.get("website") || "").trim().slice(0, 300);
+  if (website && !/^https?:\/\//i.test(website)) website = "https://" + website;
+  if (website && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(website)) redirect("/admin/bots?error=" + encodeURIComponent("Вэбсайтын хаяг буруу байна"));
+  if (name.length < 2) redirect("/admin/bots?error=" + encodeURIComponent("Байгууллагын нэрээ бичнэ үү"));
+  const [taken] = await sql`SELECT id FROM clubs WHERE lower(name) = lower(${name})`;
+  if (taken) redirect("/admin/bots?error=" + encodeURIComponent("Ийм нэртэй клуб, байгууллага бүртгэлтэй байна"));
+  const about = "Тус байгууллагын нээлттэй мэдээг Science Spark редакц монгол хэлээр товчлон хүргэдэг албан бус хаяг. Энэ нь байгууллагын албан ёсны хаяг биш.";
+  const [b] = await sql`
+    INSERT INTO users (email, password_hash, initial, first_name, is_bot, bot_by)
+    VALUES (NULL, ${"bot:" + crypto.randomBytes(24).toString("hex")}, 'Д', ${name}, true, ${me.id})
+    RETURNING id`;
+  const [c] = await sql`
+    INSERT INTO clubs (kind, name, about, website, field, leader_id, world)
+    VALUES ('org', ${name}, ${about}, ${website || null}, 'Олон улсын шинжлэх ухааны мэдээ', ${b.id}, true)
+    RETURNING id`;
+  (await cookies()).set(BOT_COOKIE, String(b.id), COOKIE_OPTS);
+  revalidatePath("/", "layout");
+  redirect(`/org/${c.id}/edit`);
+}

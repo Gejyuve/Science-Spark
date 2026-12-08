@@ -9,9 +9,11 @@ import { relTime } from "@/lib/format";
 import Shell from "../../components/Shell";
 import MiniMap from "../../components/MiniMap";
 import { InfluenceBtn } from "../../components/Influence";
-import { ClubAv } from "../../components/ClubBits";
+import { ClubAv, WorldMark } from "../../components/ClubBits";
 import { Avatar, Stat, FollowBtn, followingSet, fmtK } from "../../components/Bits";
 import { toggleClubFollow } from "../../clubs/actions";
+import { ArchiveRow } from "../../components/Cards";
+import { listWorldPosts, WORLD_TAG, WORLD_HREF, UNOFFICIAL, PREPARED_BY } from "@/lib/world";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,7 @@ export default async function OrgPage({ params }) {
   const c = await load(id);
   if (!c) notFound();
   const influence = await influenceCount("org", id);
+  const news = c.world ? await listWorldPosts({ org: id, limit: 20 }) : [];
   const [admin] = c.leader_id ? await sql`
     SELECT u.id, u.initial, u.first_name, u.avatar_id AS avatar,
       COALESCE((SELECT SUM(delta) FROM points_ledger WHERE user_id = u.id), 0)::int AS points,
@@ -70,7 +73,7 @@ export default async function OrgPage({ params }) {
           <div className="cp-top">
             <span className="cp-logo"><ClubAv c={{ id: c.id, name: c.name, logo: c.logo_id }} size={96} /></span>
             <div className="cp-title">
-              <h1>{c.name}</h1>
+              <h1>{c.name}{c.world && <> <WorldMark size={24} className="ww-r" /></>}</h1>
               <span className="cp-stat"><b>{fmtK(c.followers)}</b><small>дагагч</small><InfluenceBtn href={`/org/${id}/influence`} n={influence} /></span>
             </div>
             <span className="ss-grow" />
@@ -101,7 +104,12 @@ export default async function OrgPage({ params }) {
               <MiniMap lat={c.lat} lng={c.lng} zoom={14} className="mm cp-mini" />
             </div>
           )}
-          {admin && (
+          {c.world && (
+            <p className="ww-note cp-ww">
+              <b>{UNOFFICIAL}.</b> Энэ хаяг нь тухайн байгууллагын албан ёсны хаяг биш, байгууллагатай холбоогүй. Science Spark редакц байгууллагын нээлттэй мэдээг монгол хэлээр товчилж, эх сурвалжийн холбоостой нийтэлдэг. Мэдээ бүрийг редакцын админ хянадаг.
+            </p>
+          )}
+          {admin && !c.world && (
             <div className="cp-sec">
               <h3>Админ</h3>
               <div className="ss-person">
@@ -114,6 +122,14 @@ export default async function OrgPage({ params }) {
             </div>
           )}
         </section>
+        {c.world && (
+          <section className="cp-card ww-list">
+            <div className="ww-head"><h3>{WORLD_TAG}</h3><Link href={WORLD_HREF}>Бүх мэдээ →</Link></div>
+            {news.length === 0
+              ? <p className="muted">Одоохондоо мэдээ алга.</p>
+              : <div className="ac-list">{news.map((p) => <ArchiveRow key={p.id} p={p} />)}</div>}
+          </section>
+        )}
       </div>
     </Shell>
   );

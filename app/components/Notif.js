@@ -2,6 +2,8 @@ import Link from "next/link";
 import { NOTIFY_TEXT, FROM_EDITORS, FROM_SITE } from "@/lib/notify";
 import { relTime } from "@/lib/format";
 import { Avatar } from "./Bits";
+import { ClubAv } from "./ClubBits";
+import { WORLD_TAG } from "@/lib/world-shared";
 import { toggleFollow } from "../posts/actions";
 
 const ICON = {
@@ -37,14 +39,18 @@ function groupOf(n) {
 }
 
 function Item({ n }) {
-  const editors = FROM_EDITORS.includes(n.kind) || !n.actor_id;
-  const who = n.kind === "tip" && !n.actor_id ? "Нэрээ нууцалсан уншигч" : FROM_SITE.includes(n.kind) ? "Science Spark" : editors ? "Редакц" : `${n.initial}.${n.first_name}`;
+  // «Дэлхий хаана»: байгууллагын (албан бус хаяг) нэр, логогоор харуулна
+  const world = n.kind.startsWith("world_") && n.club_name;
+  const editors = !world && (FROM_EDITORS.includes(n.kind) || !n.actor_id);
+  const who = world ? `${WORLD_TAG} · ${n.club_name}` : n.kind === "tip" && !n.actor_id ? "Нэрээ нууцалсан уншигч" : FROM_SITE.includes(n.kind) ? "Science Spark" : editors ? "Редакц" : `${n.initial}.${n.first_name}`;
   const [ic, tone] = ICON[n.kind] || ["bell", "gray"];
   return (
     <div className={"nf-item" + (n.read_at ? "" : " unread")}>
       <Link href={`/n/${n.id}`} className="nf-link" aria-label="Мэдэгдэл нээх" />
       <span className="nf-ico">
-        {AVATAR_KINDS.includes(n.kind) && !editors ? (
+        {world ? (
+          <ClubAv c={{ id: n.club_id, name: n.club_name, logo: n.club_logo }} size={36} />
+        ) : AVATAR_KINDS.includes(n.kind) && !editors ? (
           <Avatar user={{ id: n.actor_id, first_name: n.first_name, avatar: n.avatar }} size={36} />
         ) : (
           <i className={"nf-badge " + tone}><img className="ic" src={`/icons/${ic}.svg`} width={18} height={18} alt="" /></i>

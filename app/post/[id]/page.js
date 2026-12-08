@@ -38,6 +38,7 @@ import { VIDEO_KIND } from "@/lib/video-shared";
 import VideoGate from "../../video/VideoGate";
 import PostCard from "../../components/PostCard";
 import TicketBox from "./TicketBox";
+import { isWorldPost, WORLD_TAG, WORLD_HREF, UNOFFICIAL, PREPARED_BY } from "@/lib/world-shared";
 
 export const dynamic = "force-dynamic";
 
@@ -510,6 +511,7 @@ export default async function PostPage({ params, searchParams }) {
   const srcList = rich && Array.isArray(post.meta?.sources) ? post.meta.sources : [];
   const heads = rich ? outline(post.body) : [];
   const cover = rich ? post.meta?.cover : null;
+  const world = isWorldPost(post);
   const club = post.club_id ? { id: post.club_id, kind: post.club_kind, name: post.club_name, logo: post.club_logo, followers: post.club_followers, points: post.club_points } : null;
   const clubFollows = club ? await clubFollowSet(user) : null;
   // Өөрийн клубийн даалгаварт оч өгөхгүй
@@ -569,7 +571,9 @@ export default async function PostPage({ params, searchParams }) {
             {isAnn && <AnnTop post={post} m={post.meta || {}} />}
             {isTerm && <TermBody post={post} m={post.meta || {}} paras={paras} user={user} following={following} reviewer={reviewer} votes={votes} />}
             {!isEvent && !isAnn && !isTerm && <div className="ar-chips">
-              {KIND_HREF[post.kind]
+              {world
+                ? <Link href={WORLD_HREF} className="ar-chip main link">{WORLD_TAG}</Link>
+                : KIND_HREF[post.kind]
                 ? <Link href={KIND_HREF[post.kind]} className="ar-chip main link">{post.kind}</Link>
                 : <span className="ar-chip main">{post.kind}</span>}
               {post.category && crumbs(post.category).map((c) => (
@@ -701,8 +705,8 @@ export default async function PostPage({ params, searchParams }) {
             {!isQ && !isTerm && <div className={"ar-credits" + (!club && chain.length > 2 ? " chain" : "")}>
               {club ? (
                 <div>
-                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
-                  <ClubPerson c={club} viewer={user} follows={clubFollows} />
+                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : world ? "Эх байгууллага:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
+                  <ClubPerson c={club} viewer={user} follows={clubFollows} badge={world ? UNOFFICIAL : null} />
                 </div>
               ) : null}
               {/* Даалгаврыг клубийн нэрээр харуулна, жинхэнэ бичсэн хүнийг зөвхөн редакц харна */}
@@ -726,6 +730,11 @@ export default async function PostPage({ params, searchParams }) {
               )}
               </>)}
             </div>}
+            {world && (
+              <p className="ww-note">
+                <b>{UNOFFICIAL}.</b> Энэ хаяг нь тухайн байгууллагын албан ёсны хаяг биш. {PREPARED_BY}: байгууллагын нээлттэй мэдээг монгол хэлээр товчилж, эх сурвалжийг нь дээр холбоосоор үлдээв. Бүрэн эхийг эх сурвалжаас уншина уу.
+              </p>
+            )}
             {revs > 0 && <Link href={`/post/${post.id}/history`} className="ar-histlink">Засварын түүх ({revs}) →</Link>}
 
             <div className="ar-divider" />

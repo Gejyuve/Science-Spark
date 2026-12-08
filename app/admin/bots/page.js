@@ -5,14 +5,17 @@ import { levelFor } from "@/lib/levels";
 import { fmtDate } from "@/lib/format";
 import Head, { Chip, Flash, who } from "../_c/Head";
 import { Avatar } from "../../components/Bits";
-import { createBot, switchBot } from "./actions";
+import { createBot, switchBot, createWorldOrg } from "./actions";
+import { listWorldOrgs, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
+import { ClubAv } from "../../components/ClubBits";
 
 // Бот хаягууд: редакцын админ жагсаалтыг харна; бот үүсгэх, ботоор ажиллах нь зөвхөн супер админд. Ботоор ажиллахдаа сайтад тэр хүн болж нийтэлнэ, оч цуглуулна.
 export default async function Bots({ searchParams }) {
   const user = await requireSection("bots");
   const sup = user.role === "superadmin";
   const { ok, error } = await searchParams;
-  const bots = await listBots();
+  const [bots, world] = await Promise.all([listBots(), listWorldOrgs()]);
+  const worldBots = new Set(world.map((w) => w.bot_id));
   return (
     <>
       <Head user={user} title="Ботууд" sub="Имэйлгүй, супер админ удирддаг хувь хүний хаягууд. Сайтад энгийн хэрэглэгч шиг харагдана." />
@@ -31,7 +34,7 @@ export default async function Bots({ searchParams }) {
           <table className="adm-table">
             <thead><tr><th>Бот</th><th>Түвшин</th><th>Оч</th><th>Дагагч</th><th>Нийтлэл</th><th>Үүсгэсэн</th><th></th></tr></thead>
             <tbody>
-              {bots.map((b) => (
+              {bots.filter((b) => !worldBots.has(b.id)).map((b) => (
                 <tr key={b.id}>
                   <td>
                     <span className="adm-user">
@@ -52,6 +55,57 @@ export default async function Bots({ searchParams }) {
                         <input type="hidden" name="to" value={b.id} />
                         {!b.first_name && <input type="hidden" name="next" value="/profile/edit" />}
                         <button className="adm-btn teal">Ботоор ажиллах{b.unread > 0 && <em className="bt-unread">{b.unread}</em>}</button>
+                      </form>}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+      {/* «Дэлхий хаана»: олон улсын байгууллагын албан бус мэдээний хаягууд */}
+      <h2 className="adm-h2 ww-h">{WORLD_TAG}</h2>
+      <div className="adm-bar">
+        <p className="adm-muted bt-note">
+          Олон улсын байгууллагын (NASA, CERN г.м) нээлттэй мэдээг бот монгол хэлээр товчилж, эх сурвалжийн холбоостой редакц руу илгээнэ. Хянаж нийтэлсэн админы профайл мэдээн дээр «Хянасан» гэж харагдана.
+          Профайл, мэдээ бүр дээр «{UNOFFICIAL}» гэж бичигдэнэ. Нэг байгууллагаас өдөрт {WORLD_DAILY} хүртэл мэдээ. Сарын шагналын санд оролцохгүй.
+          {sup && <><br />Лого нь барааны тэмдэг: зөвшөөрөлгүй бол албан ёсны логог бүү тавь (NASA-гийн «meatball» лого г.м), оронд нь нэрээ бичсэн энгийн зураг ашиглана.</>}
+        </p>
+      </div>
+      {sup && (
+        <form action={createWorldOrg} className="adm-card ww-form">
+          <label><span>Байгууллагын нэр</span><input name="name" required maxLength={80} placeholder="Жишээ нь: CERN" /></label>
+          <label><span>Албан ёсны вэбсайт</span><input name="website" maxLength={300} placeholder="https://home.cern" /></label>
+          <button className="adm-btn teal">+ Хаяг нээх</button>
+        </form>
+      )}
+      <section className="adm-card flush">
+        {world.length === 0 ? (
+          <p className="adm-empty">Одоогоор {WORLD_TAG} хаяг алга.</p>
+        ) : (
+          <table className="adm-table">
+            <thead><tr><th>Байгууллага</th><th>Дагагч</th><th>Нийтлэгдсэн</th><th>Хянуулж буй</th><th>Нээсэн</th><th></th></tr></thead>
+            <tbody>
+              {world.map((w) => (
+                <tr key={w.id}>
+                  <td>
+                    <span className="adm-user">
+                      <ClubAv c={w} size={32} />
+                      <span><b>{w.name}</b><small>{w.website ? w.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "вэбсайтгүй"} · Бот API org_id: {w.id}</small></span>
+                    </span>
+                  </td>
+                  <td>{w.followers}</td>
+                  <td>{w.posts}</td>
+                  <td>{w.pending > 0 ? <Link href="/admin/content?status=pending">{w.pending}</Link> : 0}</td>
+                  <td>{fmtDate(w.created_at)}</td>
+                  <td className="adm-right">
+                    <span className="adm-acts">
+                      <Link href={`/org/${w.id}`} className="adm-btn">Профайл</Link>
+                      {sup && <form action={switchBot}>
+                        <input type="hidden" name="to" value={w.bot_id} />
+                        <input type="hidden" name="next" value={`/org/${w.id}/edit`} />
+                        <button className="adm-btn teal">Лого, мэдээлэл засах{w.unread > 0 && <em className="bt-unread">{w.unread}</em>}</button>
                       </form>}
                     </span>
                   </td>

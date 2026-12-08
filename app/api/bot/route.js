@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { sql, ensureSchema } from "@/lib/db";
-import { notify } from "@/lib/notify";
+import { notify, notifyStaff } from "@/lib/notify";
+import { WORLD_DAILY } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
 
@@ -33,16 +34,24 @@ export async function GET(req) {
   const titles = await sql`SELECT id, title, category, status FROM posts
                            WHERE kind = 'Нийтлэл' AND status <> 'removed' ORDER BY id DESC LIMIT 500`;
   const categories = [...NODES.values()].filter((n) => n.depth >= 2).map((n) => ({ path: n.path, name: n.name }));
-  return Response.json({ bots, categories, articles: titles }, { headers: { "Cache-Control": "no-store" } });
+  // «Дэлхий хаана»: олон улсын байгууллагын албан бус мэдээний хаягууд, сүүлийн мэдээ (эх сурвалжийн холбоосоор давхардуулахгүйн тулд)
+  const world_orgs = await sql`SELECT c.id, c.name, c.website FROM clubs c JOIN users u ON u.id = c.leader_id
+                               WHERE c.kind = 'org' AND c.world AND c.status = 'active' AND u.is_bot AND u.restricted_at IS NULL ORDER BY c.id`;
+  const world_recent = await sql`SELECT id, club_id AS org_id, title, status, created_at,
+                                   ARRAY(SELECT s->>'url' FROM jsonb_array_elements(COALESCE(meta->'sources', '[]'::jsonb)) s WHERE s->>'url' IS NOT NULL) AS urls
+                                 FROM posts WHERE meta->>'world' = 'true' AND status <> 'removed' ORDER BY id DESC LIMIT 300`;
+  return Response.json({ bots, categories, articles: titles, world_orgs, world_recent }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Ботын нэрээр нийтлэл редакц руу илгээнэ: { bot_id, title, subtitle?, body, category, sources[] }
+// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-500 үг), category, sources[] (эх мэдээний холбоостой) }
 export async function POST(req) {
   if (!authorized(req)) return fail("unauthorized", 401);
   let d;
   try { d = await req.json(); } catch (e) { return fail("Invalid JSON"); }
   await ensureSchema();
   await syncTree(sql);
+  if (d?.org_id != null) return worldPost(d);
   const [bot] = await sql`SELECT id, bot_by FROM users WHERE id = ${Number(d?.bot_id) || 0} AND is_bot AND restricted_at IS NULL`;
   if (!bot) return fail("Бот олдсонгүй", 404);
   const title = String(d.title || "").trim().slice(0, 200);
@@ -66,5 +75,40 @@ export async function POST(req) {
     RETURNING id`;
   // Ботыг үүсгэсэн супер админд мэдэгдэнэ (дарахад нийтлэл рүү очно). Админууд бот гэдгийг мэдэхгүй.
   await notify({ userId: bot.bot_by, kind: "bot_post", actorId: bot.id, postId: p.id });
+  return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
+
+// «Дэлхий хаана»: олон улсын байгууллагын албан бус хаягаар мэдээний товчлол редакц руу илгээнэ.
+// Хаягийг удирддаг бот бичээч болно, мэдээ байгууллагын нэрээр (posts.club_id) харагдана. Редакц хянаж нийтэлнэ.
+async function worldPost(d) {
+  const [org] = await sql`
+    SELECT c.id, c.name, u.id AS bot_id, u.bot_by FROM clubs c JOIN users u ON u.id = c.leader_id
+    WHERE c.id = ${Number(d.org_id) || 0} AND c.kind = 'org' AND c.world AND c.status = 'active' AND u.is_bot AND u.restricted_at IS NULL`;
+  if (!org) return fail("«Дэлхий хаана» байгууллага олдсонгүй", 404);
+  const title = String(d.title || "").trim().slice(0, 200);
+  const subtitle = String(d.subtitle || "").trim().slice(0, 250) || null;
+  const body = String(d.body || "").trim().slice(0, 40000);
+  const category = String(d.category || "");
+  if (!title || !body) return fail("Гарчиг болон агуулгаа бөглөнө үү");
+  if (!validCategory(category)) return fail("Ангилал буруу байна (дор хаяж салбар хүртэл)");
+  const rule = bodyRule("Мэдээ", body);
+  if (rule.error) return fail(rule.error);
+  const sources = cleanSources(JSON.stringify(Array.isArray(d.sources) ? d.sources : []));
+  const urls = sources.map((s) => s.url).filter(Boolean);
+  if (!urls.length) return fail("Эх мэдээний холбоос (url) бүхий эх сурвалж заавал оруулна");
+  const [dup] = await sql`
+    SELECT id FROM posts WHERE meta->>'world' = 'true' AND status <> 'removed'
+      AND (lower(title) = lower(${title}) OR EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(meta->'sources', '[]'::jsonb)) s WHERE s->>'url' = ANY(${urls})))
+    LIMIT 1`;
+  if (dup) return fail(`Энэ мэдээг аль хэдийн илгээсэн байна (#${dup.id})`, 409);
+  const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM posts WHERE club_id = ${org.id} AND meta->>'world' = 'true' AND created_at > now() - interval '24 hours'`;
+  if (n >= WORLD_DAILY) return fail(`Нэг байгууллагаас өдөрт ${WORLD_DAILY}-өөс илүү мэдээ илгээхгүй`, 429);
+  const meta = { sources, cover: null, via: "bot_api", world: true };
+  const [p] = await sql`
+    INSERT INTO posts (author_id, kind, title, subtitle, body, status, category, club_id, meta)
+    VALUES (${org.bot_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
+    RETURNING id`;
+  // Редакцын бүх гишүүнд: дарахад хянах хуудас нээгдэнэ
+  await notifyStaff({ kind: "world_new", actorId: org.bot_id, clubId: org.id, postId: p.id });
   return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
