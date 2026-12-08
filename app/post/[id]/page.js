@@ -701,7 +701,7 @@ export default async function PostPage({ params, searchParams }) {
             {!isQ && !isTerm && <div className={"ar-credits" + (!club && chain.length > 2 ? " chain" : "")}>
               {club ? (
                 <div>
-                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : "Клуб:"}</span>
+                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
                   <ClubPerson c={club} viewer={user} follows={clubFollows} />
                 </div>
               ) : null}
