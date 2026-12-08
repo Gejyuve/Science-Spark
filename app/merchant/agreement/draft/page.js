@@ -23,7 +23,7 @@ export default async function AgreementDraftPage() {
   const [s, m, org, version] = await Promise.all([loadSettings(), loadMerchant({ userId: user.id }), ledOrg(user.id), currentVersion()]);
   const merchant = m || { id: 0, type: "business", legal_name: org?.name || "", business: { legal_name: org?.name || "" }, individual: {} };
   const bank = m ? m.bank || m.pendingBank : null;
-  const content = buildContent({ number: "—", version, merchant, company: s.company || {}, bank });
+  const content = buildContent({ number: "-", version, merchant, company: s.company || {}, bank });
   if (!m && !org) content.merchant.name = "………………………";
   if (!content.platform.name) content.platform.name = "………………………";
   const a = { content, status: "draft" };

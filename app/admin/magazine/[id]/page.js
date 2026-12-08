@@ -33,7 +33,7 @@ export default async function AdminIssue({ params, searchParams }) {
       <Flash ok={ok} error={error} />
       <div className="adm-stats">
         <Stat label="Төлөв" value={ISSUE_STATUS[i.status]?.[0]} />
-        <Stat label="Хуудас" value={i.pages || "—"} note={i.pages ? `${(Number(i.bytes) / 1048576).toFixed(1)} MB` : "PDF оруулаагүй"} />
+        <Stat label="Хуудас" value={i.pages || "-"} note={i.pages ? `${(Number(i.bytes) / 1048576).toFixed(1)} MB` : "PDF оруулаагүй"} />
         <Stat label="Онлайн уншигч" value={i.buyers} note={fmtMnt(i.online)} />
         <Stat label="Биет хувь" value={`${i.copies} ш`} />
       </div>

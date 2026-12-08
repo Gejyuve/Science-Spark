@@ -97,11 +97,11 @@ export default async function Och({ searchParams }) {
               </div>
             </div>
           </div>
-        ) : <p className="och-hint">Өдөрт түвшнээсээ хамаарч 5–20 оч өгнө. Дэмжигч +{PREMIUM_DAILY_BONUS}.</p>}
+        ) : <p className="och-hint">Өдөрт түвшнээсээ хамаарч 5-20 оч өгнө. Дэмжигч +{PREMIUM_DAILY_BONUS}.</p>}
         <p className="och-note info">Сар бүр хамгийн их оч авсан 10 бичээч шагналын сангаас мөнгөн шагнал хүртэнэ. <Link href="/san">Шагналын сан, шилэн данс →</Link></p>
 
         <h2>Түвшин · очоос хамаарна</h2>
-        <p className="och-hint">0 – {n(LEVELS[1].min - 1)} оч · Түвшин байхгүй (шинэ хэрэглэгч)</p>
+        <p className="och-hint">0 - {n(LEVELS[1].min - 1)} оч · Түвшин байхгүй (шинэ хэрэглэгч)</p>
         <div className="och-levels">
           {LEVELS.filter((l) => l.n > 0).map((l) => (
             <div key={l.n} className={"och-lrow" + (l.perkLocked ? " dim" : "") + (lv && lv.n === l.n ? " me" : "")}>
@@ -158,7 +158,7 @@ export default async function Och({ searchParams }) {
             <li>Асуулт, бодрол, эвент, зарлалаа устгавал эсвэл редакц нуувал хуваалцсаны оч буцаж хасагдана</li>
             <li>Хариултад өгсөн очоо буцаавал өгсөн, авсан оч хоёулаа буцаж хасагдана</li>
             <li>Хууран мэхлэлт илэрвэл оч хасаж түвшинг бууруулна</li>
-            <li>Өдрийн хязгаартай: түвшнээсээ хамаарч өдөрт 5–20 оч өгнө (дэмжигч +{PREMIUM_DAILY_BONUS})</li>
+            <li>Өдрийн хязгаартай: түвшнээсээ хамаарч өдөрт 5-20 оч өгнө (дэмжигч +{PREMIUM_DAILY_BONUS})</li>
             <li>Асуулт, бодрол, сэтгэгдэл өдрийн хязгаартай. Асуулт, бодролын оч өдрийн эхний {DAILY_POST.ask[0]}, {DAILY_POST.thought[0]}-д л олгогдоно</li>
             <li>Оч өөрөө мөнгө биш: зөвхөн шагналын сангийн байрыг тодорхойлно</li>
           </ul>

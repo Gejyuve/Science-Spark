@@ -12,9 +12,11 @@ export default async function EntityEdit({ id, kind }) {
   await ensureSchema();
   const [c] = await sql`SELECT * FROM clubs WHERE id = ${id} AND kind = ${kind} AND status = 'active'`;
   if (!c) notFound();
-  // «Дэлхий хаана» байгууллагыг супер админ өөрөө шууд засна (бот хаяг байхгүй)
-  const worldEdit = c.world && isSuperAdmin(realUser(user));
-  if (c.leader_id !== user.id && !worldEdit) redirect(`/${kind}/${id}`);
+  // Супер админ ямар ч клуб, байгууллагын мэдээллийг шууд засна (хэрэглэгч 2026-12-08)
+  const superEdit = c.leader_id !== user.id && isSuperAdmin(realUser(user));
+  if (c.leader_id !== user.id && !superEdit) redirect(`/${kind}/${id}`);
+  // Бүртгүүлсэн хүний карт: супер админ засаж байхад жинхэнэ удирдагчийг харуулна
+  const [lead] = superEdit && c.leader_id ? await sql`SELECT id, initial, first_name, surname, email, avatar_id AS avatar FROM users WHERE id = ${c.leader_id}` : [];
   let board = [];
   if (kind === "club") {
     const rows = await sql`
@@ -31,7 +33,7 @@ export default async function EntityEdit({ id, kind }) {
       <span className="au-blob a" aria-hidden="true" />
       <span className="au-blob b" aria-hidden="true" />
       <TopNav className="wr-nav" active={kind === "club" ? "/clubs" : undefined} />
-      <EntityForm kind={kind} entity={entity} board={board} leader={await leaderInfo(sql, worldEdit ? realUser(user) : user)} />
+      <EntityForm kind={kind} entity={entity} board={board} leader={await leaderInfo(sql, superEdit ? (lead || realUser(user)) : user)} />
     </div>
   );
 }

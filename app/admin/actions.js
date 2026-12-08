@@ -20,7 +20,7 @@ async function target(id) {
   return r[0] || null;
 }
 
-// Эрх солих — зөвхөн супер админ. Супер админ эрхийг зөвхөн SUPER_ADMIN_EMAILS-ээр олгоно.
+// Эрх солих - зөвхөн супер админ. Супер админ эрхийг зөвхөн SUPER_ADMIN_EMAILS-ээр олгоно.
 export async function adminSetRole(formData) {
   const me = await requireSection("users");
   const from = safe(String(formData.get("from") || "/admin/users"));
@@ -81,7 +81,7 @@ export async function warnUser(formData) {
   back(from, n >= WARN_LIMIT ? "Сануулга өглөө. Профайл хязгаарлагдаж, супер админы устгах жагсаалтад орлоо" : "Сануулга өглөө", true);
 }
 
-// Устгах дарааллаас гаргах (сануулгууд хадгалагдана) — зөвхөн супер админ
+// Устгах дарааллаас гаргах (сануулгууд хадгалагдана) - зөвхөн супер админ
 export async function cancelDeletion(formData) {
   const me = await requireSection("users");
   const t = await target(formData.get("user_id"));
@@ -95,7 +95,7 @@ export async function cancelDeletion(formData) {
   back(from, "Профайлыг сэргээлээ", true);
 }
 
-// Профайлыг эцэслэн устгах — зөвхөн супер админ. Имэйл хаалттай болж, дахин бүртгүүлэх боломжгүй.
+// Профайлыг эцэслэн устгах - зөвхөн супер админ. Имэйл хаалттай болж, дахин бүртгүүлэх боломжгүй.
 export async function deleteUser(formData) {
   const me = await requireSection("users");
   const t = await target(formData.get("user_id"));
@@ -164,7 +164,7 @@ export async function moderatePost(formData) {
     await audit({ actorId: me.id, category: "content", action: `${d[0].kind} сэргээсэн`, targetType: "post", targetId: id, targetLabel: d[0].title });
     await notify({ userId: d[0].author_id, kind: "restored", actorId: me.id, postId: id });
   } else if (op === "delete") {
-    // Аль ч төлөвтэй контентыг нэг мөсөн устгах — зөвхөн супер админ
+    // Аль ч төлөвтэй контентыг нэг мөсөн устгах - зөвхөн супер админ
     if (me.role !== "superadmin") back(from, "Нэг мөсөн устгах нь зөвхөн супер админд");
     const d = await sql`DELETE FROM posts p USING users u WHERE p.id = ${id} AND u.id = p.author_id
                         RETURNING p.title, p.body, p.kind, p.status, p.author_id, u.is_bot`;

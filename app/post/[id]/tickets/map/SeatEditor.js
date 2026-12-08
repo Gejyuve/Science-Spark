@@ -61,7 +61,7 @@ export default function SeatEditor({ postId, initial, tiers, action }) {
           {cur.shape !== "round" && <label>Урт <input type="number" min={30} max={300} step={2} value={cur.w} onChange={(e) => setTable(act, { w: +e.target.value || cur.w })} /></label>}
           <label>Тасалбар
             <select value={cur.type ?? ""} onChange={(e) => setTable(act, { type: e.target.value === "" ? null : +e.target.value })}>
-              <option value="">— Зарахгүй —</option>
+              <option value="">Зарахгүй</option>
               {tiers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>

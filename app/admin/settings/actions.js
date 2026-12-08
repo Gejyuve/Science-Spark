@@ -44,15 +44,15 @@ export async function updateSettings(f) {
     announcement: String(f.get("announcement") || "").trim().slice(0, 300),
   };
   if (!levelMins.every((v, i) => inRange(v, 1, 100000000) && (i === 0 || v > levelMins[i - 1]))) back("Түвшний босго 1-ээс их, дараалан өсөх ёстой");
-  if (!daily.every((v) => inRange(v, 0, 100))) back("Өдрийн оч 0–100 хооронд байна");
-  if (![s.articleLevel, s.newsLevel, s.wordLevel].every((v) => inRange(v, 0, LEVELS.length - 1))) back(`Эрхийн түвшин 0–${LEVELS.length - 1} хооронд байна`);
-  if (!inRange(s.approveArticle, 0, 1000) || !inRange(s.approveNews, 0, 1000)) back("Батлагдсаны урамшуулал 0–1000 оч");
-  if (!Object.values(s.actReward).every((v) => inRange(v, 0, 5000))) back("Хуваалцах үйлдлийн оч 0–5000 хооронд байна");
-  if (!Object.values(s.dailyPost).every(([a, b]) => inRange(a, 1, 1000) && inRange(b, a, 1000))) back("Өдрийн хязгаар 1–1000, дэмжигчийнх энгийнээс багагүй байна");
-  if (!inRange(s.poolShare, 0, 100) || !inRange(s.tipFee, 0, 50)) back("Сангийн хувь 0–100%, шимтгэл 0–50% байна");
-  if (!(Number.isFinite(s.qpayFee) && s.qpayFee >= 0 && s.qpayFee <= 10)) back("QPay-ийн шимтгэл 0–10% байна");
+  if (!daily.every((v) => inRange(v, 0, 100))) back("Өдрийн оч 0-100 хооронд байна");
+  if (![s.articleLevel, s.newsLevel, s.wordLevel].every((v) => inRange(v, 0, LEVELS.length - 1))) back(`Эрхийн түвшин 0-${LEVELS.length - 1} хооронд байна`);
+  if (!inRange(s.approveArticle, 0, 1000) || !inRange(s.approveNews, 0, 1000)) back("Батлагдсаны урамшуулал 0-1000 оч");
+  if (!Object.values(s.actReward).every((v) => inRange(v, 0, 5000))) back("Хуваалцах үйлдлийн оч 0-5000 хооронд байна");
+  if (!Object.values(s.dailyPost).every(([a, b]) => inRange(a, 1, 1000) && inRange(b, a, 1000))) back("Өдрийн хязгаар 1-1000, дэмжигчийнх энгийнээс багагүй байна");
+  if (!inRange(s.poolShare, 0, 100) || !inRange(s.tipFee, 0, 50)) back("Сангийн хувь 0-100%, шимтгэл 0-50% байна");
+  if (!(Number.isFinite(s.qpayFee) && s.qpayFee >= 0 && s.qpayFee <= 10)) back("QPay-ийн шимтгэл 0-10% байна");
   s.qpayFee = Math.round(s.qpayFee * 10) / 10;
-  if (!inRange(s.withdrawMin, 1000, 10000000)) back("Татах доод дүн 1,000–10,000,000₮");
+  if (!inRange(s.withdrawMin, 1000, 10000000)) back("Татах доод дүн 1,000-10,000,000₮");
   if (!s.plans.every((v) => inRange(v, 100, 10000000))) back("Дэмжигчийн үнэ 100₮-аас дээш байна");
 
   // Видео хэсгийг Админ > Видео хуудаснаас нээнэ, энд хадгалсан утгыг нь хэвээр үлдээнэ

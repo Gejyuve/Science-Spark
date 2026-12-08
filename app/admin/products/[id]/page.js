@@ -31,7 +31,7 @@ export default async function AdminProduct({ params, searchParams }) {
 
   return (
     <>
-      <Head user={user} title={p.title || "Нэргүй"} sub={`${p.type || "—"} · ${p.seller || "мерчант бүртгэлгүй"}`}
+      <Head user={user} title={p.title || "Нэргүй"} sub={`${p.type || "-"} · ${p.seller || "мерчант бүртгэлгүй"}`}
         tools={<><Link href="/admin/products" className="adm-btn">← Жагсаалт</Link><Link href={`/market/${p.id}`} className="adm-btn">Хуудсыг харах</Link></>} />
       <Flash ok={ok} error={error} />
 
@@ -53,9 +53,9 @@ export default async function AdminProduct({ params, searchParams }) {
           <div className="adm-card-head"><b>Мэдээлэл</b></div>
           <div className="mka-imgs">{p.images.map((src) => <a key={src} href={src} target="_blank" rel="noopener"><img src={src} alt="" /></a>)}</div>
           <dl className="mca-dl">
-            <div><dt>Үнэ</dt><dd>{p.price ? `${fmtMnt(p.price)} (шимтгэл ${fmtMnt(feeOf(p.price))})` : "—"}</dd></div>
-            <div><dt>Тоо ширхэг</dt><dd>{p.stock ?? "—"}</dd></div>
-            <div><dt>Буцаалт</dt><dd>{p.return_policy || "—"}</dd></div>
+            <div><dt>Үнэ</dt><dd>{p.price ? `${fmtMnt(p.price)} (шимтгэл ${fmtMnt(feeOf(p.price))})` : "-"}</dd></div>
+            <div><dt>Тоо ширхэг</dt><dd>{p.stock ?? "-"}</dd></div>
+            <div><dt>Буцаалт</dt><dd>{p.return_policy || "-"}</dd></div>
           </dl>
           <p className="mka-desc">{p.description}</p>
         </section>
@@ -65,9 +65,9 @@ export default async function AdminProduct({ params, searchParams }) {
             <>
               <Delivery tariff={s.ubcab || {}} weight={d.weight} />
               <dl className="mca-dl">
-                <div><dt>Жин</dt><dd>{d.weight ? `${d.weight} кг` : "—"}</dd></div>
-                <div><dt>Хайрцаг</dt><dd>{PARCEL_SIZES.find(([k]) => k === d.size)?.slice(1).join(" · ") || "—"}</dd></div>
-                <div><dt>Илгээх газар</dt><dd>{d.from || "—"}</dd></div>
+                <div><dt>Жин</dt><dd>{d.weight ? `${d.weight} кг` : "-"}</dd></div>
+                <div><dt>Хайрцаг</dt><dd>{PARCEL_SIZES.find(([k]) => k === d.size)?.slice(1).join(" · ") || "-"}</dd></div>
+                <div><dt>Илгээх газар</dt><dd>{d.from || "-"}</dd></div>
               </dl>
             </>
           ) : <p className="adm-muted">Цахим бүтээгдэхүүн, хүргэлтгүй.</p>}

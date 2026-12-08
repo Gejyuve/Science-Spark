@@ -71,7 +71,7 @@ export default async function UserDetail({ params, searchParams }) {
               <Link href={ref.kind === "person" ? `/u/${ref.target_id}` : `/${ref.kind}/${ref.target_id}`}>{ref.name || "Устгагдсан"}</Link>
               {" · "}{REFERRAL_KINDS[ref.kind]}{ref.reward ? ` · +${ref.reward} оч` : " · оч олгоогүй"}
             </dd></>)}
-            {u.restricted_at && (<><dt>Хязгаарласан</dt><dd>{fmtDate(u.restricted_at)} — {u.restrict_note}</dd></>)}
+            {u.restricted_at && (<><dt>Хязгаарласан</dt><dd>{fmtDate(u.restricted_at)} · {u.restrict_note}</dd></>)}
           </dl>
           <span className="adm-acts">
             <Link href={`/u/${u.id}`} className="adm-link">Нийтийн профайл →</Link>

@@ -43,7 +43,7 @@ export default async function Audit({ searchParams }) {
                   <td>
                     {a.target_type === "user" && a.target_id ? <a href={`/admin/users/${a.target_id}`}>{a.target_label}</a>
                       : a.target_type === "post" && a.target_id ? <a href={`/post/${a.target_id}`}>{a.target_label}</a>
-                      : a.target_label || "—"}
+                      : a.target_label || "-"}
                   </td>
                   <td className="adm-mono">{maskIp(a.ip)}</td>
                   <td>{a.ok ? <Chip tone="ok">Амжилттай</Chip> : <Chip tone="bad">Амжилтгүй</Chip>}</td>

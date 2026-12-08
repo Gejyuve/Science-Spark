@@ -57,9 +57,9 @@ async function readProduct(f, userId, strict, p = null) {
   const post = needsPost(type, types);
 
   if (title && title.length < 3) e.title = "Нэр хэт богино байна";
-  if (price !== null && (price < PRICE_MIN || price > PRICE_MAX)) e.price = `Үнэ ${PRICE_MIN.toLocaleString("en-US")}–${PRICE_MAX.toLocaleString("en-US")}₮ хооронд байна`;
+  if (price !== null && (price < PRICE_MIN || price > PRICE_MAX)) e.price = `Үнэ ${PRICE_MIN.toLocaleString("en-US")}-${PRICE_MAX.toLocaleString("en-US")}₮ хооронд байна`;
   if (stock !== null && stock > 100000) e.stock = "Тоо ширхэг хэт их байна";
-  if (weight !== null && (weight < 0.01 || weight > 30)) e.weight = "Жин 0.01–30 кг хооронд байна";
+  if (weight !== null && (weight < 0.01 || weight > 30)) e.weight = "Жин 0.01-30 кг хооронд байна";
   if (strict) {
     if (!title) e.title = "Бүтээгдэхүүний нэрээ бичнэ үү";
     if (!type) e.type = "Төрлөө сонгоно уу";

@@ -156,7 +156,7 @@ async function Edits() {
                 <td className="adm-strong adm-clip">{r.title}</td>
                 <td><Chip>{r.kind}</Chip></td>
                 <td>{who(r)}</td>
-                <td className="adm-clip">{r.note || "—"}</td>
+                <td className="adm-clip">{r.note || "-"}</td>
                 <td>{ago(r.created_at)}</td>
                 <td className="adm-right">
                   <span className="adm-acts">

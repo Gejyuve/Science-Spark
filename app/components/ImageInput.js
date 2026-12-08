@@ -18,7 +18,7 @@ async function loadBitmap(src) {
   }
 }
 
-// Зургийг харьцаагаар нь тайрч (pos: x,y хувь — тайрах байрлал), жижигрүүлж, шахна
+// Зургийг харьцаагаар нь тайрч (pos: x,y хувь - тайрах байрлал), жижигрүүлж, шахна
 async function render(bmp, aspect, maxW, pos = { x: 50, y: 50 }) {
   const iw = bmp.width, ih = bmp.height;
   let sx = 0, sy = 0, sw = iw, sh = ih;
@@ -82,11 +82,11 @@ function fitNote(bw, bh, aspect, maxW, adjust) {
   const o = outSize(aspect, maxW);
   if (!o) return "";
   const yours = `Таны зураг ${bw}×${bh} px`;
-  if (bw < o.w || bh < o.h) return `${yours} — ${o.w}×${o.h} px-ээс жижиг тул бүдэг харагдаж магадгүй.`;
+  if (bw < o.w || bh < o.h) return `${yours}: ${o.w}×${o.h} px-ээс жижиг тул бүдэг харагдаж магадгүй.`;
   const r = bw / bh;
   if (Math.abs(r - aspect) / aspect < 0.02) return "";
   const side = r > aspect ? "хоёр хажуу" : "дээд, доод";
-  return `${yours} — харьцаа өөр тул ${side} хэсгээс тайрагдана.` + (adjust ? " Чирж байрлалыг тохируулж болно." : "");
+  return `${yours}: харьцаа өөр тул ${side} хэсгээс тайрагдана.` + (adjust ? " Чирж байрлалыг тохируулж болно." : "");
 }
 
 const parsePos = (s) => {
@@ -140,7 +140,7 @@ export default function ImageInput({
       setNote(fitNote(b.width, b.height, aspect, maxW, adjust));
       const start = { x: 50, y: 50 };
       if (adjust) {
-        // Эх зургийг (тайралгүй) хадгална — дараа нь дахин чирж болно
+        // Эх зургийг (тайралгүй) хадгална - дараа нь дахин чирж болно
         const src = await upload(await render(b, null, Math.max(maxW, 1600)));
         bmp.current = b;
         setSrcId(src);

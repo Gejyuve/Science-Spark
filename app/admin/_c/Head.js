@@ -66,7 +66,7 @@ export function Flash({ ok, error }) {
 }
 
 export const who = (r, p = "") =>
-  r[p + "first_name"] ? `${r[p + "initial"]}.${r[p + "first_name"]}` : r[p + "email"] || "—";
+  r[p + "first_name"] ? `${r[p + "initial"]}.${r[p + "first_name"]}` : r[p + "email"] || "-";
 
 // Жижиг сонголттой товч: дарахад сонголтууд (холбоос) гарна
 export function Pick({ label, value, options, badge }) {

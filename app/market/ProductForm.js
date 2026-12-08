@@ -155,9 +155,9 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
           </ul>
         )}
         {<dl className="mk-calc">
-          <div><dt>Худалдан авагч төлөх</dt><dd>{price ? fmtMnt(price) : "—"}</dd></div>
-          <div><dt>Зуучлалын шимтгэл {COMMISSION_PCT}%</dt><dd>{price ? `−${fmtMnt(feeOf(price))}` : "—"}</dd></div>
-          <div className="tot"><dt>Таны авах дүн</dt><dd>{price ? fmtMnt(Number(price) - feeOf(price)) : "—"}</dd></div>
+          <div><dt>Худалдан авагч төлөх</dt><dd>{price ? fmtMnt(price) : "-"}</dd></div>
+          <div><dt>Зуучлалын шимтгэл {COMMISSION_PCT}%</dt><dd>{price ? `−${fmtMnt(feeOf(price))}` : "-"}</dd></div>
+          <div className="tot"><dt>Таны авах дүн</dt><dd>{price ? fmtMnt(Number(price) - feeOf(price)) : "-"}</dd></div>
         </dl>}
         <p className="mc-note">{"Хүргэлтийн төлбөрийг худалдан авагч тусад нь төлнө. Мерчантын авах дүнг сар бүрийн тооцоогоор банкны дансанд шилжүүлнэ."}</p>
       </section>
@@ -218,7 +218,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
         {!["ready", "blocked"].includes(stage) && !magazine && (
           <span className="mk-next">Дараагийн алхам: <a href="#agreement" className="mc-link">мерчантын гэрээ</a></span>
         )}
-        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.sellerOrg?.name || p.seller || "—"}</span>}
+        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.sellerOrg?.name || p.seller || "-"}</span>}
         <span className="pf-grow" />
         {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}{magazine ? "Хадгалах" : "Ноорог хадгалах"}</button>}
         <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}{magazine ? "Маркетад нийтлэх" : "Редакц руу илгээх"}</button>

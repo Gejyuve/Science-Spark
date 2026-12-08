@@ -41,7 +41,7 @@ export default async function TicketPage({ params, searchParams }) {
   }
 
   const qr = owner && t.status === "valid" ? await qrDataUri(ticketUrl(t.code)) : null;
-  const holder = t.first_name ? `${t.initial}.${t.first_name}${t.surname ? ` ${t.surname}` : ""}` : "—";
+  const holder = t.first_name ? `${t.initial}.${t.first_name}${t.surname ? ` ${t.surname}` : ""}` : "-";
 
   return (
     <Shell user={user} active="/events" header="nav">

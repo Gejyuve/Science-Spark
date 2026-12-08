@@ -87,7 +87,7 @@ function MetaBlock({ kind, m }) {
 }
 
 
-// Нэг сэтгэгдэл ба түүний хариултууд (Figma: Асуулт · Дэлгэрэнгүй — муруй зураастай давхар хариулт)
+// Нэг сэтгэгдэл ба түүний хариултууд (Figma: Асуулт · Дэлгэрэнгүй - муруй зураастай давхар хариулт)
 function CommentNode({ c, kids, user, postId, canReply, depth, following, bounty }) {
   const children = kids[c.id] || [];
   const won = !depth && bounty?.status === "awarded" && bounty.comment_id === c.id;
@@ -205,7 +205,7 @@ function EventTop({ post, m }) {
   const rows = [
     ["f_date", fmtEventRange(m)],
     place && ["f_pin", place],
-    validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "—"}`],
+    validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "-"}`],
     m.price && ["f_ticket", `Тасалбар: ${m.price}`],
     m.capacity && ["f_people", `Бүртгэх хязгаар: ${m.capacity} хүн`],
   ].filter(Boolean);
