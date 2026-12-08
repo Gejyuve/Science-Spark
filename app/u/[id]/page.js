@@ -1,3 +1,4 @@
+import { SocialLinks } from "@/app/components/SocialIcon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sql, ensureSchema } from "@/lib/db";
@@ -203,11 +204,7 @@ export default async function PublicProfile({ params, searchParams }) {
             </div>
           </div>
           <div className="pu-actions">
-            {socials.map(([k, v]) => (
-              <a key={k} href={v} target="_blank" rel="noopener noreferrer nofollow" title={k}>
-                <img src={`/icons/${SOCIAL_ICON[k]}.svg`} width={44} height={44} alt={k} />
-              </a>
-            ))}
+            <SocialLinks socials={socials} cls="pu-soc soc" size={24} rel="noopener noreferrer nofollow" />
             {isMe ? (
               <Link href="/profile/edit" className="pu-follow ghost">Профайл засах</Link>
             ) : me ? (
