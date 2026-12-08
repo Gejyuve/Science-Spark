@@ -9,7 +9,7 @@ import { relTime } from "@/lib/format";
 import Shell from "../../components/Shell";
 import MiniMap from "../../components/MiniMap";
 import { InfluenceBtn } from "../../components/Influence";
-import { ClubAv } from "../../components/ClubBits";
+import { ClubAv, WorldMark } from "../../components/ClubBits";
 import { Avatar, Stat, FollowBtn, followingSet, fmtK } from "../../components/Bits";
 import { toggleClubFollow } from "../../clubs/actions";
 import { ArchiveRow } from "../../components/Cards";
@@ -73,7 +73,7 @@ export default async function OrgPage({ params }) {
           <div className="cp-top">
             <span className="cp-logo"><ClubAv c={{ id: c.id, name: c.name, logo: c.logo_id }} size={96} /></span>
             <div className="cp-title">
-              <h1>{c.name}</h1>
+              <h1>{c.name}{c.world && <> <WorldMark size={20} className="ww-r" /></>}</h1>
               <span className="cp-stat"><b>{fmtK(c.followers)}</b><small>дагагч</small><InfluenceBtn href={`/org/${id}/influence`} n={influence} /></span>
             </div>
             <span className="ss-grow" />
@@ -91,7 +91,6 @@ export default async function OrgPage({ params }) {
               )}
             </div>
           </div>
-          {c.world && <span className="ww-badge cp-wwb" title="Энэ нь байгууллагын албан ёсны хаяг биш">{UNOFFICIAL} · {PREPARED_BY}</span>}
           <p className="cp-about">{c.about}</p>
           {info.length > 0 && (
             <div className="cp-info">
