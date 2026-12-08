@@ -73,7 +73,7 @@ export default async function OrgPage({ params }) {
           <div className="cp-top">
             <span className="cp-logo"><ClubAv c={{ id: c.id, name: c.name, logo: c.logo_id }} size={96} /></span>
             <div className="cp-title">
-              <h1>{c.name}{c.world && <> <WorldMark size={20} className="ww-r" /></>}</h1>
+              <h1>{c.name}{c.world && <> <WorldMark size={24} className="ww-r" /></>}</h1>
               <span className="cp-stat"><b>{fmtK(c.followers)}</b><small>дагагч</small><InfluenceBtn href={`/org/${id}/influence`} n={influence} /></span>
             </div>
             <span className="ss-grow" />
