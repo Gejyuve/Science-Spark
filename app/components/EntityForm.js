@@ -296,7 +296,8 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
         ))}
       </section>
 
-      <section className="pf-card">
+      {/* «Дэлхий хаана» хаягийг бот удирддаг: бүртгүүлэгч хүний мэдээлэл хэрэггүй */}
+      {!entity?.world && <section className="pf-card">
         <h2>{org ? "Бүртгүүлж буй хүн" : "Клубийн удирдагч"}</h2>
         <p className="pf-sub">{org ? "Таны хувь хүний профайлаас автоматаар татагдсан тул эндээс өөрчлөх боломжгүй. Та байгууллагын админ болно." : "Та клубийн удирдагч болж бүртгүүлнэ. Зөвхөн удирдагч админ эрхтэй."}</p>
         <div className="cf-member lead">
@@ -310,7 +311,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
             <div className="pf-input cf-locked"><input value={v} readOnly tabIndex={-1} /></div>
           </div>
         ))}
-      </section>
+      </section>}
 
       {!org && (
         <section className="pf-card">
