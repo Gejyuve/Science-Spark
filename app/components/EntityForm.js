@@ -16,6 +16,8 @@ import Spark from "./Spark";
 const MONTHS = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"];
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: THIS_YEAR - 1950 + 1 }, (_, i) => THIS_YEAR - i);
+// Байгууллага (Nature 1869, Science 1880 г.м) илүү эрт байгуулагдсан байж болно
+const ORG_YEARS = Array.from({ length: THIS_YEAR - 1800 + 1 }, (_, i) => THIS_YEAR - i);
 const SOC_PH = { facebook: "facebook.com/…", instagram: "instagram.com/…", x: "x.com/…", linkedin: "linkedin.com/company/…", youtube: "youtube.com/@…" };
 const msg = (text) => ({ onInvalid: (e) => e.target.setCustomValidity(text), onInput: (e) => e.target.setCustomValidity("") });
 
@@ -219,7 +221,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
 
         <Label>Байгуулагдсан он, сар, өдөр</Label>
         <div className="pf-grid3">
-          <div className="pf-select"><select name="fy" defaultValue={e._fy ?? (fd0 ? fd0.getUTCFullYear() : "")}><option value="">Он</option>{YEARS.map((y) => <option key={y} value={y}>{y}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
+          <div className="pf-select"><select name="fy" defaultValue={e._fy ?? (fd0 ? fd0.getUTCFullYear() : "")}><option value="">Он</option>{(org ? ORG_YEARS : YEARS).map((y) => <option key={y} value={y}>{y}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
           <div className="pf-select"><select name="fm" defaultValue={e._fm ?? (fd0 ? fd0.getUTCMonth() + 1 : "")}><option value="">Сар</option>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
           <div className="pf-select"><select name="fd" defaultValue={e._fd ?? (fd0 ? fd0.getUTCDate() : "")}><option value="">Өдөр</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
         </div>

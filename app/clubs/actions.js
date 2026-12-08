@@ -57,7 +57,7 @@ async function readEntity(fd, user, kind, current = null) {
   const y = Number(fd.get("fy")), m = Number(fd.get("fm")), d = Number(fd.get("fd"));
   v.founded = null;
   if (y || m || d) {
-    if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return { error: "Байгуулагдсан он, сар, өдрөө бүрэн сонгоно уу." };
+    if (!(y >= 1800 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return { error: "Байгуулагдсан он, сар, өдрөө бүрэн сонгоно уу." };
     const dt = new Date(Date.UTC(y, m - 1, d));
     if (dt.getUTCDate() !== d) return { error: "Байгуулагдсан огноо буруу байна." };
     if (dt > new Date()) return { error: "Байгуулагдсан огноо ирээдүйд байж болохгүй." };
