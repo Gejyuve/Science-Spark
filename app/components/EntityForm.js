@@ -8,7 +8,7 @@ import MiniMap from "./MiniMap";
 import { createClub, createOrg, updateEntity } from "../clubs/actions";
 import { parseLocation, inMongolia } from "@/lib/geo";
 import { latinShare, LATIN_LIMIT, LATIN_MSG } from "@/lib/format";
-import { CLUB_CATEGORIES, ORG_TYPES, BOARD_MAX, BOARD_MIN, CLUB_TYPES, TASK_CLUB_TYPE } from "@/lib/clubs-shared";
+import { CLUB_CATEGORIES, ORG_TYPES, ORG_ACTIVITIES, ORG_SPECS, TAG_SEP, splitTags, BOARD_MAX, BOARD_MIN, CLUB_TYPES, TASK_CLUB_TYPE } from "@/lib/clubs-shared";
 import { COUNTRIES, MN_CITIES, SOCIALS, countWords } from "@/lib/profile";
 import { useDraft, hhmm } from "@/lib/useDraft";
 import Spark from "./Spark";
@@ -49,6 +49,21 @@ function PickOrWrite({ name, options, placeholder, required, reqMsg, initial = "
       <button type="button" className="cf-own" onClick={() => { setOwn((x) => !x); setV(""); }}>
         <img className="ic" src={own ? "/icons/chev16.svg" : "/icons/pen16.svg"} width={14} height={14} alt="" />{own ? "Жагсаалтаас" : "Өөрөө бичих"}
       </button>
+    </div>
+  );
+}
+
+// Олон сонголттой шошго (үйл ажиллагааны чиглэл, мэргэшсэн салбар). Жагсаалтад байхгүй хуучин утга ч сонгогдсон хэвээр харагдана.
+function TagPicker({ name, options, initial = "" }) {
+  const [picked, setPicked] = useState(() => splitTags(initial));
+  const all = [...options, ...picked.filter((x) => !options.includes(x))];
+  const toggle = (o) => setPicked((p) => (p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
+  return (
+    <div className="pf-chips cf-tags">
+      <input type="hidden" name={name} value={picked.join(TAG_SEP)} />
+      {all.map((o) => (
+        <label key={o} className="pf-chip"><input type="checkbox" checked={picked.includes(o)} onChange={() => toggle(o)} /><span>{o}</span></label>
+      ))}
     </div>
   );
 }
@@ -133,7 +148,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
   const L = org ? "Байгууллагын" : "Клубийн";
 
   // Бөглөсөн хувь (Figma: дээд талын 0–100%)
-  const KEYS = org ? ["logo", "cover", "name", "category", "fy", "about", "city", "address", "field", "website", "email", "phone"]
+  const KEYS = org ? ["logo", "cover", "name", "category", "fy", "about", "city", "address", "field", "specs", "website", "email", "phone"]
     : ["logo", "cover", "name", "club_type", "category", "fy", "city", "address", "location", "about", "rules", "website", "email", "phone"];
   const recount = () => {
     if (!form.current) return;
@@ -274,7 +289,9 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
         {org && (
           <>
             <Label>Үйл ажиллагааны чиглэл</Label>
-            <div className="pf-input"><input name="field" maxLength={120} defaultValue={e.field || ""} placeholder="Жишээ: Физик · Сансар судлал" /></div>
+            <TagPicker name="field" options={ORG_ACTIVITIES} initial={e.field || ""} />
+            <Label>Мэргэшсэн салбар</Label>
+            <TagPicker name="specs" options={ORG_SPECS} initial={e.specs || ""} />
           </>
         )}
         <Label>Вэбсайт</Label>
@@ -343,7 +360,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
 function fromDraft(e, d) {
   if (!d) return e;
   const x = { ...e };
-  for (const k of ["name", "club_type", "category", "country", "city", "address", "about", "rules", "field", "website", "email", "phone"]) if (k in d) x[k] = d[k];
+  for (const k of ["name", "club_type", "category", "country", "city", "address", "about", "rules", "field", "specs", "website", "email", "phone"]) if (k in d) x[k] = d[k];
   x.socials = { ...(e.socials || {}) };
   for (const s of SOCIALS) if (`s_${s.key}` in d) x.socials[s.key] = d[`s_${s.key}`];
   if ("fy" in d) { x._fy = d.fy; x._fm = d.fm; x._fd = d.fd; }
