@@ -21,14 +21,20 @@ export function ClubFollow({ id, viewer, followed }) {
 }
 
 // Клубийн нэр + оч · дагагч + дагах товч (Figma «Club info»)
-export function ClubPerson({ c, viewer, follows, size = 40, points, noPoints = false }) {
+// badge: нэрийн хажууд жижиг тэмдэг («Албан бус мэдээллийн хаяг» г.м)
+export function ClubPerson({ c, viewer, follows, size = 40, points, noPoints = false, badge = null }) {
   const followed = !!follows?.has(c.id);
   const href = `/${c.kind === "org" ? "org" : "club"}/${c.id}`;
   return (
     <div className="ss-person">
       <Link href={href} className="ss-person-av"><ClubAv c={c} size={size} /></Link>
       <div>
-        <Link href={href} className="ss-person-name"><b>{c.name}</b></Link>
+        {badge ? (
+          <span className="ww-namerow">
+            <Link href={href} className="ss-person-name"><b>{c.name}</b></Link>
+            <span className="ww-badge sm" title="Энэ нь байгууллагын албан ёсны хаяг биш. Science Spark редакц мэдээг нь товчлон бэлтгэдэг.">{badge}</span>
+          </span>
+        ) : <Link href={href} className="ss-person-name"><b>{c.name}</b></Link>}
         <span className="ss-statrow">
           <span className="ss-stat">
             {!noPoints && <>

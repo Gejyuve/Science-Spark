@@ -6,7 +6,8 @@ import { validCategory } from "@/lib/tree";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, canApproveEvents, canApproveTasks } from "@/lib/auth";
 import { APPROVE_REWARD } from "@/lib/levels";
-import { notify, notifyClubLeaders } from "@/lib/notify";
+import { notify, notifyClubLeaders, notifyClubFollowers } from "@/lib/notify";
+import { isWorldPost } from "@/lib/world-shared";
 import { audit } from "@/lib/admin";
 import { recordRevision } from "@/lib/revisions";
 import { firstReward } from "@/lib/celebrate";
@@ -28,7 +29,7 @@ export async function decidePost(formData) {
   const id = Number(formData.get("post_id"));
   if (!Number.isInteger(id)) redirect("/review");
   const back = `/review/${id}`;
-  const [p] = await sql`SELECT id, author_id, kind, title, subtitle, body, status, original, category, club_id, task_id, created_at FROM posts WHERE id = ${id}`;
+  const [p] = await sql`SELECT id, author_id, kind, title, subtitle, body, status, original, category, club_id, task_id, created_at, meta FROM posts WHERE id = ${id}`;
   if (!p || p.status !== "pending") go("/review", "error", "Энэ контент хянагдсан эсвэл олдсонгүй");
   if (p.author_id === user.id) go("/review", "error", "Өөрийн контентыг өөр хянагч хянана");
   if ((p.kind === TASK_KIND || p.kind === REPORT_KIND) && !canApproveTasks(user)) go("/review", "error", "Клубийн даалгавар, тайланг редакцийн админ шийднэ");
@@ -107,7 +108,10 @@ export async function decidePost(formData) {
         }
       }
     }
-    const reward = APPROVE_REWARD[p.kind];
+    // «Дэлхий хаана»: байгууллагын дагагчдад шинэ мэдээ. Ботод чанарын оч өгөхгүй (редакц бэлтгэсэн мэдээ).
+    const world = isWorldPost(p) && p.club_id;
+    if (world) await notifyClubFollowers({ clubId: p.club_id, kind: "world_post", postId: id });
+    const reward = world ? 0 : APPROVE_REWARD[p.kind];
     if (reward) {
       await sql`INSERT INTO points_ledger (user_id, delta, reason)
                 SELECT ${p.author_id}, ${reward}, ${"approved:post:" + id}
