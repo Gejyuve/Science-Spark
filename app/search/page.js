@@ -73,7 +73,7 @@ export default async function SearchPage({ searchParams }) {
              (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = c.id)::int AS followers,
              (c.name ILIKE ${like})::int AS in_name
       FROM clubs c
-      WHERE c.status = 'active' AND (c.name ILIKE ${like} OR c.about ILIKE ${like} OR c.field ILIKE ${like})
+      WHERE c.status = 'active' AND (c.name ILIKE ${like} OR c.about ILIKE ${like} OR c.field ILIKE ${like} OR c.specs ILIKE ${like})
       ORDER BY in_name DESC, followers DESC LIMIT 20`;
   }
   const following = await followingSet(user);

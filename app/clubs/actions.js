@@ -27,7 +27,8 @@ async function readEntity(fd, user, kind, current = null) {
   v.category = txt(fd, "category", 60);
   v.country = txt(fd, "country", 60) || "Монгол";
   v.city = txt(fd, "city", 60);
-  v.field = kind === "org" ? txt(fd, "field", 120) || null : null;
+  v.field = kind === "org" ? txt(fd, "field", 400) || null : null;
+  v.specs = kind === "org" ? txt(fd, "specs", 400) || null : null;
   v.address = String(fd.get("address") || "").trim().slice(0, 1000) || null;
   v.about = String(fd.get("about") || "").trim().slice(0, 1500);
   v.rules = kind === "club" ? String(fd.get("rules") || "").trim().slice(0, 1000) || null : null;
@@ -158,9 +159,9 @@ export async function createOrg(prev, fd) {
   let id;
   try {
     const [c] = await sql`
-      INSERT INTO clubs (kind, name, logo_id, cover_id, cover_src, cover_pos, category, field, founded, country, city, address, lat, lng,
+      INSERT INTO clubs (kind, name, logo_id, cover_id, cover_src, cover_pos, category, field, specs, founded, country, city, address, lat, lng,
         about, website, email, phone, socials, leader_id)
-      VALUES ('org', ${v.name}, ${v.logo}, ${v.cover}, ${v.coverSrc}, ${v.coverPos}, ${v.category}, ${v.field}, ${v.founded}, ${v.country}, ${v.city}, ${v.address},
+      VALUES ('org', ${v.name}, ${v.logo}, ${v.cover}, ${v.coverSrc}, ${v.coverPos}, ${v.category}, ${v.field}, ${v.specs}, ${v.founded}, ${v.country}, ${v.city}, ${v.address},
         ${v.lat}, ${v.lng}, ${v.about}, ${v.website}, ${v.email}, ${v.phone}, ${JSON.stringify(v.socials)}::jsonb, ${user.id})
       RETURNING id`;
     id = c.id;
@@ -182,7 +183,7 @@ export async function updateEntity(prev, fd) {
   if (r.error) return r;
   const v = r.v;
   await sql`UPDATE clubs SET name = ${v.name}, logo_id = ${v.logo}, cover_id = ${v.cover}, cover_src = ${v.coverSrc}, cover_pos = ${v.coverPos},
-      category = ${v.category}, field = ${v.field}, founded = ${v.founded}, country = ${v.country}, city = ${v.city}, address = ${v.address},
+      category = ${v.category}, field = ${v.field}, specs = ${v.specs}, founded = ${v.founded}, country = ${v.country}, city = ${v.city}, address = ${v.address},
       lat = ${v.lat}, lng = ${v.lng}, about = ${v.about}, rules = ${v.rules}, website = ${v.website}, email = ${v.email}, phone = ${v.phone},
       socials = ${JSON.stringify(v.socials)}::jsonb, club_type = COALESCE(${v.clubType}, club_type), updated_at = now()
     WHERE id = ${id}`;

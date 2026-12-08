@@ -6,6 +6,7 @@ import { sql, ensureSchema } from "@/lib/db";
 import { influenceCount } from "@/lib/referral";
 import { clubFollowSet } from "@/lib/clubs";
 import { relTime } from "@/lib/format";
+import { splitTags } from "@/lib/clubs-shared";
 import Shell from "../../components/Shell";
 import MiniMap from "../../components/MiniMap";
 import { InfluenceBtn } from "../../components/Influence";
@@ -97,6 +98,12 @@ export default async function OrgPage({ params }) {
               {info.map(([ic, k, v]) => (
                 <div key={k}><img className="ic" src={`/icons/${ic}.svg`} width={16} height={16} alt="" /><span><small>{k}</small><b>{v}</b></span></div>
               ))}
+            </div>
+          )}
+          {splitTags(c.specs).length > 0 && (
+            <div className="cp-specs">
+              <small>Мэргэшсэн салбар</small>
+              <div className="cp-tags">{splitTags(c.specs).map((t) => <span key={t}>{t}</span>)}</div>
             </div>
           )}
           {c.lat != null && (
