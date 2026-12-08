@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
-import { getUser, needsName } from "@/lib/auth";
+import { getUser, needsName, realUser, isSuperAdmin } from "@/lib/auth";
 import { notify, notifyStaff } from "@/lib/notify";
 import { ownImage, cleanPos } from "@/lib/images";
 import { SOCIALS, countWords } from "@/lib/profile";
@@ -175,10 +175,12 @@ export async function createOrg(prev, fd) {
 
 // Засах (зөвхөн удирдагч, админ)
 export async function updateEntity(prev, fd) {
-  const user = await guard();
+  let user = await guard();
   const id = Number(fd.get("id"));
   const [cur] = await sql`SELECT * FROM clubs WHERE id = ${id} AND status = 'active'`;
-  if (!cur || cur.leader_id !== user.id) return { error: "Зөвхөн удирдагч засах эрхтэй." };
+  // «Дэлхий хаана» байгууллагыг супер админ өөрөө (бот руу шилжилгүй) засна
+  if (cur?.world && isSuperAdmin(realUser(user))) user = realUser(user);
+  else if (!cur || cur.leader_id !== user.id) return { error: "Зөвхөн удирдагч засах эрхтэй." };
   const r = await readEntity(fd, user, cur.kind, cur);
   if (r.error) return r;
   const v = r.v;
