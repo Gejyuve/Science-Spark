@@ -11,7 +11,7 @@ import { ClubPerson } from "./ClubBits";
 import Share from "./Share";
 import { toggleSave, sparkPost } from "../posts/actions";
 import { fmtDuration } from "@/lib/video-format";
-import { isWorldPost, WORLD_TAG, WORLD_HREF, UNOFFICIAL } from "@/lib/world-shared";
+import { isWorldPost, WORLD_TAG, WORLD_HREF } from "@/lib/world-shared";
 
 // Нүүрний урсгал дахь нийтлэлийн карт (Figma: Нүүр · Асуулт/Нийтлэл карт)
 export default function PostCard({ p, viewer, following, clubFollows }) {
@@ -189,7 +189,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <When d={p.created_at} className={p.bounty_status === "open" ? `ss-date bq-age ${waitTone(p.created_at)}` : undefined} />
       </div>
       {club
-        ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} badge={world ? UNOFFICIAL : null} />
+        ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} />
         : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />}
       <Link href={`/post/${p.id}`} className="ss-card-body">
         {!isShort && <h2>{p.title}</h2>}

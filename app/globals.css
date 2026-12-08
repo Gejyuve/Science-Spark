@@ -5257,7 +5257,6 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .ww-badge { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.4; color: #8a5a00; background: #fff3d6; border: 1px solid #f1d9a0; white-space: nowrap; }
 .ww-badge.sm { margin: 0; padding: 1px 7px; font-size: 11px; }
 :root[data-theme="dark"] .ww-badge { color: #f3c969; background: #3a2e12; border-color: #5c4718; }
-.ww-namerow { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .ww-note { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.6; color: var(--text); background: var(--surface-2); }
 .ww-note b { font-weight: 600; }
 .cp-ww { margin: 16px 28px 0; }
@@ -5279,11 +5278,3 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 @media (max-width: 720px) { .cp-wwb { margin: 16px 16px 0; white-space: normal; } .cp-ww { margin: 14px 16px 0; } }
 @media (max-width: 720px) { .ww-list { padding: 14px 12px; } .ww-badge { white-space: normal; } }
 /* «Дэлхий хаана»: улбар шар Sparkles тэмдэг + тайлбар */
-.ww-mark { display: inline-flex; align-items: center; vertical-align: middle; color: #f5b335; cursor: help; outline: none; }
-.ww-mark.tip::after { top: calc(100% + 6px); white-space: normal; width: max-content; max-width: 240px; line-height: 1.4; font-size: 12px; font-weight: 500; }
-:root[data-theme="dark"] .ww-mark { color: #f7c04f; }
-.cp-title h1 .ww-mark { position: relative; top: -2px; }
-.ww-mark:focus::after, .ww-mark:active::after { opacity: 1; transform: none; }
-.ww-mark { position: relative; z-index: 2; -webkit-tap-highlight-color: transparent; }
-@media (max-width: 720px) { .ww-mark.tip::after { max-width: 200px; } }
-@media (max-width: 720px) { .ww-mark.ww-r::after { left: auto; right: 0; } }
