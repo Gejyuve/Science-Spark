@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3fbf9"/><stop offset="1" stop-color="#d7efe9"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fa28f"/><stop offset="1" stop-color="#127a6c"/></linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f0a92e"/></linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08f"/><stop offset="1" stop-color="#f5b83f"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity=".14"/></filter>
+  </defs>
+  <ellipse cx="200" cy="268" rx="165" ry="14" fill="#000" opacity=".06"/>
+  <!-- School / library -->
+  <g filter="url(#sh)">
+    <rect x="70" y="112" width="260" height="150" rx="6" fill="url(#wall)"/>
+    <path d="M52 118 L200 44 L348 118 Z" fill="url(#roof)"/>
+    <rect x="52" y="112" width="296" height="12" rx="3" fill="#0f6a5e"/>
+    <circle cx="200" cy="88" r="15" fill="#f3fbf9"/>
+    <path d="M200 76 l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z" fill="#f5b83f"/>
+    <g fill="#9fd8cd">
+      <rect x="90" y="140" width="34" height="38" rx="3"/><rect x="138" y="140" width="34" height="38" rx="3"/>
+      <rect x="228" y="140" width="34" height="38" rx="3"/><rect x="276" y="140" width="34" height="38" rx="3"/>
+      <rect x="90" y="196" width="34" height="38" rx="3"/><rect x="276" y="196" width="34" height="38" rx="3"/>
+    </g>
+    <g stroke="#f3fbf9" stroke-width="3">
+      <path d="M107 140v38M90 159h34M155 140v38M138 159h34M245 140v38M228 159h34M293 140v38M276 159h34M107 196v38M90 215h34M293 196v38M276 215h34"/>
+    </g>
+    <path d="M180 262v-56a20 20 0 0 1 40 0v56z" fill="#127a6c"/>
+  </g>
+  <!-- Magazines coming out of the gift box -->
+  <g filter="url(#sh)">
+    <g transform="rotate(-14 150 196)"><rect x="128" y="150" width="46" height="64" rx="3" fill="#2bb3a0"/><rect x="133" y="157" width="36" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="133" y="168" width="22" height="4" rx="2" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(-3 185 190)"><rect x="162" y="138" width="46" height="66" rx="3" fill="#d6d33a"/><rect x="167" y="145" width="36" height="7" rx="2" fill="#222" opacity=".75"/><rect x="167" y="156" width="22" height="4" rx="2" fill="#222" opacity=".45"/></g>
+    <g transform="rotate(9 222 192)"><rect x="198" y="142" width="46" height="66" rx="3" fill="#ec6a3c"/><rect x="203" y="149" width="36" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="203" y="160" width="22" height="4" rx="2" fill="#fff" opacity=".6"/></g>
+    <g transform="rotate(20 254 200)"><rect x="232" y="156" width="44" height="62" rx="3" fill="#7a5ce0"/><rect x="237" y="163" width="34" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="237" y="174" width="20" height="4" rx="2" fill="#fff" opacity=".6"/></g>
+  </g>
+  <!-- Gift box -->
+  <g filter="url(#sh)">
+    <rect x="126" y="196" width="148" height="76" rx="5" fill="url(#box)"/>
+    <rect x="118" y="186" width="164" height="20" rx="4" fill="url(#lid)"/>
+    <rect x="191" y="186" width="18" height="86" fill="#d8322f"/>
+    <path d="M200 186c-14-22-44-24-42-8 2 11 26 10 42 8z" fill="#e2403c"/>
+    <path d="M200 186c14-22 44-24 42-8-2 11-26 10-42 8z" fill="#e2403c"/>
+    <circle cx="200" cy="186" r="7" fill="#b8231f"/>
+  </g>
+  <!-- Sparkles -->
+  <g fill="#f5b83f">
+    <path d="M70 70l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+    <path d="M336 58l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4z"/>
+    <path d="M352 170l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#1fa28f"/>
+    <path d="M44 190l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#1fa28f"/>
+  </g>
+</svg>

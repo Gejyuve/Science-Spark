@@ -3862,6 +3862,11 @@ button.ss-composer { width: 100%; border: 0; font: inherit; text-align: left; cu
 .bt-note { max-width: 640px; margin: 0; font-size: 13px; line-height: 1.5; }
 .bt-unread { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #e5484d; color: #fff; font-style: normal; font-size: 11px; }
 .pf-botbar { position: relative; z-index: 1; max-width: 880px; margin: 16px auto 0; }
+/* Профайл засах: буцах товч */
+.pf-backrow { position: relative; z-index: 1; max-width: 800px; margin: 12px auto -6px; }
+.pf-back { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px; border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: var(--card-shadow); }
+.pf-back:hover { color: var(--accent); }
+.pf-back img { transform: rotate(90deg); }
 
 /* Оч хүлээлгийн хөдөлгөөн (Spark.js): логоны том од амьсгалж гэрэлтэн, жижиг оч ээлжлэн анивчина */
 .spk { display: inline-grid; place-items: center; width: var(--spk); height: var(--spk); flex: none; vertical-align: middle; }
@@ -4874,6 +4879,7 @@ a.mk-cta { text-decoration: none; }
 .vd-opts.mz-gift-to { display: grid; grid-template-columns: 1fr; }
 .vd-opts.mz-gift-to label { min-width: 0; }
 .mk-card.gift .mk-card-img { background: linear-gradient(160deg, #fdf3dc 0%, #e9f8f5 100%); }
+.mk-card.gift.wish .mk-card-img { background: linear-gradient(160deg, #e9f8f5 0%, #e8eefc 100%); }
 @media (max-width: 720px) { .mg-map { height: 280px; } }
 /* Миний захиалгууд: нүүр зурагтай захиалгын мөр */
 .ss-card.mz-ord { display: flex; flex-direction: row; gap: 16px; padding: 14px 18px; align-items: flex-start; }
