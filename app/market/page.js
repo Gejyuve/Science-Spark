@@ -66,7 +66,7 @@ export default async function MarketPage({ searchParams }) {
             {/* «Сэтгүүл бэлгэнд авах»: сургууль, номын сан, клуб хүсэлтээ бүртгүүлнэ (/market/gift/wish) */}
             {giftIssues.length > 0 && (
               <Link href={user ? "/market/gift/wish" : "/login?next=/market/gift/wish"} className="mk-card gift wish">
-                <span className="mk-card-img mk-gift-img"><img src="/magazine/gift-bundle.webp" alt="Улаан туузаар боосон «Гэж Юу Вэ?» сэтгүүлүүд" loading="lazy" /><em className="mk-tag">Хүсэлт</em></span>
+                <span className="mk-card-img mk-gift-img"><img src="/magazine/gift-wish.svg" alt="Сургуулийн өмнө сэтгүүлтэй бэлгийн хайрцаг" loading="lazy" /><em className="mk-tag">Хүсэлт</em></span>
                 <span className="mk-card-body">
                   <b>Сэтгүүл бэлгэнд авах</b>
                   <strong>Үнэгүй</strong>
