@@ -9,7 +9,7 @@ import AdminNav from "./_c/AdminNav";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Редакц · Админ · Science Spark" };
 
-// Figma: Админ боард. Нэг боард — супер админд бүх хэсэг, админд зөвшөөрөгдсөн хэсгүүд.
+// Figma: Админ боард. Нэг боард - супер админд бүх хэсэг, админд зөвшөөрөгдсөн хэсгүүд.
 export default async function AdminLayout({ children }) {
   const user = await getUser();
   if (!isAdminRole(user)) redirect("/");

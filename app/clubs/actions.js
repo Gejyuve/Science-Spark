@@ -178,9 +178,11 @@ export async function updateEntity(prev, fd) {
   let user = await guard();
   const id = Number(fd.get("id"));
   const [cur] = await sql`SELECT * FROM clubs WHERE id = ${id} AND status = 'active'`;
-  // «Дэлхий хаана» байгууллагыг супер админ өөрөө (бот руу шилжилгүй) засна
-  if (cur?.world && isSuperAdmin(realUser(user))) user = realUser(user);
-  else if (!cur || cur.leader_id !== user.id) return { error: "Зөвхөн удирдагч засах эрхтэй." };
+  if (!cur) return { error: "Клуб, байгууллага олдсонгүй." };
+  // Супер админ ямар ч клуб, байгууллагын мэдээллийг засна (хэрэглэгч 2026-12-08). Бот руу шилжсэн ч өөрийн нэрээр.
+  const superEdit = cur.leader_id !== user.id && isSuperAdmin(realUser(user));
+  if (superEdit) user = realUser(user);
+  else if (cur.leader_id !== user.id) return { error: "Зөвхөн удирдагч засах эрхтэй." };
   const r = await readEntity(fd, user, cur.kind, cur);
   if (r.error) return r;
   const v = r.v;
@@ -195,7 +197,7 @@ export async function updateEntity(prev, fd) {
     await sql`UPDATE club_members SET role = 'member' WHERE club_id = ${id} AND role = 'board' AND NOT (user_id = ANY(${keep}))`;
     await sql`DELETE FROM club_invites WHERE club_id = ${id} AND NOT (user_id = ANY(${keep}))`;
     const [{ n }] = await sql`SELECT (SELECT COUNT(*) FROM club_members WHERE club_id = ${id} AND role = 'board') + (SELECT COUNT(*) FROM club_invites WHERE club_id = ${id}) AS n`;
-    await inviteBoard(id, v.name, idList(fd, "board").filter((x) => x !== user.id && !keep.includes(x)).slice(0, Math.max(0, BOARD_MAX - Number(n))), user);
+    await inviteBoard(id, v.name, idList(fd, "board").filter((x) => x !== user.id && x !== cur.leader_id && !keep.includes(x)).slice(0, Math.max(0, BOARD_MAX - Number(n))), user);
   }
   revalidatePath("/", "layout");
   redirect(`/${cur.kind === "org" ? "org" : "club"}/${id}`);

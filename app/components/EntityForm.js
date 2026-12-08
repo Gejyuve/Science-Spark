@@ -149,7 +149,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
   const fd0 = e.founded ? new Date(e.founded) : null;
   const L = org ? "Байгууллагын" : "Клубийн";
 
-  // Бөглөсөн хувь (Figma: дээд талын 0–100%)
+  // Бөглөсөн хувь (Figma: дээд талын 0-100%)
   const KEYS = org ? ["logo", "cover", "name", "category", "fy", "about", "city", "address", "field", "specs", "website", "email", "phone"]
     : ["logo", "cover", "name", "club_type", "category", "fy", "city", "address", "location", "about", "rules", "website", "email", "phone"];
   const recount = () => {
@@ -169,7 +169,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
       <section className="pf-card pf-head">
         <div className="pf-head-top">
           <img src="/icons/logo.svg" width={56} height={56} alt="" />
-          <b>{entity ? `${e.name} — мэдээлэл засах` : org ? "Байгууллагаа бүртгүүлж, нийгэмлэгийн нэг хэсэг болоорой" : "Клубээ бүртгүүлж, гишүүдээ угтаарай"}</b>
+          <b>{entity ? `${e.name}: мэдээлэл засах` : org ? "Байгууллагаа бүртгүүлж, нийгэмлэгийн нэг хэсэг болоорой" : "Клубээ бүртгүүлж, гишүүдээ угтаарай"}</b>
           <span className="pf-total"><strong>{filled}</strong> / 100%</span>
         </div>
         <div className="pf-bar"><i style={{ width: `${filled}%` }} /></div>
@@ -324,7 +324,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <div><b>{leader.name} <em className="cf-you">{org ? "Админ" : "Удирдагч"}</em></b><small>{[leader.job, leader.email].filter(Boolean).join(" · ")}</small></div>
           <Link href="/profile/edit" className="cf-ghost">Профайл засах</Link>
         </div>
-        {[["Овог, нэр", leader.full], ["Одоо хийж буй ажил", leader.job || "—"], ["Имэйл", leader.email]].map(([k, v]) => (
+        {[["Овог, нэр", leader.full], ["Одоо хийж буй ажил", leader.job || "-"], ["Имэйл", leader.email]].map(([k, v]) => (
           <div key={k}>
             <Label right={<span className="cf-lock">🔒 Профайлаас</span>}>{k}</Label>
             <div className="pf-input cf-locked"><input value={v} readOnly tabIndex={-1} /></div>

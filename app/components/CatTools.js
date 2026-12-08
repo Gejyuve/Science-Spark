@@ -37,7 +37,7 @@ function PathPicker({ tree, value, onChange, minDepth = 1, label = "Байрла
       {levels.map((lv, i) => (
         <span key={lv.parent.path || "root"} className="cat-box">
           <select value={lv.value} onChange={(e) => onChange(e.target.value || parts.slice(0, i).join("/"))} aria-label={`${label} · ${i + 1}-р түвшин`}>
-            <option value="">{i < minDepth ? "Сонгоно уу" : i >= optionalFrom ? "— энд нэмнэ" : "Сонгоно уу"}</option>
+            <option value="">{i < minDepth ? "Сонгоно уу" : i >= optionalFrom ? "Энд нэмнэ" : "Сонгоно уу"}</option>
             {lv.parent.kids.map((k) => <option key={k.path} value={k.path}>{k.name}</option>)}
           </select>
           <img src="/icons/chevdown.svg" width={18} height={18} alt="" />

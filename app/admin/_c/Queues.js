@@ -91,7 +91,7 @@ export async function Cats() {
             <tbody>
               {reps.map((r) => (
                 <tr key={r.id}>
-                  <td className="adm-strong">{r.path ? where(r.path) : "—"}</td>
+                  <td className="adm-strong">{r.path ? where(r.path) : "-"}</td>
                   <td><Chip tone="warn">{r.issue}</Chip></td>
                   <td className="adm-clip">{r.body}</td>
                   <td>{who(r)}</td>

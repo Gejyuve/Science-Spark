@@ -56,7 +56,7 @@ export async function decidePost(formData) {
   // Даалгавар: редакц хүндрэлээс нь хамаарч биелүүлсэн клубт олгох очийг тогтооно
   const isTask = p.kind === TASK_KIND;
   const reward = Math.round(Number(formData.get("reward")));
-  if (isTask && !(reward >= REWARD_MIN && reward <= REWARD_MAX)) go(back, "error", `Даалгаврын очийг ${REWARD_MIN}–${REWARD_MAX} хооронд оруулна уу`);
+  if (isTask && !(reward >= REWARD_MIN && reward <= REWARD_MAX)) go(back, "error", `Даалгаврын очийг ${REWARD_MIN}-${REWARD_MAX} хооронд оруулна уу`);
 
   let title = p.title, subtitle = p.subtitle, body = p.body, original = p.original, category = p.category, changed = false;
   if (editable) {

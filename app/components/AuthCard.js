@@ -16,7 +16,7 @@ export default function AuthCard({ action, error, children, footer, button = "А
         <img className="au-logo" src="/icons/logo.svg" width={96} height={96} alt="Science Spark" />
         <div className="au-quote">
           <p>“Харанхуйг зүхэж суухаар<br />нэг ч гэсэн лаа асаа”</p>
-          <span>— Элеонора Рузвельт</span>
+          <span>Элеонора Рузвельт</span>
         </div>
         {error && <p className="error">{error}</p>}
         {children}

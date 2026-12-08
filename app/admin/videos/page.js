@@ -99,7 +99,7 @@ export default async function AdminVideos({ searchParams }) {
                         <span><b>{v.title}</b><small>{fmtDate(v.created_at)}</small></span>
                       </span>
                     </td>
-                    <td>{v.playlist || "—"}</td>
+                    <td>{v.playlist || "-"}</td>
                     <td>{!v.price && !v.price_mnt ? "Үнэгүй" : [v.price && `${v.price} оч`, v.price_mnt && `${v.price_mnt.toLocaleString("en-US")}₮`].filter(Boolean).join(" · ")}</td>
                     <td>{v.page_views || 0} / {v.views}</td>
                     <td><Chip tone={STATE[v.status]?.[1]}>{STATE[v.status]?.[0] || v.status}</Chip>{v.featured && <Chip tone="warn">Онцлох</Chip>}</td>

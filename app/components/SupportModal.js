@@ -141,7 +141,7 @@ export default function SupportModal({ kind, label, className = "", loggedIn, pr
                   ))}
                 </div>
                 <label className="san-field">Өөр дүн (₮)
-                  <input name="amount_custom" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={`${fmt(min)} – ${fmt(max)}`} />
+                  <input name="amount_custom" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={`${fmt(min)} - ${fmt(max)}`} />
                 </label>
                 {!isTop && <>
                 <label className="san-field">{isTip ? "Бичээчид хэлэх үг" : "Бичээчдэд хэлэх үг"} (заавал биш)

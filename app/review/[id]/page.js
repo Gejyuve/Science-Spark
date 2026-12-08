@@ -139,7 +139,7 @@ export default async function ReviewPost({ params, searchParams }) {
                 <input name="reward" type="number" min={REWARD_MIN} max={REWARD_MAX} step={5} defaultValue={REWARD_DEFAULT} required inputMode="numeric" />
                 <span>оч</span>
               </label>
-              <p className="adm-muted small">Хийхэд хэр хэцүүгээс нь хамаарч {REWARD_MIN}–{REWARD_MAX} оч. Жишээ нь: энгийн туршилт 30, хэдэн өдрийн ажиглалт 100, том төсөл 300. Биелүүлсэн клуб тайлан нь батлагдмагц энэ очийг авч, даалгаврыг нэмсэн клубт {AUTHOR_SHARE}% нь очно.</p>
+              <p className="adm-muted small">Хийхэд хэр хэцүүгээс нь хамаарч {REWARD_MIN}-{REWARD_MAX} оч. Жишээ нь: энгийн туршилт 30, хэдэн өдрийн ажиглалт 100, том төсөл 300. Биелүүлсэн клуб тайлан нь батлагдмагц энэ очийг авч, даалгаврыг нэмсэн клубт {AUTHOR_SHARE}% нь очно.</p>
             </section>
           )}
           <section className="adm-card">

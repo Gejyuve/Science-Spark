@@ -95,7 +95,7 @@ export default async function Users({ searchParams }) {
                       <td className="adm-strong">{w.month}</td>
                       <td>{w.total}</td>
                       <td>{w.total ? Math.round((w.rejected / w.total) * 100) : 0}%</td>
-                      <td>{w.total ? `${w.avg_h} цаг` : "—"}</td>
+                      <td>{w.total ? `${w.avg_h} цаг` : "-"}</td>
                       <td>{w.last_at ? ago(w.last_at) : <Chip tone="warn">Хянаагүй</Chip>}</td>
                     </>);
                   })() : (<>
@@ -171,8 +171,8 @@ async function Entities({ user, t, q, like, pg, tabs, k, ok, error }) {
                       <span><b>{c.name}</b>{sup && c.email && <small>{c.email}</small>}</span>
                     </span>
                   </td>
-                  <td>{c.lid ? <Link href={`/admin/users/${c.lid}`}>{who(c)}</Link> : "—"}{sup && c.lemail && <small className="adm-note">{c.lemail}</small>}</td>
-                  <td>{(org ? c.field : c.club_type) || "—"}{c.city ? <small className="adm-note">{c.city}</small> : null}</td>
+                  <td>{c.lid ? <Link href={`/admin/users/${c.lid}`}>{who(c)}</Link> : "-"}{sup && c.lemail && <small className="adm-note">{c.lemail}</small>}</td>
+                  <td>{(org ? c.field : c.club_type) || "-"}{c.city ? <small className="adm-note">{c.city}</small> : null}</td>
                   {!org && <td>{c.members}</td>}
                   <td>{c.followers}</td>
                   <td>{fmtDate(c.created_at)}</td>

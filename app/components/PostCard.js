@@ -30,7 +30,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   // «Дэлхий хаана»: олон улсын байгууллагын мэдээний товчлол (албан бус хаяг)
   const world = isWorldPost(p);
   const excerpt = plainBody.length > 320 ? plainBody.slice(0, 320) + "…" : plainBody;
-  // Нийтлэгдээгүй контент: оч, сэтгэгдэлгүй — төлөв ба дараагийн алхам
+  // Нийтлэгдээгүй контент: оч, сэтгэгдэлгүй - төлөв ба дараагийн алхам
   const ST = { pending: ["Редакцын хяналтад", "wait"], rejected: ["Засвар хийхээр буцаасан", "bad"], removed: ["Нуугдсан", "bad"], draft: ["Ноорог", "wait"] };
   const st = p.status && ST[p.status];
   const mine = viewer && viewer.id === p.author_id;
@@ -106,7 +106,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
     const link = m.link || m.source;
     const ev = (isEv ? [
       ["f_date", fmtEventRange(m)],
-      validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "—"}`],
+      validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "-"}`],
       m.price && ["f_ticket", m.price],
       m.capacity && ["f_people", `${m.capacity} хүн`],
     ] : [

@@ -92,7 +92,7 @@ export default async function Logic({ searchParams }) {
                         <>
                           <b className="adm-strong">Тусламж хэсгээс</b>
                         </>
-                      ) : "—"}
+                      ) : "-"}
                     </td>
                     <td className="adm-wrap adm-clip">{r.body}{r.note && <small className="adm-note">Хариу: {r.note}</small>}</td>
                     <td><Link href={`/admin/users/${r.uid}`}>{who(r)}</Link></td>

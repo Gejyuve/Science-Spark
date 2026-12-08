@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 
 // Өөрийн профайлын табын мөрөнд «Байгуулах»: клуб эсвэл байгууллагын профайл үүсгэх сонголт.
-// club / org = аль хэдийн байгаа клуб, байгууллага ({ id, name }) — байвал тэр сонголт хаалттай
+// club / org = аль хэдийн байгаа клуб, байгууллага ({ id, name }) - байвал тэр сонголт хаалттай
 export default function CreateEntity({ club, org }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {

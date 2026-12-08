@@ -75,7 +75,7 @@ async function Issues() {
               {rows.map((i) => (
                 <tr key={i.id}>
                   <td><b>№{i.number}</b> · {i.title}</td>
-                  <td>{i.pages || "—"}</td>
+                  <td>{i.pages || "-"}</td>
                   <td>{i.price_mnt ? fmtMnt(i.price_mnt) : "Үнэгүй"}</td>
                   <td>{n(i.buyers)} · {fmtMnt(i.online)}</td>
                   <td>{i.print_price ? `${n(i.copies)} ш · ${fmtMnt(i.print_price)}` : "Зарахгүй"}</td>
@@ -187,7 +187,7 @@ async function Requests({ st }) {
               <div className="mz-order-top">
                 <b>{REQUEST_KIND[r.kind]}{r.size ? ` · ${r.size}` : ""} · {r.number ? `№${r.number} дугаарт` : "дараагийн дугаарт"}</b>
                 <Chip tone={REQUEST_STATUS[r.status]?.[1]}>{REQUEST_STATUS[r.status]?.[0]}</Chip>
-                <small>{when(r.created_at)} · {r.user_id ? <Link href={`/u/${r.user_id}`}>{who(r)}</Link> : "—"}</small>
+                <small>{when(r.created_at)} · {r.user_id ? <Link href={`/u/${r.user_id}`}>{who(r)}</Link> : "-"}</small>
               </div>
               <div className="mz-addr">
                 <span><small>Холбогдох</small><b>{r.name}{r.org ? ` · ${r.org}` : ""}</b><a href={`tel:${r.phone}`}>{phoneFmt(r.phone)}</a>{r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}</span>

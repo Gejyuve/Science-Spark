@@ -35,7 +35,7 @@ export default function CategoryPicker({ tree, name = "category", defaultValue =
           <span>{label[i] || "Дэд салбар"}{i >= 2 && <em> заавал биш</em>}</span>
           <span className="cat-box">
             <select value={lv.value} onChange={(e) => setPath(e.target.value || parts.slice(0, i).join("/"))}>
-              <option value="">{i === 0 ? "Сонгоно уу" : i >= 2 ? "— (энэ түвшинд үлдэх)" : "Сонгоно уу"}</option>
+              <option value="">{i === 0 ? "Сонгоно уу" : i >= 2 ? "(энэ түвшинд үлдэх)" : "Сонгоно уу"}</option>
               {lv.parent.kids.map((k) => <option key={k.path} value={k.path}>{k.name}</option>)}
             </select>
             <img src="/icons/chevdown.svg" width={18} height={18} alt="" />

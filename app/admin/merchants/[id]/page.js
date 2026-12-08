@@ -9,7 +9,7 @@ import { listAgreements, AGREEMENT_STATUS } from "@/lib/merchant-agreement";
 import { loadSettings } from "@/lib/settings";
 import { companyMissing } from "@/lib/company";
 
-const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
+const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "-");
 const kb = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1000))}KB`);
 
 // Шийдвэр: [үйлдэл, товчны нэр, өнгө, ямар төлөвт харагдах]
@@ -61,11 +61,11 @@ export default async function AdminMerchant({ params, searchParams }) {
         <section className="adm-card">
           <div className="adm-card-head"><b>{m.type === "business" ? "Байгууллагын мэдээлэл" : "Хувийн мэдээлэл"}</b></div>
           <dl className="mca-dl">
-            {fields.map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{p[k] || "—"}</dd></div>)}
-            <div><dt>Дэлгүүрийн нэр</dt><dd>{m.shop_name || "—"}</dd></div>
-            <div><dt>Бүтээгдэхүүний төрөл</dt><dd>{m.product_types.join(", ") || "—"}</dd></div>
+            {fields.map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{p[k] || "-"}</dd></div>)}
+            <div><dt>Дэлгүүрийн нэр</dt><dd>{m.shop_name || "-"}</dd></div>
+            <div><dt>Бүтээгдэхүүний төрөл</dt><dd>{m.product_types.join(", ") || "-"}</dd></div>
             <div><dt>НӨАТ төлөгч</dt><dd>{m.vat_payer ? "Тийм" : "Үгүй"}</dd></div>
-            <div><dt>Татвар төлөгчийн дугаар</dt><dd>{m.tax_id || "—"}</dd></div>
+            <div><dt>Татвар төлөгчийн дугаар</dt><dd>{m.tax_id || "-"}</dd></div>
           </dl>
         </section>
 
@@ -112,7 +112,7 @@ export default async function AdminMerchant({ params, searchParams }) {
               <small>{d.label}{d.need?.includes(m.type) ? " · заавал" : ""}</small>
               {docOf(k).length ? docOf(k).map((x) => (
                 <a key={x.id} href={`/api/merchant/doc/${x.id}`} target="_blank" rel="noopener">{DOC_MIME[x.mime]} · {x.file_name} · {kb(x.size)}</a>
-              )) : <span className="adm-muted">—</span>}
+              )) : <span className="adm-muted">-</span>}
             </div>
           ))}
           <p className="adm-muted small">Баримт нээх бүр аудит логт бичигдэнэ.</p>

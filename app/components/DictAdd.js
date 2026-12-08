@@ -20,7 +20,7 @@ export function TermCard({ v }) {
     <div className="tm-card">
       <div className="tm-card-top"><b>{v.title || "Нэр томьёо"}</b><em className="tm-badge"><img src="/icons/dict.svg" width={11} height={11} alt="" />Толь</em></div>
       <div className="tm-langs">
-        <span><i>EN</i>{v.en || "—"}</span>
+        <span><i>EN</i>{v.en || "-"}</span>
         {v.ru && <span><i>RU</i>{v.ru}</span>}
         {v.la && <span><i>LA</i>{v.la}</span>}
       </div>

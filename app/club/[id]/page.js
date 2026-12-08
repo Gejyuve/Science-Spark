@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { defaultCover } from "@/lib/covers";
 import { notFound, redirect } from "next/navigation";
-import { getUser } from "@/lib/auth";
+import { getUser, realUser, isSuperAdmin } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { influenceCount } from "@/lib/referral";
 import { membershipOf, clubFollowSet, BOARD_MAX, ymd } from "@/lib/clubs";
@@ -131,6 +131,9 @@ export default async function ClubPage({ params, searchParams }) {
               {user && (
                 <form action={toggleClubFollow}><input type="hidden" name="club_id" value={id} />
                   <button type="submit" className={"cp-btn ghost" + (followed ? " on" : "")}>{followed ? "✓ Дагаж байна" : "Дагах"}</button></form>
+              )}
+              {!isLeader && isSuperAdmin(realUser(user)) && (
+                <Link href={`/club/${id}/edit`} className="cp-btn soft">Засах</Link>
               )}
               {isLeader ? (
                 <Link href={`/club/${id}/edit`} className="cp-btn"><img src="/icons/pen16.svg" width={14} height={14} alt="" style={{ filter: "brightness(10)" }} />Засах</Link>
@@ -289,7 +292,7 @@ export default async function ClubPage({ params, searchParams }) {
                   <Member m={r} viewer={user} following={following} />
                   <div className="cp-req-why">
                     <small>Нэгдэх шалтгаан</small>
-                    <p>{r.reason || "—"}</p>
+                    <p>{r.reason || "-"}</p>
                     {banned ? <em className="bad">1 сарын дотор шилжсэн · {ymd(until)} хүртэл хориотой</em>
                       : r.other ? <em className="warn">{r.other} клубийн гишүүн · зөвшөөрвөл {r.other}-аас хасагдаж, анхны клубийн оч нь хасагдана</em> : null}
                   </div>

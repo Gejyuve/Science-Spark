@@ -94,7 +94,7 @@ export default async function MarketPage({ searchParams }) {
                   {/* Сэтгүүлийн дугаар, багц: нэвтэрсэн гишүүнд 10% хөнгөлөлттэй үнэ, анхны үнийг зураастай */}
                   {disc
                     ? <strong>{fmtMnt(memberPrice(p.price, true))} <s className="mk-was">{fmtMnt(p.price)}</s></strong>
-                    : <strong>{p.price ? fmtMnt(p.price) : "—"}</strong>}
+                    : <strong>{p.price ? fmtMnt(p.price) : "-"}</strong>}
                   {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : (
                     <>
                       <span className="mk-seller">{p.sellerOrg?.name || p.shop_name || p.seller}</span>

@@ -10,7 +10,7 @@ import { MERCHANT_STATUS } from "@/lib/merchant-shared";
 import Head, { Chip, Flash } from "../_c/Head";
 import MerchantsPanel from "../merchants/Panel";
 
-const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
+const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "-");
 const TABS = [["pending_review", "Шалгах"], ["published", "Нийтлэгдсэн"], ["revision_required", "Засвар хүссэн"], ["hidden", "Нуусан"], ["rejected", "Татгалзсан"], ["draft", "Ноорог"]];
 const KIND = { item: "Сэтгүүл", bundle: "Сэтгүүлийн багц", membership: "Гишүүнчлэл" };
 
@@ -105,15 +105,15 @@ function Products({ rows, tab, mid, sup }) {
                 <tr key={p.id}>
                   <td className="adm-wrap">
                     <span className="mka-prod">
-                      <span className={"mka-th" + (p.issues?.length || p.issue_id ? " mag" : "")}>{p.images[0] ? <img src={p.images[0]} alt="" loading="lazy" /> : <i>{p.kind === "membership" ? `${p.months || 12} сар` : "—"}</i>}</span>
-                      <span><b>{p.title || "Нэргүй"}</b><small>{p.magazine ? KIND[p.kind] : p.type || "—"}</small></span>
+                      <span className={"mka-th" + (p.issues?.length || p.issue_id ? " mag" : "")}>{p.images[0] ? <img src={p.images[0]} alt="" loading="lazy" /> : <i>{p.kind === "membership" ? `${p.months || 12} сар` : "-"}</i>}</span>
+                      <span><b>{p.title || "Нэргүй"}</b><small>{p.magazine ? KIND[p.kind] : p.type || "-"}</small></span>
                     </span>
                   </td>
-                  <td>{p.price ? fmtMnt(p.price) : "—"}</td>
-                  <td>{p.stockLeft == null ? (p.kind === "membership" ? "Хязгааргүй" : "—") : p.stockLeft < 1 ? <span className="mka-out">Дууссан</span> : p.stockLeft}</td>
+                  <td>{p.price ? fmtMnt(p.price) : "-"}</td>
+                  <td>{p.stockLeft == null ? (p.kind === "membership" ? "Хязгааргүй" : "-") : p.stockLeft < 1 ? <span className="mka-out">Дууссан</span> : p.stockLeft}</td>
                   {mid
                     ? <td><Chip tone={PRODUCT_STATUS[p.status]?.[1]}>{PRODUCT_STATUS[p.status]?.[0]}</Chip></td>
-                    : <td>{p.m_id ? <Link href={`/admin/products?st=published&m=${p.m_id}`}>{p.sellerOrg?.name || p.seller}</Link> : p.magazine && p.seller ? <Link href="/admin/products?st=published&m=org">{p.seller}</Link> : "—"}{p.m_status && p.m_status !== "approved" ? <> <Chip tone="warn">{MERCHANT_STATUS[p.m_status]?.[0]}</Chip></> : null}</td>}
+                    : <td>{p.m_id ? <Link href={`/admin/products?st=published&m=${p.m_id}`}>{p.sellerOrg?.name || p.seller}</Link> : p.magazine && p.seller ? <Link href="/admin/products?st=published&m=org">{p.seller}</Link> : "-"}{p.m_status && p.m_status !== "approved" ? <> <Chip tone="warn">{MERCHANT_STATUS[p.m_status]?.[0]}</Chip></> : null}</td>}
                   <td>{when(tab === "published" && !mid ? p.published_at : p.updated_at)}</td>
                   <td className="mka-act">{p.magazine
                     ? (sup ? <Link href={`/market/${p.id}/edit`} className="adm-btn">Засах</Link> : <Link href={`/market/${p.id}`} className="adm-btn">Харах</Link>)
@@ -143,8 +143,8 @@ function Setup({ s, reqs }) {
               {reqs.map((r) => (
                 <tr key={r.id}>
                   <td><b>{r.name}</b></td>
-                  <td className="adm-wrap">{r.note || "—"}</td>
-                  <td>{r.userId ? <Link href={`/u/${r.userId}`}>{r.who || `№${r.userId}`}</Link> : "—"}</td>
+                  <td className="adm-wrap">{r.note || "-"}</td>
+                  <td>{r.userId ? <Link href={`/u/${r.userId}`}>{r.who || `№${r.userId}`}</Link> : "-"}</td>
                   <td>{when(r.at)}</td>
                   <td className="mka-act">
                     <form action={decideTypeRequest} className="mka-reqacts">

@@ -52,7 +52,7 @@ export default async function OrgPage({ params }) {
     FROM users u WHERE u.id = ${c.leader_id}` : [];
   const following = await followingSet(user);
   const followed = (await clubFollowSet(user)).has(id);
-  const isAdmin = !!user && (c.leader_id === user.id || (c.world && isSuperAdmin(realUser(user))));
+  const isAdmin = !!user && (c.leader_id === user.id || isSuperAdmin(realUser(user)));
   const socials = Object.entries(c.socials || {}).filter(([k, v]) => SOC[k] && v);
   const info = [
     ["sparkle", "Бүртгүүлсэн", relTime(c.created_at).text],

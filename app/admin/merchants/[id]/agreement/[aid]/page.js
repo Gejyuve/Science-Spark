@@ -10,7 +10,7 @@ import AgreementDoc from "@/app/merchant/agreement/AgreementDoc";
 import PrintButton from "@/app/merchant/agreement/PrintButton";
 import { signPlatform } from "../../../actions";
 
-const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 19).replaceAll("-", ".") : "—");
+const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 19).replaceAll("-", ".") : "-");
 
 // Админ > Мерчант > гэрээ: эх, баталгаажуулалтын бүртгэл, платформын нэрийн өмнөөс баталгаажуулах
 export default async function AdminAgreement({ params, searchParams }) {

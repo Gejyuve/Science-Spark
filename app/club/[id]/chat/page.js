@@ -11,7 +11,7 @@ import ClubChat from "../../../components/ClubChat";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Клубийн чат · Science Spark" };
 
-// Клубийн чат — тусдаа хуудас (зөвхөн гишүүд)
+// Клубийн чат - тусдаа хуудас (зөвхөн гишүүд)
 export default async function ClubChatPage({ params }) {
   const { id: raw } = await params;
   const id = Number(raw);
