@@ -1,3 +1,4 @@
+import { SocialLinks } from "@/app/components/SocialIcon";
 import Link from "next/link";
 import { defaultCover } from "@/lib/covers";
 import { notFound } from "next/navigation";
@@ -79,9 +80,7 @@ export default async function OrgPage({ params }) {
             </div>
             <span className="ss-grow" />
             <div className="cp-actions">
-              {socials.map(([k, v]) => (
-                <a key={k} href={v} target="_blank" rel="noopener nofollow" className="cp-soc" aria-label={k}><img src={`/icons/${SOC[k]}.svg`} width={18} height={18} alt="" /></a>
-              ))}
+              <SocialLinks socials={socials} cls="cp-soc soc" size={22} />
               {isAdmin ? (
                 <Link href={`/org/${id}/edit`} className="cp-btn">Засах</Link>
               ) : user ? (

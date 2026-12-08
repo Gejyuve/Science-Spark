@@ -1,3 +1,4 @@
+import { SocialLinks } from "@/app/components/SocialIcon";
 import Link from "next/link";
 import { defaultCover } from "@/lib/covers";
 import { notFound, redirect } from "next/navigation";
@@ -125,9 +126,7 @@ export default async function ClubPage({ params, searchParams }) {
             </div>
             <span className="ss-grow" />
             <div className="cp-actions">
-              {socials.map(([k, v]) => (
-                <a key={k} href={v} target="_blank" rel="noopener nofollow" className="cp-soc" aria-label={k}><img src={`/icons/${SOC[k]}.svg`} width={18} height={18} alt="" /></a>
-              ))}
+              <SocialLinks socials={socials} cls="cp-soc soc" size={22} />
               {user && (
                 <form action={toggleClubFollow}><input type="hidden" name="club_id" value={id} />
                   <button type="submit" className={"cp-btn ghost" + (followed ? " on" : "")}>{followed ? "✓ Дагаж байна" : "Дагах"}</button></form>
