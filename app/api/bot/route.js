@@ -35,8 +35,8 @@ export async function GET(req) {
                            WHERE kind = 'Нийтлэл' AND status <> 'removed' ORDER BY id DESC LIMIT 500`;
   const categories = [...NODES.values()].filter((n) => n.depth >= 2).map((n) => ({ path: n.path, name: n.name }));
   // «Дэлхий хаана»: олон улсын байгууллагын албан бус мэдээний хаягууд, сүүлийн мэдээ (эх сурвалжийн холбоосоор давхардуулахгүйн тулд)
-  const world_orgs = await sql`SELECT c.id, c.name, c.website FROM clubs c JOIN users u ON u.id = c.leader_id
-                               WHERE c.kind = 'org' AND c.world AND c.status = 'active' AND u.is_bot AND u.restricted_at IS NULL ORDER BY c.id`;
+  const world_orgs = await sql`SELECT c.id, c.name, c.website FROM clubs c
+                               WHERE c.kind = 'org' AND c.world AND c.status = 'active' ORDER BY c.id`;
   const world_recent = await sql`SELECT id, club_id AS org_id, title, status, created_at,
                                    ARRAY(SELECT s->>'url' FROM jsonb_array_elements(COALESCE(meta->'sources', '[]'::jsonb)) s WHERE s->>'url' IS NOT NULL) AS urls
                                  FROM posts WHERE meta->>'world' = 'true' AND status <> 'removed' ORDER BY id DESC LIMIT 300`;
@@ -79,12 +79,14 @@ export async function POST(req) {
 }
 
 // «Дэлхий хаана»: олон улсын байгууллагын албан бус хаягаар мэдээний товчлол редакц руу илгээнэ.
-// Хаягийг удирддаг бот бичээч болно, мэдээ байгууллагын нэрээр (posts.club_id) харагдана. Редакц хянаж нийтэлнэ.
+// Бот хаяг байхгүй: бичээч нь редакцыг удирддаг супер админ (зөвхөн редакцад харагдана), мэдээ байгууллагын нэрээр (posts.club_id) харагдана.
+// Редакц хянаж нийтэлнэ.
 async function worldPost(d) {
   const [org] = await sql`
-    SELECT c.id, c.name, u.id AS bot_id, u.bot_by FROM clubs c JOIN users u ON u.id = c.leader_id
-    WHERE c.id = ${Number(d.org_id) || 0} AND c.kind = 'org' AND c.world AND c.status = 'active' AND u.is_bot AND u.restricted_at IS NULL`;
+    SELECT c.id, c.name, (SELECT id FROM users WHERE role = 'superadmin' AND NOT is_bot ORDER BY id LIMIT 1) AS author_id
+    FROM clubs c WHERE c.id = ${Number(d.org_id) || 0} AND c.kind = 'org' AND c.world AND c.status = 'active'`;
   if (!org) return fail("«Дэлхий хаана» байгууллага олдсонгүй", 404);
+  if (!org.author_id) return fail("Супер админ олдсонгүй", 500);
   const title = String(d.title || "").trim().slice(0, 200);
   const subtitle = String(d.subtitle || "").trim().slice(0, 250) || null;
   const body = String(d.body || "").trim().slice(0, 40000);
@@ -106,9 +108,9 @@ async function worldPost(d) {
   const meta = { sources, cover: null, via: "bot_api", world: true };
   const [p] = await sql`
     INSERT INTO posts (author_id, kind, title, subtitle, body, status, category, club_id, meta)
-    VALUES (${org.bot_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
+    VALUES (${org.author_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
     RETURNING id`;
   // Редакцын бүх гишүүнд: дарахад хянах хуудас нээгдэнэ
-  await notifyStaff({ kind: "world_new", actorId: org.bot_id, clubId: org.id, postId: p.id });
+  await notifyStaff({ kind: "world_new", clubId: org.id, postId: p.id });
   return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

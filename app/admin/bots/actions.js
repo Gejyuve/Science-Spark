@@ -44,10 +44,10 @@ export async function switchBot(fd) {
 }
 
 // «Дэлхий хаана»: олон улсын байгууллагын (NASA, CERN г.м) албан бус мэдээний хаяг.
-// Шинэ бот + түүний удирддаг байгууллагын профайл (clubs.world) нэг дор үүснэ. Хүн админгүй: бот л мэдээ илгээнэ.
-// Дараа нь супер админ ботоор орж лого, ковер, танилцуулгаа бөглөнө.
+// Байгууллагын профайл (clubs.world) үүснэ. Бот хаяг, хүн админгүй (leader_id NULL): мэдээг Bot API илгээнэ.
+// Дараа нь супер админ өөрөө (бот руу шилжилгүй) лого, ковер, танилцуулгаа бөглөнө.
 export async function createWorldOrg(fd) {
-  const me = await superOnly();
+  await superOnly();
   const name = String(fd.get("name") || "").trim().replace(/\s+/g, " ").slice(0, 80);
   let website = String(fd.get("website") || "").trim().slice(0, 300);
   if (website && !/^https?:\/\//i.test(website)) website = "https://" + website;
@@ -56,15 +56,10 @@ export async function createWorldOrg(fd) {
   const [taken] = await sql`SELECT id FROM clubs WHERE lower(name) = lower(${name})`;
   if (taken) redirect("/admin/bots?error=" + encodeURIComponent("Ийм нэртэй клуб, байгууллага бүртгэлтэй байна"));
   const about = "Тус байгууллагын нээлттэй мэдээг Science Spark редакц монгол хэлээр товчлон хүргэдэг албан бус хаяг. Энэ нь байгууллагын албан ёсны хаяг биш.";
-  const [b] = await sql`
-    INSERT INTO users (email, password_hash, initial, first_name, is_bot, bot_by)
-    VALUES (NULL, ${"bot:" + crypto.randomBytes(24).toString("hex")}, 'Д', ${name}, true, ${me.id})
-    RETURNING id`;
   const [c] = await sql`
     INSERT INTO clubs (kind, name, about, website, field, leader_id, world)
-    VALUES ('org', ${name}, ${about}, ${website || null}, 'Олон улсын шинжлэх ухааны мэдээ', ${b.id}, true)
+    VALUES ('org', ${name}, ${about}, ${website || null}, 'Шинжлэх ухааны сэтгүүл зүй', NULL, true)
     RETURNING id`;
-  (await cookies()).set(BOT_COOKIE, String(b.id), COOKIE_OPTS);
   revalidatePath("/", "layout");
   redirect(`/org/${c.id}/edit`);
 }

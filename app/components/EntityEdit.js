@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import TopNav from "./TopNav";
 import { sql, ensureSchema } from "@/lib/db";
-import { getUser, displayName } from "@/lib/auth";
+import { getUser, displayName, realUser, isSuperAdmin } from "@/lib/auth";
 import EntityForm from "./EntityForm";
 import { leaderInfo } from "./EntityGate";
 
@@ -12,7 +12,9 @@ export default async function EntityEdit({ id, kind }) {
   await ensureSchema();
   const [c] = await sql`SELECT * FROM clubs WHERE id = ${id} AND kind = ${kind} AND status = 'active'`;
   if (!c) notFound();
-  if (c.leader_id !== user.id) redirect(`/${kind}/${id}`);
+  // «Дэлхий хаана» байгууллагыг супер админ өөрөө шууд засна (бот хаяг байхгүй)
+  const worldEdit = c.world && isSuperAdmin(realUser(user));
+  if (c.leader_id !== user.id && !worldEdit) redirect(`/${kind}/${id}`);
   let board = [];
   if (kind === "club") {
     const rows = await sql`
@@ -29,7 +31,7 @@ export default async function EntityEdit({ id, kind }) {
       <span className="au-blob a" aria-hidden="true" />
       <span className="au-blob b" aria-hidden="true" />
       <TopNav className="wr-nav" active={kind === "club" ? "/clubs" : undefined} />
-      <EntityForm kind={kind} entity={entity} board={board} leader={await leaderInfo(sql, user)} />
+      <EntityForm kind={kind} entity={entity} board={board} leader={await leaderInfo(sql, worldEdit ? realUser(user) : user)} />
     </div>
   );
 }

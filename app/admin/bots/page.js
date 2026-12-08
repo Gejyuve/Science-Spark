@@ -15,7 +15,6 @@ export default async function Bots({ searchParams }) {
   const sup = user.role === "superadmin";
   const { ok, error } = await searchParams;
   const [bots, world] = await Promise.all([listBots(), listWorldOrgs()]);
-  const worldBots = new Set(world.map((w) => w.bot_id));
   return (
     <>
       <Head user={user} title="Ботууд" sub="Имэйлгүй, супер админ удирддаг хувь хүний хаягууд. Сайтад энгийн хэрэглэгч шиг харагдана." />
@@ -34,7 +33,7 @@ export default async function Bots({ searchParams }) {
           <table className="adm-table">
             <thead><tr><th>Бот</th><th>Түвшин</th><th>Оч</th><th>Дагагч</th><th>Нийтлэл</th><th>Үүсгэсэн</th><th></th></tr></thead>
             <tbody>
-              {bots.filter((b) => !worldBots.has(b.id)).map((b) => (
+              {bots.map((b) => (
                 <tr key={b.id}>
                   <td>
                     <span className="adm-user">
@@ -68,7 +67,7 @@ export default async function Bots({ searchParams }) {
       <h2 className="adm-h2 ww-h">{WORLD_TAG}</h2>
       <div className="adm-bar">
         <p className="adm-muted bt-note">
-          Олон улсын байгууллагын (NASA, CERN г.м) нээлттэй мэдээг бот монгол хэлээр товчилж, эх сурвалжийн холбоостой редакц руу илгээнэ. Хянаж нийтэлсэн админы профайл мэдээн дээр «Хянасан» гэж харагдана.
+          Олон улсын байгууллагын (NASA, CERN г.м) нээлттэй мэдээг автомат даалгавар монгол хэлээр товчилж, эх сурвалжийн холбоостой редакц руу илгээнэ. Хянаж нийтэлсэн админы профайл мэдээн дээр «Хянасан» гэж харагдана.
           Профайл, мэдээ бүр дээр «{UNOFFICIAL}» гэж бичигдэнэ. Нэг байгууллагаас өдөрт {WORLD_DAILY} хүртэл мэдээ. Сарын шагналын санд оролцохгүй.
           {sup && <><br />Лого нь барааны тэмдэг: зөвшөөрөлгүй бол албан ёсны логог бүү тавь (NASA-гийн «meatball» лого г.м), оронд нь нэрээ бичсэн энгийн зураг ашиглана.</>}
         </p>
@@ -102,11 +101,7 @@ export default async function Bots({ searchParams }) {
                   <td className="adm-right">
                     <span className="adm-acts">
                       <Link href={`/org/${w.id}`} className="adm-btn">Профайл</Link>
-                      {sup && <form action={switchBot}>
-                        <input type="hidden" name="to" value={w.bot_id} />
-                        <input type="hidden" name="next" value={`/org/${w.id}/edit`} />
-                        <button className="adm-btn teal">Лого, мэдээлэл засах{w.unread > 0 && <em className="bt-unread">{w.unread}</em>}</button>
-                      </form>}
+                      {sup && <Link href={`/org/${w.id}/edit`} className="adm-btn teal">Лого, мэдээлэл засах</Link>}
                     </span>
                   </td>
                 </tr>
