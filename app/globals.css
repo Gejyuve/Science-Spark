@@ -5251,9 +5251,9 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 @media (max-width: 720px) { .cp-wwb { margin: 16px 16px 0; white-space: normal; } .cp-ww { margin: 14px 16px 0; } }
 @media (max-width: 720px) { .ww-list { padding: 14px 12px; } .ww-badge { white-space: normal; } }
 /* «Дэлхий хаана»: улбар шар Sparkles тэмдэг + тайлбар */
-.ww-mark { display: inline-flex; align-items: center; vertical-align: middle; color: #f97316; cursor: help; outline: none; }
+.ww-mark { display: inline-flex; align-items: center; vertical-align: middle; color: #f5b335; cursor: help; outline: none; }
 .ww-mark.tip::after { top: calc(100% + 6px); white-space: normal; width: max-content; max-width: 240px; line-height: 1.4; font-size: 12px; font-weight: 500; }
-:root[data-theme="dark"] .ww-mark { color: #fb923c; }
+:root[data-theme="dark"] .ww-mark { color: #f7c04f; }
 .cp-title h1 .ww-mark { position: relative; top: -2px; }
 .ww-mark:focus::after, .ww-mark:active::after { opacity: 1; transform: none; }
 .ww-mark { position: relative; z-index: 2; -webkit-tap-highlight-color: transparent; }

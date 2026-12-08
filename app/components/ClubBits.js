@@ -26,9 +26,9 @@ export function ClubFollow({ id, viewer, followed }) {
 export function WorldMark({ size = 18, className = "" }) {
   return (
     <span className={"ww-mark tip tip-l " + className} data-tip={AI_NOTE} tabIndex={0} aria-label={AI_NOTE}>
-      {/* Meta-гийн тэмдэгтэй ижил дугуй хэлбэр, гэхдээ «баталгаажсан» гэж ойлгогдохгүйн тулд дотор нь чек биш робот */}
+      {/* Цэвэр дугуй, дотор нь робот (чек биш: «баталгаажсан» гэж ойлгогдохгүйн тулд) */}
       <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M21.00 12.00Q23.47 15.07 19.79 16.50Q20.39 20.39 16.50 19.79Q15.07 23.47 12.00 21.00Q8.93 23.47 7.50 19.79Q3.61 20.39 4.21 16.50Q0.53 15.07 3.00 12.00Q0.53 8.93 4.21 7.50Q3.61 3.61 7.50 4.21Q8.93 0.53 12.00 3.00Q15.07 0.53 16.50 4.21Q20.39 3.61 19.79 7.50Q23.47 8.93 21.00 12.00Z" fill="currentColor" />
+        <circle cx="12" cy="12" r="11" fill="currentColor" />
         <g fill="#fff">
           <rect x="11.3" y="5.6" width="1.4" height="2.2" rx="0.7" />
           <circle cx="12" cy="5.6" r="1.1" />
