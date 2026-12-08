@@ -11,7 +11,7 @@ import { splitTags } from "@/lib/clubs-shared";
 import Shell from "../../components/Shell";
 import MiniMap from "../../components/MiniMap";
 import { InfluenceBtn } from "../../components/Influence";
-import { ClubAv, WorldMark } from "../../components/ClubBits";
+import { ClubAv } from "../../components/ClubBits";
 import { Avatar, Stat, FollowBtn, followingSet, fmtK } from "../../components/Bits";
 import { toggleClubFollow } from "../../clubs/actions";
 import { ArchiveRow } from "../../components/Cards";
@@ -75,7 +75,7 @@ export default async function OrgPage({ params }) {
           <div className="cp-top">
             <span className="cp-logo"><ClubAv c={{ id: c.id, name: c.name, logo: c.logo_id }} size={96} /></span>
             <div className="cp-title">
-              <h1>{c.name}{c.world && <> <WorldMark size={24} className="ww-r" /></>}</h1>
+              <h1>{c.name}</h1>
               <span className="cp-stat"><b>{fmtK(c.followers)}</b><small>дагагч</small><InfluenceBtn href={`/org/${id}/influence`} n={influence} /></span>
             </div>
             <span className="ss-grow" />

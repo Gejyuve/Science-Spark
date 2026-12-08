@@ -706,7 +706,7 @@ export default async function PostPage({ params, searchParams }) {
               {club ? (
                 <div>
                   <span className="ar-label">{isTask ? "Нэмсэн клуб:" : world ? "Эх байгууллага:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
-                  <ClubPerson c={club} viewer={user} follows={clubFollows} badge={world ? UNOFFICIAL : null} />
+                  <ClubPerson c={club} viewer={user} follows={clubFollows} />
                 </div>
               ) : null}
               {/* Даалгаврыг клубийн нэрээр харуулна, жинхэнэ бичсэн хүнийг зөвхөн редакц харна */}
