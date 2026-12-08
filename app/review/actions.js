@@ -29,7 +29,7 @@ export async function decidePost(formData) {
   const id = Number(formData.get("post_id"));
   if (!Number.isInteger(id)) redirect("/review");
   const back = `/review/${id}`;
-  const [p] = await sql`SELECT id, author_id, kind, title, subtitle, body, status, original, category, club_id, task_id, created_at, meta FROM posts WHERE id = ${id}`;
+  const [p] = await sql`SELECT id, author_id, kind, title, subtitle, body, status, original, category, club_id, task_id, created_at, meta, image_id FROM posts WHERE id = ${id}`;
   if (!p || p.status !== "pending") go("/review", "error", "Энэ контент хянагдсан эсвэл олдсонгүй");
   // «Дэлхий хаана» мэдээний бичээч нь зөвхөн техникийн (супер админ): тэр өөрөө ч хянаж болно, бичээчид мэдэгдэл очихгүй
   const world = isWorldPost(p);
@@ -50,6 +50,8 @@ export async function decidePost(formData) {
     go("/review", "ok", "Бичээч рүү буцаалаа");
   }
 
+  // «Дэлхий хаана» мэдээ бүр нэг зурагтай байна (Админ > Ботууд хэсгийн картаас нэмнэ)
+  if (world && !p.image_id) go(back, "error", "Зураггүй мэдээг нийтлэхгүй. Админ > Ботууд хэсгээс зураг нэмнэ үү");
   const checks = formData.getAll("check").length;
   if (checks < (editable ? CHECKS_POST : CHECKS_EVENT)) go(back, "error", "Зөвшөөрөхийн өмнө хяналтын жагсаалтыг бүрэн тэмдэглэнэ үү");
 
