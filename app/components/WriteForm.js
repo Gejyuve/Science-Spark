@@ -9,16 +9,20 @@ import CategoryPicker from "./CategoryPicker";
 import WritingRules, { RulesButton } from "./WritingRules";
 
 const KINDS = ["Нийтлэл", "Мэдээ"];
-const FIELDS = ["title", "subtitle", "kind", "category", "body", "sources", "image", "cover_source", "cover_url"];
+const FIELDS = ["title", "subtitle", "kind", "category", "body", "sources", "image", "image_src", "image_pos", "cover_source", "cover_url"];
 
 // Нийтлэл бичих маягт. Бичиж байсан бүх зүйлийг (текст, холбоос, зураг, эх сурвалж, төрөл, ангилал)
 // энэ хөтөч дээр автоматаар хадгалж, дараа нь буцаж ороход сэргээнэ.
 export default function WriteForm({ action, post = {}, tree, error, extra, heading, kinds = KINDS, locked = {}, submit = "Урьдчилж харах", draftKey, panel, rules = true }) {
   const form = useRef(null);
   const key = draftKey || (post.id ? `ss-draft:edit:${post.id}` : "ss-draft:new");
+  // Ковер: хадгалсан эх зураг байвал түүнээс, эс бөгөөс одоогийн зургаас чирж тайрна
+  const cv = post.meta?.cover || {};
+  const cropOk = cv.src && Number(cv.img) === Number(post.image_id);
   const base = {
     title: post.title || "", subtitle: post.subtitle || "", kind: KINDS.includes(post.kind) ? post.kind : "Нийтлэл",
     category: post.category || "", body: post.body || "", sources: post.meta?.sources || [], image: post.image_id ? String(post.image_id) : "",
+    image_src: post.image_id ? String(cropOk ? cv.src : post.image_id) : "", image_pos: cropOk && cv.pos ? cv.pos : "",
     cover_source: post.meta?.cover?.source || "", cover_url: post.meta?.cover?.url || "",
   };
   const [init, setInit] = useState(base);
@@ -44,7 +48,10 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
       const d = JSON.parse(raw);
       const changed = FIELDS.some((f) => JSON.stringify(d[f] ?? "") !== JSON.stringify(base[f] ?? ""));
       if (!changed) return;
-      setInit({ ...base, ...d, sources: Array.isArray(d.sources) ? d.sources : base.sources });
+      const next = { ...base, ...d, sources: Array.isArray(d.sources) ? d.sources : base.sources };
+      // Хуучин ноорогт эх зураг байхгүй бол сэргээсэн коверыг өөрийг нь эх болгоно
+      if (!d.image_src && next.image !== base.image) { next.image_src = next.image; next.image_pos = ""; }
+      setInit(next);
       setVer((v) => v + 1);
       setRestored(d.at || Date.now());
     } catch (e) {}
@@ -112,7 +119,7 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
         <div className="wr-sec-head">
           <div><h2>Нийтлэлийн ковер <em className="wr-req">Заавал</em></h2></div>
         </div>
-        <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" initial={init.image || null} required>
+        <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" adjust initial={init.image || null} initialSrc={init.image_src || null} initialPos={init.image_pos || null} required>
           <span className="wr-ring"><img src="/icons/imgadd.svg" width={26} height={26} alt="" /></span>
           <b>Ковер зураг нэмэх</b>
           <span className="wr-pick"><img src="/icons/plus16.svg" width={16} height={16} alt="" />Зураг сонгох</span>

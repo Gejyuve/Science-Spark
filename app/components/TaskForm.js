@@ -72,7 +72,7 @@ export default function TaskForm({ action, club, avatar, types, error }) {
           <div className="wr-sec-head">
             <div><h2>Ковер зураг <em className="wr-req">Заавал</em></h2></div>
           </div>
-          <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" required>
+          <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" adjust required>
             <span className="wr-ring"><img src="/icons/imgadd.svg" width={26} height={26} alt="" /></span>
             <b>Ковер зураг нэмэх</b>
             <span className="wr-pick"><img src="/icons/plus16.svg" width={16} height={16} alt="" />Зураг сонгох</span>

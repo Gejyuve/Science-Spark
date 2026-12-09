@@ -9,7 +9,7 @@ import { validLocal, toMin, spanText, nowLocal } from "@/lib/events";
 import { audit } from "@/lib/admin";
 import { SPARK_GET_WRITING, SPARK_GET_OTHER, WRITING_KINDS, APPROVE_REWARD, writeLevel } from "@/lib/levels";
 import { sparkWeight, dailyLimit, givenToday, rewardFirstSpark } from "@/lib/spark";
-import { ownImage } from "@/lib/images";
+import { ownImage, coverCrop } from "@/lib/images";
 import { validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
 import { walletBalance, fmtMnt } from "@/lib/money";
@@ -21,13 +21,13 @@ import { ACT_KEY, ACT_REWARD, checkPostLimit, grantPostReward, undoPostReward, g
 import { celebrate, firstReward, hadFirst, FIRST_KEYS, FIRST_REWARD } from "@/lib/celebrate";
 
 // Нийтлэл, мэдээний нэмэлт мэдээлэл: эх сурвалжууд, ковер зургийн эх сурвалж
-function articleMeta(fd) {
+function articleMeta(fd, imageId) {
   const t = (k, n) => String(fd.get(k) || "").trim().replace(/\s+/g, " ").slice(0, n);
   const url = t("cover_url", 300);
   const source = t("cover_source", 150);
   return {
     sources: cleanSources(fd.get("sources")),
-    cover: source ? { source, url: /^https?:\/\/\S+$/i.test(url) ? url : null } : null,
+    cover: source ? { source, url: /^https?:\/\/\S+$/i.test(url) ? url : null, ...coverCrop(fd, imageId) } : null,
   };
 }
 
@@ -50,10 +50,11 @@ export async function createPost(formData) {
   if (rule.error) redirect(`/write?error=${encodeURIComponent(rule.error)}`);
   if (!formData.get("image") || !String(formData.get("cover_source") || "").trim()) redirect(`/write?error=${encodeURIComponent("Ковер зураг болон түүний эх сурвалжийг заавал оруулна уу")}`);
   await ensureSchema();
+  const imageId = await ownImage(user.id, formData.get("image"));
   // Хэн бичсэн ч (хянагч, админ, супер админ ч) өөр хянагч батлах хүртэл нийтлэгдэхгүй.
   const rows = await sql`
     INSERT INTO posts (author_id, kind, title, subtitle, body, status, image_id, category, meta)
-    VALUES (${user.id}, ${kind}, ${title}, ${subtitle}, ${body}, 'draft', ${await ownImage(user.id, formData.get("image"))}, ${category}, ${JSON.stringify(articleMeta(formData))}::jsonb)
+    VALUES (${user.id}, ${kind}, ${title}, ${subtitle}, ${body}, 'draft', ${imageId}, ${category}, ${JSON.stringify(articleMeta(formData, imageId))}::jsonb)
     RETURNING id`;
   revalidatePath("/");
   redirect(`/post/${rows[0].id}/preview`);
@@ -168,7 +169,7 @@ export async function updatePost(formData) {
   await ensureSchema();
   // Редакц бичээчийн ковер зургийг хэвээр үлдээж болно
   const imageId = (await ownImage(user.id, formData.get("image"))) ?? (Number(formData.get("image")) === cur.image_id ? cur.image_id : null);
-  const meta = JSON.stringify(articleMeta(formData));
+  const meta = JSON.stringify(articleMeta(formData, imageId));
   // Админ, супер админ өөрийн нийтлэгдсэн нийтлэлээ засахад ч хяналтад буцахгүй, шууд хэрэгжинэ
   const selfDirect = cur.author_id === user.id && isStaff(user) && cur.status === "published";
   if (staffEdit || selfDirect) {
@@ -645,7 +646,7 @@ export async function mergePosts(formData) {
     .map(([k, v]) => [Number(k.slice(6)), Number(v)]).filter(([u, n]) => Number.isInteger(u) && Number.isFinite(n))
     .sort((x, y) => x[1] - y[1]).map(([u]) => u);
   const notes = [...(A.meta?.merge_notes || []), { text: note, at: new Date().toISOString(), by: me.id, from: b }];
-  const meta = { ...articleMeta(formData), merge_notes: notes, ...(order.length ? { author_order: order } : {}) };
+  const meta = { ...articleMeta(formData, imageId), merge_notes: notes, ...(order.length ? { author_order: order } : {}) };
   await sql`UPDATE posts SET title = ${title}, subtitle = ${subtitle}, body = ${body}, category = ${category}, image_id = ${imageId},
             meta = COALESCE(meta, '{}'::jsonb) || ${JSON.stringify(meta)}::jsonb WHERE id = ${a}`;
   await recordRevision(A, { editorId: me.id, role: "merge", note: `«${B.title}» нийтлэлтэй нэгтгэсэн: ${note}`, title, subtitle, body });

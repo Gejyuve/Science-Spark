@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, isSuperAdmin, isStaff, realUser, BOT_COOKIE } from "@/lib/auth";
-import { ownImage } from "@/lib/images";
+import { ownImage, coverCrop } from "@/lib/images";
 import { audit } from "@/lib/admin";
 import { validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
@@ -148,7 +148,7 @@ export async function saveWorldNews(formData) {
   const imageId = (await ownImage(me.id, raw)) ?? (acting?.id !== me.id ? await ownImage(acting.id, raw) : null) ?? (raw === p.image_id ? p.image_id : null);
   const source = t("cover_source", 150), url = t("cover_url", 300);
   if (!imageId || !source) fail("Зураг болон түүний эх сурвалжийг заавал оруулна уу");
-  const meta = { sources, cover: { source, url: /^https?:\/\/\S+$/i.test(url) ? url : null } };
+  const meta = { sources, cover: { source, url: /^https?:\/\/\S+$/i.test(url) ? url : null, ...coverCrop(formData, imageId) } };
   const changed = title !== p.title || (subtitle || null) !== (p.subtitle || null) || body !== p.body;
   if (changed && p.status === "published") {
     await recordRevision(p, { editorId: me.id, role: "editor", note: t("edit_note", 300) || null, title, subtitle, body });
