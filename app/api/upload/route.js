@@ -1,4 +1,4 @@
-import { getUser } from "@/lib/auth";
+import { getUser, realUser, isStaff } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { sniff, MAX_BYTES, DAILY_LIMIT, blobOn, putBlob } from "@/lib/images";
 
@@ -13,8 +13,12 @@ export async function POST(req) {
   if (!user) return fail("Нэвтэрнэ үү", 401);
   if (user.restricted_at) return fail("Таны эрх хязгаарлагдсан байна", 403);
   await ensureSchema();
-  const [c] = await sql`SELECT COUNT(*)::int AS n FROM images WHERE owner_id = ${user.id} AND created_at > now() - interval '1 day'`;
-  if (c.n >= DAILY_LIMIT) return fail("Өнөөдөр хэт олон зураг орууллаа. Маргааш дахин оролдоно уу.", 429);
+  // Хог зураг, халдлагаас сэргийлж энгийн хэрэглэгч 24 цагт DAILY_LIMIT хүртэл зураг оруулна.
+  // Админ, супер админ (бот болон клубээр ажиллаж байхад ч) хязгааргүй: сэтгүүл, мэдээ, видео г.м. олон зураг оруулдаг.
+  if (!isStaff(realUser(user))) {
+    const [c] = await sql`SELECT COUNT(*)::int AS n FROM images WHERE owner_id = ${user.id} AND created_at > now() - interval '1 day'`;
+    if (c.n >= DAILY_LIMIT) return fail(`Сүүлийн 24 цагт ${DAILY_LIMIT} зураг оруулсан байна. Түр хүлээгээд дахин оролдоно уу.`, 429);
+  }
   let form;
   try {
     form = await req.formData();
