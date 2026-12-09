@@ -37,6 +37,7 @@ export default async function ReviewPost({ params, searchParams }) {
     FROM posts p JOIN users u ON u.id = p.author_id LEFT JOIN clubs cl ON cl.id = p.club_id
     LEFT JOIN posts t ON t.id = p.task_id LEFT JOIN clubs tc ON tc.id = t.club_id WHERE p.id = ${n}`;
   if (!p) notFound();
+  if (isWorldPost(p)) redirect(`/world/news/${p.id}/edit`);
   if (p.status !== "pending") redirect(`/post/${p.id}`);
   if (p.author_id === user.id && !isWorldPost(p)) redirect("/review?error=" + encodeURIComponent("Өөрийн контентыг өөр хянагч хянана"));
   const editable = p.kind === "Нийтлэл" || p.kind === "Мэдээ";

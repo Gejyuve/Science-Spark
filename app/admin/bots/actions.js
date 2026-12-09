@@ -8,6 +8,10 @@ import { sql, ensureSchema } from "@/lib/db";
 import { getUser, isSuperAdmin, isStaff, realUser, BOT_COOKIE } from "@/lib/auth";
 import { ownImage } from "@/lib/images";
 import { audit } from "@/lib/admin";
+import { validCategory } from "@/lib/tree";
+import { cleanSources, bodyRule } from "@/lib/md";
+import { recordRevision } from "@/lib/revisions";
+import { notifyClubFollowers } from "@/lib/notify";
 
 const COOKIE_OPTS = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: true };
 
@@ -66,27 +70,79 @@ export async function createWorldOrg(fd) {
   redirect(`/org/${c.id}/edit`);
 }
 
-// «Дэлхий хаана» мэдээний зураг нэмэх, солих (редакц: админ, супер админ)
-export async function setWorldImage(formData) {
+// «Дэлхий хаана» мэдээ хянах (редакц): засвар хадгалах, нийтлэх (decision=approve), буцаах (decision=reject).
+// «Хадгалах» төлөвийг өөрчлөхгүй; нийтлэгдсэн мэдээний засвар түүхэнд үлдэнэ.
+export async function saveWorldNews(formData) {
   const acting = await getUser();
   const me = realUser(acting);
   if (!isStaff(me)) redirect("/");
   await ensureSchema();
-  const back = "/admin/bots" + (formData.get("tab") ? `?wn=${encodeURIComponent(String(formData.get("tab")))}` : "");
-  const go = (k, m) => redirect(`${back}${back.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(m)}#news`);
   const id = Number(formData.get("post_id"));
-  const [p] = await sql`SELECT id, image_id, title FROM posts WHERE id = ${Number.isInteger(id) ? id : 0} AND meta->>'world' = 'true' AND status <> 'removed'`;
-  if (!p) go("error", "Мэдээ олдсонгүй");
+  const back = `/world/news/${Number.isInteger(id) ? id : 0}/edit`;
+  const fail = (m) => redirect(`${back}?error=${encodeURIComponent(m)}`);
+  const [p] = await sql`SELECT * FROM posts WHERE id = ${Number.isInteger(id) ? id : 0} AND meta->>'world' = 'true' AND status <> 'removed'`;
+  if (!p) redirect("/admin/bots?error=" + encodeURIComponent("Мэдээ олдсонгүй"));
+  const decision = String(formData.get("decision") || "");
+  const note = String(formData.get("note") || "").trim().slice(0, 1000) || null;
+  if (decision === "delete") {
+    // Устгах: сайтаас хасна (status removed). Бүрмөсөн устгах нь Контент хэсгээс супер админд
+    await sql`UPDATE posts SET status = 'removed', reviewer_id = ${me.id}, reviewed_at = now() WHERE id = ${p.id} AND status <> 'removed'`;
+    await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээ устгасан", targetType: "post", targetId: p.id, targetLabel: p.title });
+    revalidatePath("/admin/bots");
+    revalidatePath(`/post/${p.id}`);
+    revalidatePath("/world");
+    revalidatePath("/");
+    revalidatePath("/review", "layout");
+    redirect("/admin/bots?ok=" + encodeURIComponent("Устгалаа") + "#news");
+  }
+  if (decision === "reject") {
+    // Буцаах: засварыг хадгалахгүй, зөвхөн шалтгаантайгаар буцаана
+    if (!note) fail("Буцаахдаа шалтгаанаа бичнэ үү");
+    const d = await sql`UPDATE posts SET status = 'rejected', reviewer_id = ${me.id}, reviewed_at = now(), review_note = ${note} WHERE id = ${p.id} AND status = 'pending' RETURNING id`;
+    if (d.length) await audit({ actorId: me.id, category: "content", action: `Мэдээ буцаасан («Дэлхий хаана», ${note})`, targetType: "post", targetId: p.id, targetLabel: p.title });
+    revalidatePath("/admin/bots");
+    revalidatePath("/review", "layout");
+    redirect("/admin/bots?ok=" + encodeURIComponent("Буцаалаа") + "#news");
+  }
+  const t = (k, n) => String(formData.get(k) || "").trim().replace(/\s+/g, " ").slice(0, n);
+  const title = String(formData.get("title") || "").trim().slice(0, 200);
+  const subtitle = String(formData.get("subtitle") || "").trim().slice(0, 250) || null;
+  const body = String(formData.get("body") || "").trim().slice(0, 40000);
+  const category = String(formData.get("category") || "");
+  if (!title || !body) fail("Гарчиг, агуулгаа бичнэ үү");
+  if (!validCategory(category)) fail("Ангиллаа (дор хаяж салбар хүртэл) сонгоно уу");
+  const rule = bodyRule("Мэдээ", body);
+  if (rule.error) fail(rule.error);
+  const sources = cleanSources(formData.get("sources"));
+  if (!sources.some((s) => s.url)) fail("Эх мэдээний холбоос бүхий эх сурвалж заавал байна");
   const raw = Number(formData.get("image"));
   const imageId = (await ownImage(me.id, raw)) ?? (acting?.id !== me.id ? await ownImage(acting.id, raw) : null) ?? (raw === p.image_id ? p.image_id : null);
-  const source = String(formData.get("cover_source") || "").trim().replace(/\s+/g, " ").slice(0, 150);
-  if (!imageId) go("error", "Зураг сонгоно уу");
-  if (!source) go("error", "Зургийн эх сурвалжийг бичнэ үү");
-  await sql`UPDATE posts SET image_id = ${imageId},
-            meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', jsonb_build_object('source', ${source}::text, 'url', COALESCE(meta->'cover'->'url', 'null'::jsonb)))
-            WHERE id = ${p.id}`;
-  await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээний зураг", targetType: "post", targetId: p.id, targetLabel: p.title });
+  const source = t("cover_source", 150), url = t("cover_url", 300);
+  if (!imageId || !source) fail("Зураг болон түүний эх сурвалжийг заавал оруулна уу");
+  const meta = { sources, cover: { source, url: /^https?:\/\/\S+$/i.test(url) ? url : null } };
+  const changed = title !== p.title || (subtitle || null) !== (p.subtitle || null) || body !== p.body;
+  if (changed && p.status === "published") {
+    await recordRevision(p, { editorId: me.id, role: "editor", note: t("edit_note", 300) || null, title, subtitle, body });
+  }
+  await sql`UPDATE posts SET title = ${title}, subtitle = ${subtitle}, body = ${body}, category = ${category}, image_id = ${imageId},
+            meta = COALESCE(meta, '{}'::jsonb) || ${JSON.stringify(meta)}::jsonb WHERE id = ${p.id}`;
+  let ok = "Мэдээ хадгалагдлаа";
+  if (decision === "approve" && p.status !== "published") {
+    // Нийтлэх: бичээч нь техникийн (супер админ) тул оч, мэдэгдэл өгөхгүй; байгууллагын дагагчдад мэдэгдэнэ
+    const d = await sql`UPDATE posts SET status = 'published', reviewer_id = ${me.id}, reviewed_at = now(), review_note = ${note}, created_at = now()
+                        WHERE id = ${p.id} AND status IN ('pending', 'rejected') RETURNING id`;
+    if (d.length) {
+      await audit({ actorId: me.id, category: "content", action: "Мэдээ зөвшөөрсөн («Дэлхий хаана»)", targetType: "post", targetId: p.id, targetLabel: title });
+      if (p.club_id) await notifyClubFollowers({ clubId: p.club_id, kind: "world_post", postId: p.id });
+    }
+    ok = "Нийтлэгдлээ";
+  } else {
+    await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээ засварласан", targetType: "post", targetId: p.id, targetLabel: title });
+  }
   revalidatePath("/admin/bots");
   revalidatePath(`/post/${p.id}`);
-  go("ok", "Зураг хадгалагдлаа");
+  revalidatePath("/world");
+  revalidatePath("/");
+  revalidatePath("/review", "layout");
+  redirect("/admin/bots?ok=" + encodeURIComponent(ok) + "#news");
 }

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, canWrite, isStaff } from "@/lib/auth";
 import { writeLevel } from "@/lib/levels";
+import { isWorldPost } from "@/lib/world-shared";
 import { KINDS, EVENT_TYPES, EVENT_FORMATS, ANNOUNCE_TYPES } from "@/lib/format";
 import { updatePost, deletePost, editContent } from "../../../posts/actions";
 import PostForm from "../../../components/PostForm";
@@ -28,6 +29,7 @@ export default async function EditPage({ params, searchParams }) {
   if (!own && !staff) notFound();
   if (post.status === "merged") redirect(`/post/${post.meta?.merged_into || ""}`);
   // Хүлээгдэж буй контентыг редакц засварлах самбараас засна
+  if (isWorldPost(post) && isStaff(user)) redirect(`/world/news/${post.id}/edit`);
   if (staff && post.status === "pending") redirect(`/review/${post.id}`);
   // Редакцын (админ, супер админ) засвар бичээч рүү буцахгүй, шууд хэрэгжинэ (өөрийнх нь нийтлэгдсэн контент ч мөн).
   // Энгийн бичээчийн нийтлэл, мэдээний засвар дахин хяналтад орно.

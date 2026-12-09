@@ -5285,16 +5285,23 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 @media (max-width: 720px) { .ww-list { padding: 14px 12px; } .ww-badge { white-space: normal; } }
 /* «Дэлхий хаана»: улбар шар Sparkles тэмдэг + тайлбар */
 
-/* Админ > Ботууд: «Дэлхий хаана» мэдээний картууд (зураг + гарчиг) */
+/* Админ > Ботууд: «Дэлхий хаана» хянуулах мэдээний картууд (минимал: зураг, гарчиг, мэдээлэгч, хугацаа) */
 .wn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.wn-card { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
-.wn-card .ii-box, .wn-card .ii-drop:not(.has) .ii-box { border-radius: 0; border-width: 0 0 1px; aspect-ratio: 740 / 280; min-height: 0; }
-.wn-card.noimg .ii-box { border: 0; border-bottom: 1.5px dashed #e0707a; background: #fdf0f1; color: #cc2633; }
-:root[data-theme="dark"] .wn-card.noimg .ii-box { background: #3a1c20; }
-.wn-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; min-width: 0; }
-.wn-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--muted); }
-.wn-meta b { color: var(--ink); font-weight: 600; }
-.wn-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.wn-card { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.wn-img { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface-2); text-decoration: none; }
+.wn-img img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.wn-noimg { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 12.5px; font-weight: 600; color: #cc2633; background: #fdf0f1; }
+:root[data-theme="dark"] .wn-noimg { background: #3a1c20; }
+.wn-go { position: absolute; top: 10px; right: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.wn-body { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 12px 14px 14px; min-width: 0; }
+.wn-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .wn-title:hover { color: var(--teal); }
-.wn-src { display: flex; gap: 6px; margin-top: auto; }
-.wn-src input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 12.5px; }
+.wn-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; font-size: 12px; color: var(--muted); }
+.wn-org { display: flex; flex: 1; align-items: center; gap: 7px; min-width: 0; font-size: 12.5px; }
+.wn-org b { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wn-foot time { flex: none; }
+/* «Дэлхий хаана» мэдээ хянах: шийдвэрийн хэсэг */
+.wn-decide { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.wn-decide textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; resize: vertical; }
+.wn-decide-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wn-del { color: #cc2633; }
