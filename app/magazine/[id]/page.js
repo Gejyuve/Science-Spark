@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const [i] = await sql`SELECT number, title FROM magazine_issues WHERE id = ${Number(id) || 0}`.catch(() => []);
-  return { title: i ? `Сэтгүүл №${i.number}: ${i.title} · Science Spark` : "Сэтгүүл · Science Spark", robots: { index: false } };
+  return { title: i ? `Сэтгүүл №${i.number}: ${i.title} | Science Spark` : "Сэтгүүл | Science Spark", robots: { index: false } };
 }
 
 const day = (d) => (d ? new Date(d).toLocaleDateString("sv-SE").replaceAll("-", ".") : null);
@@ -52,7 +52,7 @@ function Paywall({ issue, user, wallet, free, live }) {
         <button className="mz-pay-btn">{fmtMnt(issue.price_mnt)}</button>
       </form>
     );
-  else action = <Link href="/wallet?topup=1" className="mz-pay-btn">Цэнэглээд унших · {fmtMnt(issue.price_mnt)}</Link>;
+  else action = <Link href="/wallet?topup=1" className="mz-pay-btn">Цэнэглээд унших, {fmtMnt(issue.price_mnt)}</Link>;
   return (
     <div className="mz-pay-card">
       <Spark size={46} />
@@ -90,7 +90,7 @@ export default async function IssuePage({ params, searchParams }) {
           <IssueMock issue={issue} eager size="big" />
           <div className="mz-info">
             <Link href="/" className="mz-crumb">Сэтгүүл</Link>
-            <h1>Дугаар {issue.number} · {issue.title}</h1>
+            <h1>Дугаар {issue.number}: {issue.title}</h1>
             <ul className="mz-meta">
               {issue.issued_on && <li><span>Хэвлэгдсэн огноо:</span> {day(issue.issued_on)}</li>}
               {issue.pages > 0 && <li><span>Хуудасны тоо:</span> {issue.pages}</li>}

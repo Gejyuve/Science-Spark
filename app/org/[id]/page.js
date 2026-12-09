@@ -30,7 +30,7 @@ async function load(id) {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const c = Number.isInteger(+id) ? await load(+id).catch(() => null) : null;
-  return { title: c ? `${c.name} · Science Spark` : "Байгууллага · Science Spark" };
+  return { title: c ? `${c.name} | Science Spark` : "Байгууллага | Science Spark" };
 }
 
 const SOC = { facebook: "s_fb", instagram: "s_ig", x: "s_x", linkedin: "s_li", youtube: "s_yt" };
@@ -57,7 +57,7 @@ export default async function OrgPage({ params }) {
   const socials = Object.entries(c.socials || {}).filter(([k, v]) => SOC[k] && v);
   const info = [
     ["sparkle", "Бүртгүүлсэн", relTime(c.created_at).text],
-    ["f_globe", "Үйл ажиллагааны чиглэл", c.field],
+    ["f_globe", "Үйл ажиллагааны чиглэл", splitTags(c.field).join(", ")],
     ["i_mail", "И-мэйл", c.email && <a href={`mailto:${c.email}`}>{c.email}</a>],
     ["f_link", "Вэбсайт", c.website && <a href={c.website} target="_blank" rel="noopener nofollow">{c.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>],
     ["f_tag", "Төрөл", c.category],

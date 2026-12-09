@@ -42,7 +42,7 @@ function Item({ n }) {
   // «Дэлхий хаана»: байгууллагын (албан бус хаяг) нэр, логогоор харуулна
   const world = n.kind.startsWith("world_") && n.club_name;
   const editors = !world && (FROM_EDITORS.includes(n.kind) || !n.actor_id);
-  const who = world ? `${WORLD_TAG} · ${n.club_name}` : n.kind === "tip" && !n.actor_id ? "Нэрээ нууцалсан уншигч" : FROM_SITE.includes(n.kind) ? "Science Spark" : editors ? "Редакц" : `${n.initial}.${n.first_name}`;
+  const who = world ? `${WORLD_TAG}, ${n.club_name}` : n.kind === "tip" && !n.actor_id ? "Нэрээ нууцалсан уншигч" : FROM_SITE.includes(n.kind) ? "Science Spark" : editors ? "Редакц" : `${n.initial}.${n.first_name}`;
   const [ic, tone] = ICON[n.kind] || ["bell", "gray"];
   return (
     <div className={"nf-item" + (n.read_at ? "" : " unread")}>

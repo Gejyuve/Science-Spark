@@ -164,7 +164,7 @@ export default function SeatCanvas({
                       className={"sc-seat " + s}
                       onPointerDown={edit ? undefined : (e) => { e.stopPropagation(); down(e, { kind: "seat", id: p.id }); }}
                     >
-                      <title>{`Ширээ ${t.n} · ${p.id.split("-")[1]}-р суудал`}</title>
+                      <title>{`Ширээ ${t.n}, ${p.id.split("-")[1]}-р суудал`}</title>
                     </rect>
                   );
                 })}

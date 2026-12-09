@@ -41,7 +41,7 @@ export default async function Merge({ searchParams }) {
           <section className="adm-card">
             <div className="adm-card-head"><b>Үндсэн нийтлэл</b><span className="ss-grow" /><Link href={`/post/${A.id}`} className="adm-link">Харах →</Link></div>
             <p className="adm-strong">{A.title}</p>
-            <p className="adm-muted small">{who(A)} · {ago(A.created_at)}</p>
+            <p className="adm-muted small">{who(A)}, {ago(A.created_at)}</p>
           </section>
           <section className="adm-card flush">
             <div className="adm-card-head pad"><b>Нэгтгэх нийтлэлээ сонгоно уу</b><span className="ss-grow" />

@@ -90,7 +90,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
 
       <section className="pf-card">
         <h2>2. Зураг</h2>
-        <p className="pf-sub">{MAX_IMAGES} хүртэл зураг · дөрвөлжин (1:1) болж тайрагдана · эхний зураг нүүр зураг болно</p>
+        <p className="pf-sub">{MAX_IMAGES} хүртэл зураг, дөрвөлжин (1:1) болж тайрагдана, эхний зураг нүүр зураг болно</p>
         {autoImgs.length > 0 && <p className="mc-note">Зураг оруулаагүй тул {bundle ? "багцад орсон дугааруудын" : "сэтгүүлийн"} нүүр хуудсыг харуулна.</p>}
         <div className="mk-imgs">
           {autoImgs.map((src) => <div key={src} className="mk-img auto"><img src={src} alt="" /></div>)}
@@ -218,7 +218,7 @@ export default function ProductForm({ p, tariff, stage, canDraft = true, types: 
         {!["ready", "blocked"].includes(stage) && !magazine && (
           <span className="mk-next">Дараагийн алхам: <a href="#agreement" className="mc-link">мерчантын гэрээ</a></span>
         )}
-        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн · мерчант: {p.sellerOrg?.name || p.seller || "-"}</span>}
+        {magazine && <span className="mk-next">Сэтгүүлийн бүтээгдэхүүн, мерчант: {p.sellerOrg?.name || p.seller || "-"}</span>}
         <span className="pf-grow" />
         {canDraft && <button className="mc-btn ghost" name="intent" value="save" disabled={pending || up > 0}>{pending && intent === "save" ? <Spark mono size={16} /> : null}{magazine ? "Хадгалах" : "Ноорог хадгалах"}</button>}
         <button className="mc-btn" name="intent" value="submit" disabled={pending || up > 0}>{pending && intent === "submit" ? <Spark mono size={16} /> : null}{magazine ? "Маркетад нийтлэх" : "Редакц руу илгээх"}</button>

@@ -39,13 +39,13 @@ export default async function AdminMerchant({ params, searchParams }) {
 
   return (
     <>
-      <Head user={user} title={merchantName(m)} sub={`Мерчант №${m.id} · ${MERCHANT_TYPES[m.type]}${m.shop_name ? ` · ${m.shop_name}` : ""}`}
+      <Head user={user} title={merchantName(m)} sub={`Мерчант №${m.id}, ${MERCHANT_TYPES[m.type]}${m.shop_name ? `, ${m.shop_name}` : ""}`}
         tools={<Link href="/admin/products?st=merchants" className="adm-btn">← Жагсаалт</Link>} />
       <Flash ok={ok} error={error} />
 
       <section className="adm-card mca-top">
         <Chip tone={MERCHANT_STATUS[m.status]?.[1]}>{MERCHANT_STATUS[m.status]?.[0]}</Chip>
-        <small>Илгээсэн: {when(m.submitted_at)} · Шийдвэрлэсэн: {when(m.reviewed_at)}{m.org_id ? <> · Байгууллага: <Link href={`/org/${m.org_id}`}>профайл</Link></> : null}{m.user_id ? <> · Админ: <Link href={`/u/${m.user_id}`}>профайл</Link></> : null}</small>
+        <small>Илгээсэн: {when(m.submitted_at)}, Шийдвэрлэсэн: {when(m.reviewed_at)}{m.org_id ? <>, Байгууллага: <Link href={`/org/${m.org_id}`}>профайл</Link></> : null}{m.user_id ? <>, Админ: <Link href={`/u/${m.user_id}`}>профайл</Link></> : null}</small>
         {m.review_note && <p className="adm-muted">Сүүлийн тайлбар: {m.review_note}</p>}
         {acts.length > 0 && (
           <form action={decideMerchant} className="mca-acts">
@@ -75,7 +75,7 @@ export default async function AdminMerchant({ params, searchParams }) {
           <ul className="mca-banks">
             {m.banks.map((b) => (
               <li key={b.id} className={b.status}>
-                <span><b>{b.bank_name} · {b.account_no}</b><small>{b.holder_name} · {b.currency} · {when(b.created_at)}{b.proof_doc_id ? <> · <a href={`/api/merchant/doc/${b.proof_doc_id}`} target="_blank" rel="noopener">баримт</a></> : ""}{b.note ? ` · ${b.note}` : ""}</small></span>
+                <span><b>{b.bank_name}, {b.account_no}</b><small>{b.holder_name}, {b.currency}, {when(b.created_at)}{b.proof_doc_id ? <>, <a href={`/api/merchant/doc/${b.proof_doc_id}`} target="_blank" rel="noopener">баримт</a></> : ""}{b.note ? `, ${b.note}` : ""}</small></span>
                 <Chip tone={BANK_STATUS[b.status]?.[1]}>{BANK_STATUS[b.status]?.[0]}</Chip>
               </li>
             ))}
@@ -97,8 +97,8 @@ export default async function AdminMerchant({ params, searchParams }) {
           <ul className="mca-banks">
             {agreements.map((g) => (
               <li key={g.id} className={g.status}>
-                <span><b><Link href={`/admin/merchants/${m.id}/agreement/${g.id}`}>{g.number}</Link> · хувилбар {g.version}{g.is_draft ? " (DRAFT)" : ""}</b>
-                  <small>Мерчант: {when(g.merchant_signed_at)} · Платформ: {when(g.platform_signed_at)}{g.ended_at ? ` · Дууссан ${when(g.ended_at)}` : ""}</small></span>
+                <span><b><Link href={`/admin/merchants/${m.id}/agreement/${g.id}`}>{g.number}</Link>, хувилбар {g.version}{g.is_draft ? " (DRAFT)" : ""}</b>
+                  <small>Мерчант: {when(g.merchant_signed_at)}, Платформ: {when(g.platform_signed_at)}{g.ended_at ? `, Дууссан ${when(g.ended_at)}` : ""}</small></span>
                 <Chip tone={AGREEMENT_STATUS[g.status]?.[1]}>{AGREEMENT_STATUS[g.status]?.[0]}</Chip>
               </li>
             ))}
@@ -109,9 +109,9 @@ export default async function AdminMerchant({ params, searchParams }) {
           <div className="adm-card-head"><b>Баримт бичиг</b></div>
           {Object.entries(DOC_KINDS).filter(([, d]) => d.types.includes(m.type)).map(([k, d]) => (
             <div key={k} className="mca-doc">
-              <small>{d.label}{d.need?.includes(m.type) ? " · заавал" : ""}</small>
+              <small>{d.label}{d.need?.includes(m.type) ? ", заавал" : ""}</small>
               {docOf(k).length ? docOf(k).map((x) => (
-                <a key={x.id} href={`/api/merchant/doc/${x.id}`} target="_blank" rel="noopener">{DOC_MIME[x.mime]} · {x.file_name} · {kb(x.size)}</a>
+                <a key={x.id} href={`/api/merchant/doc/${x.id}`} target="_blank" rel="noopener">{DOC_MIME[x.mime]}, {x.file_name}, {kb(x.size)}</a>
               )) : <span className="adm-muted">-</span>}
             </div>
           ))}
@@ -124,7 +124,7 @@ export default async function AdminMerchant({ params, searchParams }) {
             {m.log.map((l) => (
               <li key={l.id}>
                 <b>{l.from_status ? `${MERCHANT_STATUS[l.from_status]?.[0] || l.from_status} → ` : ""}{MERCHANT_STATUS[l.to_status]?.[0] || l.to_status}</b>
-                <small>{when(l.created_at)}{l.first_name ? ` · ${l.initial}.${l.first_name}` : ""}{l.note ? ` · ${l.note}` : ""}</small>
+                <small>{when(l.created_at)}{l.first_name ? `, ${l.initial}.${l.first_name}` : ""}{l.note ? `, ${l.note}` : ""}</small>
               </li>
             ))}
           </ul>

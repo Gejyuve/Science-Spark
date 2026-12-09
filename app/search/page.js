@@ -1,3 +1,4 @@
+import { splitTags } from "@/lib/clubs-shared";
 import Link from "next/link";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
@@ -11,7 +12,7 @@ import { Hl, snippet, Cover, Byline } from "../components/Cards";
 import { NODES } from "@/lib/tree";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Хайлт · Science Spark" };
+export const metadata = { title: "Хайлт | Science Spark" };
 
 // Figma 620:472 · Хайлт · Үр дүн, 620:856 · Хайлт · Үр дүнгүй
 const TABS = [
@@ -108,7 +109,7 @@ export default async function SearchPage({ searchParams }) {
               <Link key={k} href={href(k)} className={tab === k ? "on" : ""}>{name} {count(k)}</Link>
             ))}
           </nav>
-          <p className="sr-count">{tab === "all" ? total : count(tab)} үр дүн · "{term}"</p>
+          <p className="sr-count">{tab === "all" ? total : count(tab)} үр дүн: "{term}"</p>
         </>
       )}
 
@@ -177,7 +178,7 @@ export default async function SearchPage({ searchParams }) {
                 <span className="sr-qic" aria-hidden="true">{p.kind === "Асуулт" ? "?" : "!"}</span>
                 <span className="sr-qtext">
                   <b><Hl text={snippet(p.body, term, 120)} term={term} /></b>
-                  <small>{p.initial}.{p.first_name} · {fmtDate(p.created_at)}{p.kind === "Бодрол" ? " · Бодрол" : ""}</small>
+                  <small>{p.initial}.{p.first_name}, {fmtDate(p.created_at)}{p.kind === "Бодрол" ? ", Бодрол" : ""}</small>
                 </span>
                 <em>{p.answers} {p.kind === "Асуулт" ? "хариулт" : "сэтгэгдэл"}</em>
               </Link>
@@ -194,7 +195,7 @@ export default async function SearchPage({ searchParams }) {
               <Link key={p.id} href={`/post/${p.id}`} className="sr-term">
                 <span className="sr-tsq">{(p.title || "?").charAt(0).toUpperCase()}</span>
                 <span className="sr-utext">
-                  <span className="sr-uname"><b><Hl text={p.title} term={term} /></b>{p.meta?.en && <em className="sr-en">EN · <Hl text={p.meta.en} term={term} /></em>}</span>
+                  <span className="sr-uname"><b><Hl text={p.title} term={term} /></b>{p.meta?.en && <em className="sr-en">EN: <Hl text={p.meta.en} term={term} /></em>}</span>
                   <small className="sr-tdef"><Hl text={snippet(p.body, term, 90)} term={term} /></small>
                 </span>
               </Link>
@@ -217,9 +218,9 @@ export default async function SearchPage({ searchParams }) {
                   <span className="sr-utext">
                     <span className="sr-uname">
                       <Link href={`/u/${u.id}`}><Hl text={u.first_name ? `${u.initial}.${u.first_name}` : "Шинэ хэрэглэгч"} term={term} /></Link>
-                      <em className="sr-lv">Түвшин {lv.n} · {lv.name}</em>
+                      <em className="sr-lv">Түвшин {lv.n}, {lv.name}</em>
                     </span>
-                    <small>{fmtK(u.points)} оч · {u.posts} нийтлэл · {u.followers} дагагч</small>
+                    <small>{fmtK(u.points)} оч, {u.posts} нийтлэл, {u.followers} дагагч</small>
                   </span>
                   {!mine && (user ? (
                     <form action={toggleFollow}>
@@ -250,7 +251,7 @@ export default async function SearchPage({ searchParams }) {
                       <Link href={url}><Hl text={c.name} term={term} /></Link>
                       <em className="sr-lv">{c.kind === "org" ? "Байгууллага" : "Клуб"}</em>
                     </span>
-                    <small>{[c.kind === "org" ? c.field : c.club_type, c.city, `${c.followers} дагагч`].filter(Boolean).join(" · ")}</small>
+                    <small>{[c.kind === "org" ? splitTags(c.field).join(", ") : c.club_type, c.city, `${c.followers} дагагч`].filter(Boolean).join(", ")}</small>
                   </span>
                   <Link href={url} className="sr-btn ghost">Харах</Link>
                 </div>

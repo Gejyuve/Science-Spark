@@ -74,11 +74,11 @@ async function Issues() {
             <tbody>
               {rows.map((i) => (
                 <tr key={i.id}>
-                  <td><b>№{i.number}</b> · {i.title}</td>
+                  <td><b>№{i.number}</b>, {i.title}</td>
                   <td>{i.pages || "-"}</td>
                   <td>{i.price_mnt ? fmtMnt(i.price_mnt) : "Үнэгүй"}</td>
-                  <td>{n(i.buyers)} · {fmtMnt(i.online)}</td>
-                  <td>{i.print_price ? `${n(i.copies)} ш · ${fmtMnt(i.print_price)}` : "Зарахгүй"}</td>
+                  <td>{n(i.buyers)}, {fmtMnt(i.online)}</td>
+                  <td>{i.print_price ? `${n(i.copies)} ш, ${fmtMnt(i.print_price)}` : "Зарахгүй"}</td>
                   <td><Chip tone={ISSUE_STATUS[i.status]?.[1]}>{ISSUE_STATUS[i.status]?.[0] || i.status}</Chip></td>
                   <td className="adm-right"><Link href={`/admin/magazine/${i.id}`} className="adm-btn teal">{i.pages ? "Засах" : "📄 PDF оруулах"}</Link></td>
                 </tr>
@@ -117,7 +117,7 @@ async function Orders({ st }) {
           <div className="mz-order-acts">
             <form action={orderAction}>
               <input type="hidden" name="oid" value="0" />
-              <button className="adm-btn teal" name="act" value="release_every">Хэвлэлтээс гарсан · {rows.length} захиалгыг UBCab Express рүү илгээх</button>
+              <button className="adm-btn teal" name="act" value="release_every">Хэвлэлтээс гарсан, {rows.length} захиалгыг UBCab Express рүү илгээх</button>
             </form>
             {pre.length > 1 && pre.map((g) => (
               <form key={g.id} action={orderAction}>
@@ -135,16 +135,16 @@ async function Orders({ st }) {
             <form key={o.id} action={orderAction} className="adm-card mz-order">
               <input type="hidden" name="oid" value={o.id} />
               <div className="mz-order-top">
-                <b>№{o.id} · {o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `Сэтгүүл №${o.number}`} · {o.qty} хувь · {fmtMnt(o.total)}</b>
+                <b>№{o.id}, {o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `Сэтгүүл №${o.number}`}, {o.qty} хувь, {fmtMnt(o.total)}</b>
                 <Chip tone={ORDER_STATUS[o.status]?.[1]}>{ORDER_STATUS[o.status]?.[0]}</Chip>
-                <small>{when(o.created_at)} · захиалсан: {o.user_id ? who(o) : "зочин (бүртгэлгүй)"} · {o.paid_via === "qpay" ? "QPay" : "хэтэвч"}{o.unit_price && o.unit_price < o.total ? ` · нэгж ${fmtMnt(o.unit_price)}` : ""}</small>
+                <small>{when(o.created_at)}, захиалсан: {o.user_id ? who(o) : "зочин (бүртгэлгүй)"}, {o.paid_via === "qpay" ? "QPay" : "хэтэвч"}{o.unit_price && o.unit_price < o.total ? `, нэгж ${fmtMnt(o.unit_price)}` : ""}</small>
               </div>
               <div className="mz-addr">
                 <span><small>{o.gift_to ? "🎁 Бэлэг" : "Хүлээн авагч"}</small>{o.gift_to && <b>{o.gift_to}</b>}<b>{[o.last_name, o.name].filter(Boolean).join(" ")}</b>{o.gift_note && <i>«{o.gift_note}»</i>}<a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a>{o.phone2 && <a href={`tel:${o.phone2}`}>{phoneFmt(o.phone2)}</a>}</span>
-                <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? ` · ${o.addr_label}` : ""}
+                <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? `, ${o.addr_label}` : ""}
                   {o.lat != null && <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noopener">Газрын зураг</a>}</span>
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
-                {(o.courier_status || o.courier_ref) && <span><small>UBCab Express</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? ` · ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? ` · хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
+                {(o.courier_status || o.courier_ref) && <span><small>UBCab Express</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? `, ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? `, хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
               {/* Хүргэлтийн төлвийг бүхэлд нь UBCab мэдээлнэ. Зөвхөн UBCab руу бүртгэж чадаагүй үед дахин илгээх товч гарна. */}
               {o.status === "preorder" && <div className="mz-order-acts"><button className="adm-btn" name="act" value="release">Хүргэлтэд гаргах</button></div>}
@@ -185,12 +185,12 @@ async function Requests({ st }) {
             <form key={r.id} action={requestAction} className="adm-card mz-order">
               <input type="hidden" name="rid" value={r.id} />
               <div className="mz-order-top">
-                <b>{REQUEST_KIND[r.kind]}{r.size ? ` · ${r.size}` : ""} · {r.number ? `№${r.number} дугаарт` : "дараагийн дугаарт"}</b>
+                <b>{REQUEST_KIND[r.kind]}{r.size ? `, ${r.size}` : ""}, {r.number ? `№${r.number} дугаарт` : "дараагийн дугаарт"}</b>
                 <Chip tone={REQUEST_STATUS[r.status]?.[1]}>{REQUEST_STATUS[r.status]?.[0]}</Chip>
-                <small>{when(r.created_at)} · {r.user_id ? <Link href={`/u/${r.user_id}`}>{who(r)}</Link> : "-"}</small>
+                <small>{when(r.created_at)}, {r.user_id ? <Link href={`/u/${r.user_id}`}>{who(r)}</Link> : "-"}</small>
               </div>
               <div className="mz-addr">
-                <span><small>Холбогдох</small><b>{r.name}{r.org ? ` · ${r.org}` : ""}</b><a href={`tel:${r.phone}`}>{phoneFmt(r.phone)}</a>{r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}</span>
+                <span><small>Холбогдох</small><b>{r.name}{r.org ? `, ${r.org}` : ""}</b><a href={`tel:${r.phone}`}>{phoneFmt(r.phone)}</a>{r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}</span>
               </div>
               <p className="mz-msg">{r.message}</p>
               <div className="mz-order-acts">
@@ -240,10 +240,10 @@ async function Delivery() {
       <div className="adm-card-head"><b>UBCab Express хүргэлт</b></div>
       <p className="adm-muted small">Маркет болон сэтгүүлийн биет хувийн хүргэлтийн үнийг UBCab Express-тэй тохирсон тарифаар бөглөнө. Хоосон бол худалдан авагчид «тарифаар» гэж харагдана.</p>
       <dl className="adm-ubcab">
-        <div><dt>Захиалга илгээх</dt><dd>{ubcabOn() ? <>Холбогдсон{ubcabTest() ? " · туршилтын сервер" : ""}</> : <>Холбогдоогүй. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулна уу</>}</dd></div>
+        <div><dt>Захиалга илгээх</dt><dd>{ubcabOn() ? <>Холбогдсон{ubcabTest() ? ", туршилтын сервер" : ""}</> : <>Холбогдоогүй. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулна уу</>}</dd></div>
         <div><dt>Сервер</dt><dd><code>{apiUrl()}</code></dd></div>
         <div><dt>Төлөв хүлээн авах</dt><dd>{webhookOn() ? "Тохируулсан" : <>Тохируулаагүй. Vercel-д <code>UBCAB_WEBHOOK_SECRET</code> оруулна уу</>}</dd></div>
-        <div><dt>UBCab Express-т өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code> · толгой <code>{WEBHOOK_HEADER}</code></dd></div>
+        <div><dt>UBCab Express-т өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code>, толгой <code>{WEBHOOK_HEADER}</code></dd></div>
         <div><dt>Хаягийн API</dt><dd>{addressOn() ? "Холбогдсон" : "Холбогдоогүй (заавал биш)"}</dd></div>
       </dl>
       <div className="adm-co-grid">

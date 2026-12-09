@@ -94,7 +94,7 @@ export default function ClubMap({ clubs, aimags }) {
     <section className={"cm-card" + (full ? " full" : "")} onMouseLeave={() => !full && setSel(null)}>
       <div ref={box} className="cm-leaf" />
       <h1 className="cm-sr">Клубийн газрын зураг</h1>
-      <span className="cm-legend">✦ {total} клуб · {aimags} аймаг</span>
+      <span className="cm-legend">✦ {total} клуб, {aimags} аймаг</span>
       <div className="cm-tools">
         <button type="button" onClick={() => map.current?.zoomIn()} aria-label="Томруулах" title="Томруулах">+</button>
         <button type="button" onClick={() => map.current?.zoomOut()} aria-label="Жижигрүүлэх" title="Жижигрүүлэх">−</button>
@@ -102,7 +102,7 @@ export default function ClubMap({ clubs, aimags }) {
         <button type="button" onClick={() => setFull((f) => !f)} aria-label={full ? "Жижиг болгох" : "Бүтэн дэлгэц"} title={full ? "Жижиг болгох" : "Бүтэн дэлгэц"}>{full ? "×" : "⛶"}</button>
       </div>
       {(!total || armed) && <span className="cm-hint">{!total ? "Клубүүд бүртгүүлэхэд байршил нь энд гэрэлтэнэ" : "Хулганы дугуйгаар томруулж, чирж хөдөлгөнө"}</span>}
-      <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
+      <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
       {sel && (
         <div className={"cm-pop" + (left ? " left" : "")} style={{ left: sel.x, top: sel.y }} role="dialog" aria-label={sel.c.name}>
           <div className="cm-pop-top">

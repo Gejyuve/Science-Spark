@@ -42,7 +42,7 @@ export function Stat({ points = 0, followers = 0, followed = false, link = true 
   return (
     <span className="ss-stat">
       {link ? <Link href="/och" className="ss-stat-och" title="Очны учир">{pts}</Link> : pts}
-      <i>·</i>
+      
       <span className={"ss-fol" + (followed ? " followed" : "")} title={followed ? "Та дагаж байна" : undefined}>
         <img src="/icons/followers.svg" width={13} height={13} alt="" />
         <span>{fmtK(followers)}</span>
@@ -115,7 +115,7 @@ export function NameBadges({ points = 0, supporter = false, size = 16, seed = po
   if (!l.n && !supporter) return null;
   return (
     <span className="ss-nbadges" style={{ "--nb-d": `-${(Number(seed) * 7.3) % 16}s` }}>
-      {l.n > 0 && <img src={`/icons/lv${l.n}.svg`} width={size} height={size} alt={`Түвшин ${l.n} · ${l.name}`} title={`Түвшин ${l.n} · ${l.name}`} />}
+      {l.n > 0 && <img src={`/icons/lv${l.n}.svg`} width={size} height={size} alt={`Түвшин ${l.n}, ${l.name}`} title={`Түвшин ${l.n}, ${l.name}`} />}
       {supporter && <img src="/icons/bolt.svg" width={size} height={size} alt="Дэмжигч" title="Шинжлэх ухааныг дэмжигч" />}
     </span>
   );

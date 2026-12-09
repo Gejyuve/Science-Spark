@@ -132,7 +132,7 @@ function AsSwitch({ user, acting, bots }) {
     op ? ["self", <Avatar user={op} size={36} />, displayName(op), "Өөрийн хаяг"] : ["me", <Avatar user={user} size={36} />, displayName(user), "Хувь хүн"],
     club && ["club", <ClubAv c={club} size={36} />, club.name, "Клуб"],
     org && ["org", <ClubAv c={org} size={36} />, org.name, "Байгууллага"],
-    ...(bots || []).filter((b) => b.first_name).map((b) => [`bot${b.id}`, <Avatar user={b} size={36} />, displayName(b), b.unread > 0 ? `Бот · ${b.unread} шинэ мэдэгдэл` : "Бот"]),
+    ...(bots || []).filter((b) => b.first_name).map((b) => [`bot${b.id}`, <Avatar user={b} size={36} />, displayName(b), b.unread > 0 ? `Бот, ${b.unread} шинэ мэдэгдэл` : "Бот"]),
   ].filter(Boolean);
   const cur = op ? `bot${user.id}` : as || "me";
   return (
@@ -215,7 +215,7 @@ async function RightRail({ user, acting }) {
               <Link href="/notifications" className="nf-all">Бүх мэдэгдлийг харах</Link>
             </NotifMenu>
             {myClub && (
-              <Link href={`/club/${myClub.club_id}/chat`} className="ss-action" title={`${myClub.name} · Клубийн чат`}>
+              <Link href={`/club/${myClub.club_id}/chat`} className="ss-action" title={`${myClub.name}, Клубийн чат`}>
                 {I("comment18", 18)}<span>Клубийн чат</span>{chatNew > 0 && <em className="ss-badge teal">{chatNew > 99 ? "99+" : chatNew}</em>}{I("arrow", 14)}
               </Link>
             )}

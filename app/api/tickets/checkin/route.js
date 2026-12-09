@@ -22,7 +22,7 @@ export async function POST(req) {
   return Response.json({
     ok: r.ok,
     code: prettyCode(code),
-    type: [r.t?.type_name, r.t?.seat ? seatLabel(r.t.seat) : null].filter(Boolean).join(" · "),
+    type: [r.t?.type_name, r.t?.seat ? seatLabel(r.t.seat) : null].filter(Boolean).join(", "),
     who,
     msg: r.ok ? "Орлоо" : checkInMsg(r),
   }, { headers: { "Cache-Control": "no-store" } });

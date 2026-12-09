@@ -180,7 +180,7 @@ export async function changeBank(formData) {
   if (!b.own) back("error", m.type === "business" ? "Данс тухайн байгууллагын нэр дээр байх ёстой" : "Данс таны өөрийн нэр дээр байх ёстой");
   if (m.bank && m.bank.account_no === b.account_no && m.bank.bank_name === b.bank_name) back("error", "Энэ данс аль хэдийн баталгаажсан байна");
   await upsertPendingBank(m, b, user.id);
-  await notifySupers("merchant_bank", m.id, user.id, `${b.bank_name} · ${m.shop_name || ""}`.replace(/ · $/, ""));
+  await notifySupers("merchant_bank", m.id, user.id, `${b.bank_name}, ${m.shop_name || ""}`.replace(/, $/, ""));
   await audit({ actorId: user.id, category: "merchant", action: "Шинэ банкны данс баталгаажуулахаар илгээсэн", targetType: "merchant", targetId: m.id });
   revalidatePath("/merchant");
   revalidatePath("/admin/merchants");

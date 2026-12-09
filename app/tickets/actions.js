@@ -41,7 +41,7 @@ export async function getTicket(formData) {
     if (!r) go(path, "terr", "Уучлаарай, тасалбар дууссан байна", "#tickets");
     if (r.fresh) {
       await notifyBought(user.id, ev, t.name);
-      await notifyOrganizer(ev, "ticket_sold", user.id, `${t.name} · үнэгүй`);
+      await notifyOrganizer(ev, "ticket_sold", user.id, `${t.name}, үнэгүй`);
       if (leftOf({ ...t, sold: t.sold + 1 }) <= 0) await notifyOrganizer(ev, "ticket_soldout", null, t.name);
       await mailTickets(user.id, ev, { code: r.code });
     }
@@ -165,7 +165,7 @@ export async function cancelEvent(formData) {
   if (r.total > 0) {
     try {
       await sql`INSERT INTO notifications (user_id, kind, actor_id, post_id, note)
-                SELECT id, 'ticket_cancel_staff', ${user.id}, ${ev.id}, ${`${r.n} тасалбар · ${fmtMnt(r.total)} буцаасан`} FROM users
+                SELECT id, 'ticket_cancel_staff', ${user.id}, ${ev.id}, ${`${r.n} тасалбар, ${fmtMnt(r.total)} буцаасан`} FROM users
                 WHERE role = 'superadmin' AND NOT is_bot AND id <> ${user.id}`;
     } catch (e) {}
   }
@@ -182,7 +182,7 @@ export async function checkInForm(formData) {
   const back = formData.get("back") === "ticket" && code ? `/t/${code}` : path;
   if (!code) go(back, "error", "Тасалбарын код буруу байна", "#door");
   const r = await checkIn(code, ev, user.id);
-  if (r.ok) go(back, "ok", `✓ ${r.t.type_name}${r.t.seat ? ` · ${seatLabel(r.t.seat)}` : ""} · ${r.t.first_name ? `${r.t.initial}.${r.t.first_name}` : "зочин"} орлоо`, "#door");
+  if (r.ok) go(back, "ok", `✓ ${r.t.type_name}${r.t.seat ? `, ${seatLabel(r.t.seat)}` : ""}, ${r.t.first_name ? `${r.t.initial}.${r.t.first_name}` : "зочин"} орлоо`, "#door");
   go(back, "error", checkInMsg(r), "#door");
 }
 

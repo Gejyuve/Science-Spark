@@ -63,7 +63,7 @@ export default function PickupMap({ points, sel, onSel }) {
   return (
     <div className="mm mk-pick-mapbox">
       <div ref={box} className="mm-map" />
-      <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
+      <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
     </div>
   );
 }

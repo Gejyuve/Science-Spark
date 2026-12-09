@@ -10,7 +10,7 @@ import Shell from "../../../components/Shell";
 import SeatPicker from "./SeatPicker";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Суудал сонгох · Science Spark" };
+export const metadata = { title: "Суудал сонгох | Science Spark" };
 
 // Ширээ, суудал сонгох хуудас
 export default async function SeatsPage({ params, searchParams }) {
@@ -28,8 +28,8 @@ export default async function SeatsPage({ params, searchParams }) {
     <Shell user={user} active="/events" header="nav">
       <div className="ss-card tk-man sp-page">
         <Link href={`/post/${ev.id}`} className="tk-back">← Эвент рүү</Link>
-        <h1>Суудал сонгох · {ev.title}</h1>
-        <p className="tk-when">{fmtEventRange(ev.meta || {})}{ev.meta?.location ? ` · ${ev.meta.location}` : ""}</p>
+        <h1>Суудал сонгох: {ev.title}</h1>
+        <p className="tk-when">{fmtEventRange(ev.meta || {})}{ev.meta?.location ? `, ${ev.meta.location}` : ""}</p>
         {eventCancelled(ev) && <p className="tk-flash bad">Энэ эвент цуцлагдсан.</p>}
         {state.mine.length > 0 && <p className="tk-flash ok">Танд {state.mine.length} суудал байна. <Link href="/tickets">Миний тасалбар →</Link></p>}
         <SeatPicker postId={ev.id} map={map} tiers={tiers} initial={state} loggedIn={!!user} action={pickSeats} error={sp.error || ""} />

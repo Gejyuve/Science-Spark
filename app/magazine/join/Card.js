@@ -13,9 +13,9 @@ export default function JoinCard({ r, action, st = "", who }) {
       <input type="hidden" name="rid" value={r.id} />
       <input type="hidden" name="st" value={st} />
       <div className="mz-order-top">
-        <span className="mj-pill">{sec?.name || "Сэтгүүлд оролцох"}{r.rubric ? ` · ${r.rubric}` : ""}</span>
+        <span className="mj-pill">{sec?.name || "Сэтгүүлд оролцох"}{r.rubric ? `, ${r.rubric}` : ""}</span>
         <span className={"adm-pill " + (REQUEST_STATUS[r.status]?.[1] || "")}>{REQUEST_STATUS[r.status]?.[0] || r.status}</span>
-        <small>{when(r.created_at)}{r.number ? ` · №${r.number} дугаарт` : ""} · {r.user_id ? <Link href={`/u/${r.user_id}`}>{who || r.name}</Link> : r.name}</small>
+        <small>{when(r.created_at)}{r.number ? `, №${r.number} дугаарт` : ""}, {r.user_id ? <Link href={`/u/${r.user_id}`}>{who || r.name}</Link> : r.name}</small>
       </div>
       {r.title && <b className="mj-title">{r.title}</b>}
       <p className="mz-msg">{r.message}</p>

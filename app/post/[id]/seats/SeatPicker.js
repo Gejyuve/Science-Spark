@@ -74,7 +74,7 @@ export default function SeatPicker({ postId, map, tiers, initial, loggedIn, acti
     <div className="sp">
       <div className="sp-legend">
         {tiers.map((t) => (
-          <span key={t.id} className={t.open ? "" : "off"}><i style={{ background: t.color }} />{t.name} · {t.price ? fmt(t.price) : "Үнэгүй"}{t.open ? ` · ${t.left} сул` : " · хаагдсан"}</span>
+          <span key={t.id} className={t.open ? "" : "off"}><i style={{ background: t.color }} />{t.name}, {t.price ? fmt(t.price) : "Үнэгүй"}{t.open ? `, ${t.left} сул` : ", хаагдсан"}</span>
         ))}
         <span><i className="sc-key taken" />Захиалагдсан</span>
         {state.mine.length > 0 && <span><i className="sc-key mine" />Таны суудал</span>}
@@ -88,7 +88,7 @@ export default function SeatPicker({ postId, map, tiers, initial, loggedIn, acti
           {sel.length ? Object.entries(byTable).map(([n, seats]) => <span key={n}>Ширээ {n}: {seats.join(", ")}</span>) : <span className="muted">Суудал сонгоогүй байна</span>}
         </div>
         <div className="sp-go">
-          <b>{sel.length} суудал · {total ? fmt(total) : "Үнэгүй"}</b>
+          <b>{sel.length} суудал, {total ? fmt(total) : "Үнэгүй"}</b>
           {loggedIn ? (
             <form action={action}>
               <input type="hidden" name="post" value={postId} />

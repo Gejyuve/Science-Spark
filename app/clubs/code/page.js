@@ -4,7 +4,7 @@ import { CLUB_CODE, CLUB_CODE_TITLE, CLUB_CODE_VERSION, CLUB_CODE_DATE, CLUB_COD
 import Shell from "../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клубүүдийн код · Science Spark" };
+export const metadata = { title: "Клубүүдийн код | Science Spark" };
 
 const LETTERS = "абвгдеёжзиклмнопрстуфхцчшщэюя";
 
@@ -47,7 +47,7 @@ export default async function ClubCode() {
         ))}
 
         <p className="tm-end">--- Кодын төгсгөл ---</p>
-        <p className="tm-meta"><Link href="/clubs/new">Клуб бүртгүүлэх</Link> · <Link href="/terms">Хэрэглэгчийн гэрээ</Link></p>
+        <p className="tm-meta"><Link href="/clubs/new">Клуб бүртгүүлэх</Link>, <Link href="/terms">Хэрэглэгчийн гэрээ</Link></p>
       </article>
     </Shell>
   );

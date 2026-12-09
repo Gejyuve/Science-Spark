@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { path } = await params;
   const n = nodeOf((path || []).map(decodeURIComponent).join("/"));
-  return { title: `${n ? n.name : "Мод"} · Science Spark` };
+  return { title: `${n ? n.name : "Мод"} | Science Spark` };
 }
 
 const fmt = (n) => Number(n || 0).toLocaleString("en-US");
@@ -70,7 +70,7 @@ export default async function CategoryPage({ params, searchParams }) {
 
       {kids.length > 0 && (
         <section className="ct-kids">
-          <b>{kidsTitle} · {kids.length}</b>
+          <b>{kidsTitle} ({kids.length})</b>
           <div>
             {kids.map((c) => (
               <Link key={c.path} href={`/tree/${c.path}`}>{c.name} <em>{fmt(counts[c.path])}</em></Link>

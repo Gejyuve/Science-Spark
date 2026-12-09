@@ -134,7 +134,7 @@ export async function adjustPoints(formData) {
   if (t.id === me.id) back(from, "Өөртөө оч өгөх, хасах боломжгүй");
   await sql`INSERT INTO points_ledger (user_id, delta, reason) VALUES (${t.id}, ${delta}, ${"admin:" + note})`;
   await audit({ actorId: me.id, category: "points", action: `${delta > 0 ? "+" : ""}${delta} оч (${note})`, targetType: "user", targetId: t.id, targetLabel: label(t) });
-  await notify({ userId: t.id, kind: "points_adj", actorId: me.id, note: `${delta > 0 ? "+" : ""}${delta} оч · ${note}` });
+  await notify({ userId: t.id, kind: "points_adj", actorId: me.id, note: `${delta > 0 ? "+" : ""}${delta} оч, ${note}` });
   revalidatePath("/admin", "layout");
   back(from, `${label(t)}: ${delta > 0 ? "+" : ""}${delta} оч`, true);
 }
@@ -175,7 +175,7 @@ export async function moderatePost(formData) {
     await audit({ actorId: me.id, category: "content", action: `${t.kind} нэг мөсөн устгасан (${STATUS_LABELS[t.status] || t.status}${note ? ", " + note : ""})`, targetType: "post", targetId: id, targetLabel: name });
     // Нуусан контентын тухай зохиогч өмнө нь мэдсэн; бусад үед мэдэгдэнэ. Бот хаягийг супер админ өөрөө удирддаг.
     if (t.status !== "removed" && !t.is_bot) {
-      await notify({ userId: t.author_id, kind: "deleted", actorId: me.id, note: `«${name}»${note ? " · " + note : ""}` });
+      await notify({ userId: t.author_id, kind: "deleted", actorId: me.id, note: `«${name}»${note ? ", " + note : ""}` });
     }
   } else back(from, "Буруу хүсэлт");
   revalidatePath("/");

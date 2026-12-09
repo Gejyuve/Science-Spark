@@ -65,7 +65,7 @@ function Merchants({ rows }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="adm-wrap"><Link href={`/admin/products?st=published&m=${r.id}`} className="mka-mname"><b>{r.name}</b><small>{r.alias ? `${r.alias} · ` : ""}{r.type === "business" ? "Байгууллага" : "Хувь хүн"}{r.magazine ? " · сэтгүүл" : ""}</small></Link></td>
+                  <td className="adm-wrap"><Link href={`/admin/products?st=published&m=${r.id}`} className="mka-mname"><b>{r.name}</b><small>{r.alias ? `${r.alias}, ` : ""}{r.type === "business" ? "Байгууллага" : "Хувь хүн"}{r.magazine ? ", сэтгүүл" : ""}</small></Link></td>
                   <td>{r.published}</td>
                   <td>{r.total}</td>
                   <td>{r.noMerchant ? <Chip tone="warn">Мерчантаар бүртгүүлээгүй</Chip> : <Chip tone={MERCHANT_STATUS[r.status]?.[1]}>{MERCHANT_STATUS[r.status]?.[0]}</Chip>}</td>

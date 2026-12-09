@@ -72,7 +72,7 @@ export default function DictAdd({ label = "Үг нэмэх", className = "", log
         </div>
           <form action={action} className="tm-form">
             {state?.error && (
-              <p className="tm-err">{state.error}{state.dup && <> · <Link href={`/post/${state.dup}`}>Үзэх →</Link></>}</p>
+              <p className="tm-err">{state.error}{state.dup && <>, <Link href={`/post/${state.dup}`}>Үзэх →</Link></>}</p>
             )}
             <div className="tm-grid">
               <label><span>Нэр томьёо <i>*</i></span>

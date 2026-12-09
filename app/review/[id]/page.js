@@ -112,11 +112,11 @@ export default async function ReviewPost({ params, searchParams }) {
           <section className="adm-card">
             <div className="adm-card-head"><b>Бичээч</b></div>
             <p className="rv-who"><Link href={`/u/${p.author_id}`}>{author}</Link></p>
-            <p className="adm-muted small">Түвшин {levelFor(p.points).n} · Нийтлэгдсэн {p.published} · Буцаагдсан {p.rejected}</p>
+            <p className="adm-muted small">Түвшин {levelFor(p.points).n}, Нийтлэгдсэн {p.published}, Буцаагдсан {p.rejected}</p>
           </section>
           {world && (
             <section className="adm-card">
-              <div className="adm-card-head"><b>{WORLD_TAG} · {p.club_name}</b></div>
+              <div className="adm-card-head"><b>{WORLD_TAG}, {p.club_name}</b></div>
               <p className="adm-muted small">Бот товчилсон мэдээ. Зөвшөөрвөл байгууллагын албан бус хаягаар нийтлэгдэж, «Хянасан» хэсэгт таны профайл харагдана. Эх мэдээ:</p>
               <ul className="ww-srcs">
                 {(m.sources || []).map((s, i) => (

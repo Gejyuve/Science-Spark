@@ -11,7 +11,7 @@ import { Avatar } from "../components/Bits";
 import { listTasks, taskCount, leaderClub, memberClub, listReports, reportCount } from "@/lib/tasks";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клуб · Science Spark" };
+export const metadata = { title: "Клуб | Science Spark" };
 
 const PER = 10;
 
@@ -53,7 +53,7 @@ export default async function Clubs({ searchParams }) {
           <div className="cl-head">
             <div>
               <h2>ТОП-10 клуб</h2>
-              <p>Очоор эрэмбэлсэн · Сүүлд шинэчлэгдсэн {today}</p>
+              <p>Очоор эрэмбэлсэн, сүүлд шинэчлэгдсэн {today}</p>
             </div>
             <span className="ss-grow" />
             <Link href="/clubs/code" className="cl-code">Клубүүдийн код</Link>
@@ -89,7 +89,7 @@ export default async function Clubs({ searchParams }) {
             <span className="cl-band-ico" aria-hidden="true">🧪</span>
             <div>
               <h2>Даалгавар</h2>
-              <p>Клубүүдийн хийж үзсэн туршилт, эвент, воркшопын санаа · <b>{tasksN}</b> даалгавар</p>
+              <p>Клубүүдийн хийж үзсэн туршилт, эвент, воркшопын санаа, <b>{tasksN}</b> даалгавар</p>
             </div>
             <span className="ss-grow" />
             <Link href="/tasks" className="cl-band-btn">Бүгдийг үзэх →</Link>
@@ -115,7 +115,7 @@ export default async function Clubs({ searchParams }) {
               <span className="cl-band-ico" aria-hidden="true">📝</span>
               <div>
                 <h2>Тайлан</h2>
-                <p>Клубүүд даалгаврыг хэрхэн биелүүлсэн бэ · <b>{reportsN}</b> тайлан</p>
+                <p>Клубүүд даалгаврыг хэрхэн биелүүлсэн бэ, <b>{reportsN}</b> тайлан</p>
               </div>
               <span className="ss-grow" />
               <Link href="/reports" className="cl-band-btn">Бүгдийг үзэх →</Link>

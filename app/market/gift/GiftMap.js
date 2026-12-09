@@ -37,7 +37,7 @@ export default function GiftMap({ points, issues }) {
         const el = document.createElement("button");
         el.type = "button";
         el.className = "mg-pin" + (p.gift ? " gift" : "") + (p.bundle ? " multi" : "");
-        el.setAttribute("aria-label", `${is ? `№${is.number}` : "Сэтгүүл"} · ${p.gift || p.place || ""}`);
+        el.setAttribute("aria-label", `${is ? `№${is.number}` : "Сэтгүүл"}, ${p.gift || p.place || ""}`);
         el.innerHTML = (src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<i>№${esc(is?.number || "")}</i>`) + (p.bundle ? `<em>×${p.bundle}</em>` : "");
         el.addEventListener("click", (e) => { e.stopPropagation(); setSel(k); });
         new ml.Marker({ element: el, anchor: "bottom" }).setLngLat([p.lng, p.lat]).addTo(m);
@@ -57,12 +57,12 @@ export default function GiftMap({ points, issues }) {
           {is && frontSrc(is, 160) && <img src={frontSrc(is, 160)} alt="" />}
           <span>
             <b>{p.bundle ? `${p.bundle} дугаар багц` : is ? `#${is.number} ${is.title}` : "Сэтгүүл"}</b>
-            <small>{p.gift ? `🎁 Бэлэг · ${p.gift}` : `Захиалга · ${p.place || "Монгол"}`}</small>
+            <small>{p.gift ? `🎁 Бэлэг: ${p.gift}` : `Захиалга: ${p.place || "Монгол"}`}</small>
           </span>
           <button type="button" onClick={() => setSel(null)} aria-label="Хаах">×</button>
         </div>
       )}
-      <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
+      <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
     </div>
   );
 }

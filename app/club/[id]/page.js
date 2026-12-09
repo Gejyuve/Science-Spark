@@ -33,7 +33,7 @@ async function load(id) {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const c = Number.isInteger(+id) ? await load(+id).catch(() => null) : null;
-  return { title: c ? `${c.name} · Клуб · Science Spark` : "Клуб · Science Spark" };
+  return { title: c ? `${c.name}, Клуб | Science Spark` : "Клуб | Science Spark" };
 }
 
 const SOC = { facebook: "s_fb", instagram: "s_ig", x: "s_x", linkedin: "s_li", youtube: "s_yt" };
@@ -138,7 +138,7 @@ export default async function ClubPage({ params, searchParams }) {
                 <Link href={`/club/${id}/edit`} className="cp-btn"><img src="/icons/pen16.svg" width={14} height={14} alt="" style={{ filter: "brightness(10)" }} />Засах</Link>
               ) : isMember ? (
                 <form action={leaveClub}><input type="hidden" name="club_id" value={id} />
-                  <button type="submit" className="cp-btn soft" title="Клубээс гарах">✓ Гишүүн · Гарах</button></form>
+                  <button type="submit" className="cp-btn soft" title="Клубээс гарах">✓ Гишүүн, Гарах</button></form>
               ) : myReq?.club_id === id ? (
                 <Link href={`/club/${id}/join`} className="cp-btn soft">⏳ Хүсэлт илгээсэн</Link>
               ) : (
@@ -215,7 +215,7 @@ export default async function ClubPage({ params, searchParams }) {
                   <span>Шинэ удирдагч сонгогдсон уу?</span>
                   <div className="pf-select"><select name="user_id" required defaultValue="">
                     <option value="" disabled>Гишүүн сонгох</option>
-                    {board.map((m) => <option key={m.id} value={m.id}>{m.initial}.{m.first_name} · зөвлөл</option>)}
+                    {board.map((m) => <option key={m.id} value={m.id}>{m.initial}.{m.first_name}, зөвлөл</option>)}
                     {rest.map((m) => <option key={m.id} value={m.id}>{m.initial}.{m.first_name}</option>)}
                   </select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
                   <button type="submit" className="cp-btn sm">Удирдагчийн эрх шилжүүлэх</button>
@@ -292,8 +292,8 @@ export default async function ClubPage({ params, searchParams }) {
                   <div className="cp-req-why">
                     <small>Нэгдэх шалтгаан</small>
                     <p>{r.reason || "-"}</p>
-                    {banned ? <em className="bad">1 сарын дотор шилжсэн · {ymd(until)} хүртэл хориотой</em>
-                      : r.other ? <em className="warn">{r.other} клубийн гишүүн · зөвшөөрвөл {r.other}-аас хасагдаж, анхны клубийн оч нь хасагдана</em> : null}
+                    {banned ? <em className="bad">1 сарын дотор шилжсэн, {ymd(until)} хүртэл хориотой</em>
+                      : r.other ? <em className="warn">{r.other} клубийн гишүүн, зөвшөөрвөл {r.other}-аас хасагдаж, анхны клубийн оч нь хасагдана</em> : null}
                   </div>
                   <small className="cp-req-date">{ymd(r.created_at)}</small>
                   <form action={decideRequests}><input type="hidden" name="club_id" value={id} /><input type="hidden" name="user_id" value={r.id} /><input type="hidden" name="decision" value="no" />

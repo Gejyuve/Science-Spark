@@ -7,7 +7,7 @@ import PageHero from "../components/PageHero";
 import TaskCard, { ClubTabs } from "../components/TaskCard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Даалгавар · Science Spark" };
+export const metadata = { title: "Даалгавар | Science Spark" };
 
 // Клубүүдийн хуваалцсан туршилт, эвент, воркшопын санаанууд
 export default async function Tasks({ searchParams }) {

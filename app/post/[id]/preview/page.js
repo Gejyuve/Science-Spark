@@ -10,7 +10,7 @@ import { Person } from "../../../components/Bits";
 import { Sources } from "../../../components/RichEditor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Урьдчилж харах · Science Spark" };
+export const metadata = { title: "Урьдчилж харах | Science Spark" };
 
 // Figma 454:272 · Нийтлэл · Урьдчилж харах (зөвхөн бичээчид)
 export default async function PreviewPage({ params, searchParams }) {

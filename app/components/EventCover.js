@@ -20,7 +20,7 @@ export default function Cover({ type, starts }) {
       </svg>
       <span>
         <b>{(type || "Эвент").toUpperCase()}</b>
-        <small>{starts ? starts.replace("T", " · ").replaceAll("-", ".") : ""}</small>
+        <small>{starts ? starts.replace("T", ", ").replaceAll("-", ".") : ""}</small>
       </span>
     </div>
   );

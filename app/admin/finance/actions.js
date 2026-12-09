@@ -84,7 +84,7 @@ export async function payWithdrawal(formData) {
   await insertRow({ account: "wallet", user_id: w.user_id, kind: "withdrawal", delta: -w.amount, period, ref_id: id, created_by: me.id });
   if (tax) await insertRow({ account: "out", user_id: w.user_id, kind: "tax_withheld", delta: tax, period, ref_id: id, created_by: me.id });
   await insertRow({ account: "out", user_id: w.user_id, kind: "payout", delta: w.amount - tax, period, ref_id: id, created_by: me.id });
-  await notify({ userId: w.user_id, kind: "withdraw_ok", note: `${fmtMnt(w.amount - tax)} шилжүүлсэн · татвар ${fmtMnt(tax)}` });
+  await notify({ userId: w.user_id, kind: "withdraw_ok", note: `${fmtMnt(w.amount - tax)} шилжүүлсэн, татвар ${fmtMnt(tax)}` });
   await audit({ actorId: me.id, category: "money", action: `Хэтэвчээс шилжүүлсэн ${fmtMnt(w.amount)}`, targetType: "user", targetId: w.user_id, targetLabel: label(w) });
   revalidatePath("/admin/finance");
   back(`${label(w)}: ${fmtMnt(w.amount - tax)} шилжүүлсэн гэж тэмдэглэлээ`, true, "withdraw");
@@ -121,10 +121,10 @@ export async function closeMonth(formData) {
                         VALUES (${period}, ${w.id}, ${w.rank}, ${w.kind}, ${w.sparks}, ${w.mult}, ${w.amount})
                         ON CONFLICT DO NOTHING RETURNING user_id`;
     if (!r.length) continue;
-    const note = `${periodLabel(period)} · ${w.kind === "star" ? "Шинэ од" : `${w.rank}-р байр`}`;
+    const note = `${periodLabel(period)}, ${w.kind === "star" ? "Шинэ од" : `${w.rank}-р байр`}`;
     await insertRow({ account: "pool", user_id: w.id, kind: "prize", delta: -w.amount, period: now, note, created_by: me.id });
     await insertRow({ account: "wallet", user_id: w.id, kind: "prize", delta: w.amount, period: now, note, created_by: me.id });
-    await notify({ userId: w.id, kind: "prize", note: `${note} · ${fmtMnt(w.amount)}` });
+    await notify({ userId: w.id, kind: "prize", note: `${note}, ${fmtMnt(w.amount)}` });
   }
   await audit({ actorId: me.id, category: "money", action: `${periodLabel(period)} хаасан: ${winners.length} бичээчид ${fmtMnt(winners.reduce((a, w) => a + w.amount, 0))}` });
   revalidatePath("/san");

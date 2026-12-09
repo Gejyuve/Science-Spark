@@ -53,7 +53,7 @@ export async function addWish(formData) {
   const [w] = await sql`INSERT INTO magazine_wishes (user_id, place, about, name, last_name, phone, phone2, city, district, khoroo, address, lat, lng)
                         VALUES (${user.id}, ${place}, ${about}, ${name}, ${lastName}, ${phone}, ${phone2}, ${city}, ${district || null}, ${khoroo}, ${address}, ${pt.lat}, ${pt.lng})
                         RETURNING id`;
-  await notifySupers({ kind: "mag_wish_new", actorId: user.id, note: `${place} · ${city}` });
+  await notifySupers({ kind: "mag_wish_new", actorId: user.id, note: `${place}, ${city}` });
   revalidatePath("/market/gift");
   go("/market/gift", "ok", "Хүсэлт тань бүртгэгдлээ. Хэн нэгэн бэлэглэхэд танд мэдэгдэл очно", `#wish-${w.id}`);
 }

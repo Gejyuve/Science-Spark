@@ -32,7 +32,7 @@ export default async function EditVideo({ params, searchParams }) {
 
   return (
     <>
-      <Head user={user} title={v.title} sub={<>Оруулсан {fmtDate(v.created_at)}{v.duration > 0 && <> · {fmtDuration(v.duration)}</>} · {v.page_views || 0} хүн нээсэн · {v.views} хүн тоглуулсан · {unlocks} хүн нээсэн ({spent} оч, {paid.toLocaleString("en-US")}₮)</>} />
+      <Head user={user} title={v.title} sub={<>Оруулсан {fmtDate(v.created_at)}{v.duration > 0 && <>, {fmtDuration(v.duration)}</>}, {v.page_views || 0} хүн нээсэн, {v.views} хүн тоглуулсан, {unlocks} хүн нээсэн ({spent} оч, {paid.toLocaleString("en-US")}₮)</>} />
       <Flash ok={ok} error={error} />
       <Refresh on={v.status === "processing"} />
       <div className="vd-admin-grid">

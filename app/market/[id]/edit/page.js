@@ -13,7 +13,7 @@ import TypeRequest from "../../TypeRequest";
 import { ownerProduct } from "../../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Бүтээгдэхүүн засах · Science Spark" };
+export const metadata = { title: "Бүтээгдэхүүн засах | Science Spark" };
 
 export default async function EditProduct({ params, searchParams }) {
   const { id } = await params;

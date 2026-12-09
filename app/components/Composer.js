@@ -23,7 +23,7 @@ function Counted({ name, max, min = 0, rows, placeholder, required, latinCheck }
         }}
       />
       {tooLatin && <em className="cp-latin">{LATIN_MSG}</em>}
-      <span className={min && v.trim().length < min ? "cp-short" : ""}>{min && v.trim().length < min ? `дор хаяж ${min} · ` : ""}{v.length} / {max}</span>
+      <span className={min && v.trim().length < min ? "cp-short" : ""}>{min && v.trim().length < min ? `дор хаяж ${min}, ` : ""}{v.length} / {max}</span>
     </div>
   );
 }
@@ -93,7 +93,7 @@ export default function Composer({ loggedIn, me, initial, error, wallet = 0, clu
   const asOrg = !!club && as === "org";
   const asClub = !!club && (as === "club" || asOrg);
   const clubIn = asClub ? <input type="hidden" name={asOrg ? "as_org" : "as_club"} value="1" /> : null;
-  const by = (k) => (asClub ? `${k} · ${club.name} ${asOrg ? "байгууллагын" : "клубийн"} нэрээр` : k);
+  const by = (k) => (asClub ? `${k}, ${club.name} ${asOrg ? "байгууллагын" : "клубийн"} нэрээр` : k);
   const [start, setStart] = useState({ full: "", date: "" });
   const [now, setNow] = useState({ date: "", time: "" });
   useEffect(() => setNow(nowUB()), [mode]);
@@ -149,7 +149,7 @@ export default function Composer({ loggedIn, me, initial, error, wallet = 0, clu
         <Head icon="sh_bulb" title={by("Бодрол")} />
         <Counted name="body" max={300} rows={5} required latinCheck placeholder={"Би сэтгэж байна, тиймээс би оршиж байна...\n\n-Рене Декарт"} />
         <div className="cp-split">
-          <ImageSlot name="image" aspect={2} title="Зураг нэмэх (1 ширхэг)" hint="2:1 · өргөн" wide />
+          <ImageSlot name="image" aspect={2} title="Зураг нэмэх (1 ширхэг)" hint="2:1, өргөн" wide />
           <div className="cp-col">
             <span className="cp-label">Эх сурвалж</span>
             <Field icon="f_link"><input name="source" type="url" maxLength={300} placeholder="Эх сурвалжийн холбоос (https://…)" /></Field>

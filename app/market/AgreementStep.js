@@ -30,7 +30,7 @@ export default async function AgreementStep({ m, stage, next, sup = false, org =
     body = (
       <>
         <section className="pf-card mk-stephead">
-          <h2>Мерчантын гэрээ · талуудын мэдээлэл</h2>
+          <h2>Мерчантын гэрээ, талуудын мэдээлэл</h2>
           <p className="mc-note">Гэрээнд таны мэдээлэл ингэж орно. <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link> {m.review_note ? <b>Засвар: {m.review_note}</b> : null}</p>
         </section>
         <MerchantForm m={m} next={next} />
@@ -57,7 +57,7 @@ export default async function AgreementStep({ m, stage, next, sup = false, org =
     body = (
       <section className="pf-card mk-ready">
         <span className="mk-check" aria-hidden="true">✓</span>
-        <div><b>Мерчантын гэрээ баталгаажсан</b><small>{done?.number}{m.agreement ? " · хүчинтэй" : " · платформ баталгаажуулж байна"}</small></div>
+        <div><b>Мерчантын гэрээ баталгаажсан</b><small>{done?.number}{m.agreement ? ", хүчинтэй" : ", платформ баталгаажуулж байна"}</small></div>
         <span className="pf-grow" />
         <button className="mc-btn" form="product-form" name="intent" value="submit">Редакц руу илгээх</button>
       </section>

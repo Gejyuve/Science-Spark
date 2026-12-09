@@ -42,7 +42,7 @@ export function GrowthChart({ data, bar, line, barLabel, lineLabel, barColor = "
           return (
             <g key={i}>
               <rect x={PAD.l + i * bw + bw * 0.15} y={PAD.t + ih - h} width={bw * 0.7} height={Math.max(h, v ? 1.5 : 0)} rx={Math.min(4, bw * 0.2)} fill={barColor}>
-                <title>{`${d.label}: ${n(v)} ${barLabel}${line ? ` · ${lineLabel} ${n(d[line])}` : ""}`}</title>
+                <title>{`${d.label}: ${n(v)} ${barLabel}${line ? `, ${lineLabel} ${n(d[line])}` : ""}`}</title>
               </rect>
               {i % every === 0 && <text x={PAD.l + i * bw + bw / 2} y={H - 8} className="ov-ax" textAnchor="middle">{d.label}</text>}
             </g>

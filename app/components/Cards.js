@@ -52,7 +52,7 @@ export function Byline({ p }) {
     <span className="sr-by">
       <Avatar user={{ id: p.author_id, first_name: p.first_name, avatar: p.avatar }} size={20} />
       <b>{p.initial}.{p.first_name}</b>
-      <small>· {fmtDate(p.created_at)}</small>
+      <small>{fmtDate(p.created_at)}</small>
     </span>
   );
 }
@@ -98,7 +98,7 @@ export function ArchiveRow({ p }) {
       <b>{p.title}</b>
       <span className="ac-text">{snippet(p.subtitle || p.body, "", 160)}</span>
       {/* Клуб, байгууллагын нэрээр нийтэлсэн бол бичсэн хүнийг биш клубийг нь харуулна */}
-      <small>{p.club_name || `${p.initial}.${p.first_name}`}{isWorldPost(p) ? ` · ${UNOFFICIAL.toLowerCase()}` : ""} · {fmtDate(p.created_at)}</small>
+      <small>{p.club_name || `${p.initial}.${p.first_name}`}{isWorldPost(p) ? `, ${UNOFFICIAL.toLowerCase()}` : ""}, {fmtDate(p.created_at)}</small>
     </Link>
   );
 }

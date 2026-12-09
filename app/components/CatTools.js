@@ -36,7 +36,7 @@ function PathPicker({ tree, value, onChange, minDepth = 1, label = "Байрла
     <div className="cx-path">
       {levels.map((lv, i) => (
         <span key={lv.parent.path || "root"} className="cat-box">
-          <select value={lv.value} onChange={(e) => onChange(e.target.value || parts.slice(0, i).join("/"))} aria-label={`${label} · ${i + 1}-р түвшин`}>
+          <select value={lv.value} onChange={(e) => onChange(e.target.value || parts.slice(0, i).join("/"))} aria-label={`${label}, ${i + 1}-р түвшин`}>
             <option value="">{i < minDepth ? "Сонгоно уу" : i >= optionalFrom ? "Энд нэмнэ" : "Сонгоно уу"}</option>
             {lv.parent.kids.map((k) => <option key={k.path} value={k.path}>{k.name}</option>)}
           </select>
@@ -181,7 +181,7 @@ function ReportCategory({ tree, onClose, start = "" }) {
           <input type="hidden" name="path" value={path} />
           <input type="hidden" name="issue" value={issue} />
           <div className="tm-grid">
-            <label className="wide"><span>Аль ангилалд? <em>заавал биш · сонгосон хамгийн сүүлийн ангилал</em></span>
+            <label className="wide"><span>Аль ангилалд? <em>заавал биш, сонгосон хамгийн сүүлийн ангилал</em></span>
               <PathPicker tree={tree} value={path} onChange={setPath} minDepth={0} optionalFrom={0} />
             </label>
             <div className="wide cx-issues">

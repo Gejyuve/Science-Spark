@@ -110,7 +110,7 @@ export default function MerchantForm({ m, next = null }) {
 
       <section className="pf-card">
         <h2>4. Баримт бичиг</h2>
-        <p className="pf-sub">PDF, JPG, PNG · 4MB хүртэл{biz ? " · Улсын бүртгэлийн гэрчилгээ заавал" : ""}</p>
+        <p className="pf-sub">PDF, JPG, PNG, 4MB хүртэл{biz ? ", Улсын бүртгэлийн гэрчилгээ заавал" : ""}</p>
         <Docs kinds={docKinds} initial={m.docs} />
         {Object.keys(errors).filter((k) => k.startsWith("doc_")).map((k) => <small key={k} className="mc-err">{errors[k]}</small>)}
       </section>

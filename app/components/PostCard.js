@@ -119,7 +119,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
       <article className={"ss-card pc evc" + (isEv ? "" : " anc")}>
         <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
         <div className="ss-card-top">
-          <span className="evc-crumb"><Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link>{m.type && <><i>·</i><span>{m.type}</span></>}</span>
+          <span className="evc-crumb"><Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link>{m.type && <><span>{m.type}</span></>}</span>
           <When d={p.created_at} />
         </div>
         <div className="evc-meta">
@@ -153,7 +153,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <div className="ss-card-top">
           <span className="evc-crumb">
             <Link href="/video" className="ss-kind">Видео</Link>
-            {p.category && nodeOf(p.category) && <><i>·</i><Link href={`/tree/${p.category}`} className="pc-cat">{nodeOf(p.category).name}</Link></>}
+            {p.category && nodeOf(p.category) && <><Link href={`/tree/${p.category}`} className="pc-cat">{nodeOf(p.category).name}</Link></>}
             {p.suggested && <span className="vc-sug">Танд санал болгож байна</span>}
           </span>
           <span className="vc-top">
@@ -182,7 +182,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <span className="evc-crumb">
           {world ? <Link href={WORLD_HREF} className="ss-kind">{WORLD_TAG}</Link>
             : KIND_HREF[p.kind] ? <Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link> : <span className="ss-kind">{p.kind}</span>}
-          {p.category && nodeOf(p.category) && <><i>·</i><Link href={`/tree/${p.category}`} className="pc-cat">{nodeOf(p.category).name}</Link></>}
+          {p.category && nodeOf(p.category) && <><Link href={`/tree/${p.category}`} className="pc-cat">{nodeOf(p.category).name}</Link></>}
           {p.bounty_amount && <span className={"bq-chip" + (p.bounty_status === "awarded" ? " done" : "")} title={p.bounty_status === "awarded" ? "Шагналыг олгосон" : "Шагналтай асуулт: хамгийн зөв хариултад олгоно"}>🏆 {fmtMnt(p.bounty_amount)}{p.bounty_status === "awarded" && " ✓"}</span>}
         </span>
         {/* Шагналтай асуулт хариултаа хүлээж буй бол өнгөрсөн хугацаа өнгөөр тодорно */}

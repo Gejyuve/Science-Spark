@@ -58,7 +58,7 @@ export default function Docs({ kinds, initial = [], only = null, readOnly = fals
               <span className="mc-docic">{DOC_MIME[d.mime] || "Файл"}</span>
               <span className="mc-docname">
                 <a href={`/api/merchant/doc/${d.id}`} target="_blank" rel="noopener">{d.file_name}</a>
-                <small>{DOC_KINDS[d.kind]?.label || d.kind} · {kb(d.size)}</small>
+                <small>{DOC_KINDS[d.kind]?.label || d.kind}, {kb(d.size)}</small>
               </span>
               {!readOnly && <button type="button" className="mc-link" onClick={() => remove(d.id)}>Хасах</button>}
             </li>

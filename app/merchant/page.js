@@ -14,7 +14,7 @@ import { changeBank, withdrawMerchant } from "./actions";
 import OrgStart from "./OrgStart";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мерчант · Science Spark" };
+export const metadata = { title: "Мерчант | Science Spark" };
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "-");
 
@@ -72,7 +72,7 @@ function Status({ m }) {
       <div className="mc-status-top">
         <span className="mc-dot" aria-hidden="true" />
         <div>
-          <small>{MERCHANT_TYPES[m.type]} · Мерчант №{m.id}</small>
+          <small>{MERCHANT_TYPES[m.type]}, Мерчант №{m.id}</small>
           <h1>{merchantName(m)}</h1>
         </div>
         <span className={"mc-pill " + tone}>{label}</span>
@@ -118,14 +118,14 @@ function Summary({ m }) {
         <h2>Банкны данс</h2>
         {m.bank ? (
           <div className="mc-bank">
-            <b>{m.bank.bank_name} · {m.bank.account_no}</b>
-            <small>{m.bank.holder_name} · {m.bank.currency} · баталгаажсан {when(m.bank.verified_at)}</small>
+            <b>{m.bank.bank_name}, {m.bank.account_no}</b>
+            <small>{m.bank.holder_name}, {m.bank.currency}, баталгаажсан {when(m.bank.verified_at)}</small>
           </div>
         ) : <p className="mc-note">Баталгаажсан данс алга.</p>}
         {m.pendingBank && (
           <div className="mc-bank pending">
-            <b>{m.pendingBank.bank_name} · {m.pendingBank.account_no}</b>
-            <small>{m.pendingBank.holder_name} · {BANK_STATUS.pending[0]}{m.bank ? ". Баталгаажих хүртэл дээрх данс хүчинтэй" : ""}</small>
+            <b>{m.pendingBank.bank_name}, {m.pendingBank.account_no}</b>
+            <small>{m.pendingBank.holder_name}, {BANK_STATUS.pending[0]}{m.bank ? ". Баталгаажих хүртэл дээрх данс хүчинтэй" : ""}</small>
           </div>
         )}
         {m.banks.filter((b) => ["rejected", "replaced"].includes(b.status)).length > 0 && (
@@ -133,7 +133,7 @@ function Summary({ m }) {
             <summary>Дансны түүх</summary>
             <ul className="mc-hist">
               {m.banks.filter((b) => ["rejected", "replaced"].includes(b.status)).map((b) => (
-                <li key={b.id}><b>{b.bank_name} · {b.account_no}</b><small>{BANK_STATUS[b.status][0]} · {when(b.replaced_at || b.created_at)}{b.note ? ` · ${b.note}` : ""}</small></li>
+                <li key={b.id}><b>{b.bank_name}, {b.account_no}</b><small>{BANK_STATUS[b.status][0]}, {when(b.replaced_at || b.created_at)}{b.note ? `, ${b.note}` : ""}</small></li>
               ))}
             </ul>
           </details>
@@ -167,7 +167,7 @@ function History({ log }) {
         {log.map((l) => (
           <li key={l.id}>
             <b>{MERCHANT_STATUS[l.to_status]?.[0] || l.to_status}</b>
-            <small>{when(l.created_at)}{l.note ? ` · ${l.note}` : ""}</small>
+            <small>{when(l.created_at)}{l.note ? `, ${l.note}` : ""}</small>
           </li>
         ))}
       </ul>

@@ -3,7 +3,7 @@ import { getUser } from "@/lib/auth";
 import { loadSettings } from "@/lib/settings";
 import LoginForm from "./LoginForm";
 
-export const metadata = { title: "Нэвтрэх · Science Spark" };
+export const metadata = { title: "Нэвтрэх | Science Spark" };
 
 // И-мэйлийн баталгаажуулах холбоос (app/verify/route.js) энд ?verify=... -тэй буцаана
 const NOTICES = {

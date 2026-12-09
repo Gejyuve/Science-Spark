@@ -23,7 +23,7 @@ function Row({ n, depth, open, toggle }) {
           <span className="tr-n">({fmt(n.n)})</span>
           {has && <svg className="tr-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>}
         </button>
-        <Link href={`/tree/${n.path}`} className="tr-go" title={`${n.name} · бүх нийтлэл`}>Нээх →</Link>
+        <Link href={`/tree/${n.path}`} className="tr-go" title={`${n.name}, бүх нийтлэл`}>Нээх →</Link>
       </div>
       {has && isOpen && (
         <ul>{n.kids.map((k) => <Row key={k.path} n={k} depth={depth + 1} open={open} toggle={toggle} />)}</ul>

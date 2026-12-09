@@ -28,19 +28,19 @@ export default async function AdminAgreement({ params, searchParams }) {
 
   return (
     <>
-      <Head user={user} title={`Гэрээ ${a.number}`} sub={`${a.content.merchant?.name} · хувилбар ${a.version}${a.is_draft ? " · DRAFT" : ""}`}
+      <Head user={user} title={`Гэрээ ${a.number}`} sub={`${a.content.merchant?.name}, хувилбар ${a.version}${a.is_draft ? ", DRAFT" : ""}`}
         tools={<><Link href={`/admin/merchants/${id}`} className="adm-btn">← Мерчант</Link><PrintButton className="adm-btn" /></>} />
       <Flash ok={ok} error={error} />
 
       <section className="adm-card mca-top ag-noprint">
         <Chip tone={tone}>{label}</Chip>
-        <small>Hash: {intact ? "таарч байна" : "ТААРАХГҮЙ"} · Үүсгэсэн {when(a.created_at)}{a.ended_at ? ` · Дууссан ${when(a.ended_at)}` : ""}</small>
+        <small>Hash: {intact ? "таарч байна" : "ТААРАХГҮЙ"}, Үүсгэсэн {when(a.created_at)}{a.ended_at ? `, Дууссан ${when(a.ended_at)}` : ""}</small>
         {acc.length > 0 && (
           <ul className="mca-log">
             {acc.map((c) => (
               <li key={c.id}>
-                <b>{c.party === "merchant" ? "Мерчант" : "Платформ"} · {c.first_name ? `${c.initial}.${c.first_name}` : `#${c.user_id}`}</b>
-                <small>{when(c.created_at)} · {c.method}{c.ip ? ` · IP ${c.ip}` : ""}</small>
+                <b>{c.party === "merchant" ? "Мерчант" : "Платформ"}, {c.first_name ? `${c.initial}.${c.first_name}` : `#${c.user_id}`}</b>
+                <small>{when(c.created_at)}, {c.method}{c.ip ? `, IP ${c.ip}` : ""}</small>
               </li>
             ))}
           </ul>

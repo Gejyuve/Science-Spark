@@ -31,7 +31,7 @@ function Book({ issue }) {
       ) : (
         <span className="mzs-f back" aria-hidden="true">
           <b>Science Spark</b>
-          <small>№{issue.number} · {issue.title}</small>
+          <small>№{issue.number}, {issue.title}</small>
           <em>Сонирхлын очыг хамтдаа асаая!</em>
         </span>
       )}
@@ -162,7 +162,7 @@ export default function Showcase({ issues }) {
       </div>
 
       <div className="mzs-info" key={cur.id}>
-        {cur.status !== "published" && <span className="mzs-badge">{cur.status === "draft" ? "Бэлтгэж байна · зөвхөн танд" : "Удахгүй гарна"}</span>}
+        {cur.status !== "published" && <span className="mzs-badge">{cur.status === "draft" ? "Бэлтгэж байна, зөвхөн танд" : "Удахгүй гарна"}</span>}
         <Link href={`/magazine/${cur.id}`} className="mzs-title"><b>#{cur.number}</b> {cur.title}</Link>
         {live && cur.print_price > 0 && <Link href={`/magazine/${cur.id}/order`} className="mzs-order">Захиалах</Link>}
       </div>

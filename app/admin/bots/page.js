@@ -47,7 +47,7 @@ export default async function Bots({ searchParams }) {
                     </span>
                     {b.restricted_at && <Chip tone="bad">Хязгаарласан</Chip>}
                   </td>
-                  <td>{levelFor(b.points).n} · {levelFor(b.points).name}</td>
+                  <td>{levelFor(b.points).n}. {levelFor(b.points).name}</td>
                   <td>{b.points.toLocaleString("en-US")}</td>
                   <td>{b.followers}</td>
                   <td>{b.posts}</td>
@@ -96,7 +96,7 @@ export default async function Bots({ searchParams }) {
                   <td>
                     <span className="adm-user">
                       <ClubAv c={w} size={32} />
-                      <span><b>{w.name}</b><small>{w.website ? w.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "вэбсайтгүй"} · Бот API org_id: {w.id}</small></span>
+                      <span><b>{w.name}</b><small>{w.website ? w.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "вэбсайтгүй"}, Бот API org_id: {w.id}</small></span>
                     </span>
                   </td>
                   <td>{w.followers}</td>
@@ -142,7 +142,7 @@ export default async function Bots({ searchParams }) {
                   <small>Мэдээ бүр нэг зурагтай байна</small>
                 </ImageInput>
                 <div className="wn-body">
-                  <span className="wn-meta"><b>{n.org_name}</b> · <Chip tone={tone}>{label}</Chip> · {fmtDate(n.created_at)}</span>
+                  <span className="wn-meta"><b>{n.org_name}</b>, <Chip tone={tone}>{label}</Chip>, {fmtDate(n.created_at)}</span>
                   <Link href={href} className="wn-title">{n.title}</Link>
                   <span className="wn-src">
                     <input name="cover_source" required maxLength={150} defaultValue={n.cover?.source || ""} placeholder="Зургийн эх сурвалж (NASA г.м)" />

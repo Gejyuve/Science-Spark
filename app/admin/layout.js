@@ -7,7 +7,7 @@ import { visibleSections, isAdminRole, homeFor } from "@/lib/admin";
 import AdminNav from "./_c/AdminNav";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Редакц · Админ · Science Spark" };
+export const metadata = { title: "Редакц, Админ | Science Spark" };
 
 // Figma: Админ боард. Нэг боард - супер админд бүх хэсэг, админд зөвшөөрөгдсөн хэсгүүд.
 export default async function AdminLayout({ children }) {
@@ -54,7 +54,7 @@ export default async function AdminLayout({ children }) {
           <img src="/icons/a_brand.svg" width={22} height={22} alt="" />
           <b>Science Spark</b>
         </Link>
-        <span className="adm-chip">{user.role === "superadmin" ? "СУПЕР АДМИН · РЕДАКЦ" : "АДМИН · РЕДАКЦ"}</span>
+        <span className="adm-chip">{user.role === "superadmin" ? "СУПЕР АДМИН, РЕДАКЦ" : "АДМИН, РЕДАКЦ"}</span>
         <AdminNav items={items} />
         <span className="ss-grow" />
         <Link href="/" className="adm-back">

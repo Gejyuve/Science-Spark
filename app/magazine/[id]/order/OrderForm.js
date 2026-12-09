@@ -84,7 +84,7 @@ export default function OrderForm({ pre = false, issueId, back, readHref, points
           <div className="mg-wish-to">
             <span className="mg-wish-k">Хүлээн авах газар</span>
             <b>{wish.place}</b>
-            <small>{[wish.district, wish.city].filter(Boolean).join(", ")} · {wish.who}-ийн хүсэлт</small>
+            <small>{[wish.district, wish.city].filter(Boolean).join(", ")}, {wish.who}-ийн хүсэлт</small>
             <small className="mz-fine">Хүлээн авагчийн хаяг, утсыг хүсэлтээс нь авна.</small>
           </div>
           <div className="vd-opts mz-who">{qtyField}</div>

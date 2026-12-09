@@ -8,7 +8,7 @@ import { ArchiveRow } from "../components/Cards";
 import { ClubAv } from "../components/ClubBits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: `${WORLD_TAG} · Science Spark` };
+export const metadata = { title: `${WORLD_TAG} | Science Spark` };
 
 // «Дэлхий хаана»: олон улсын байгууллагуудын мэдээний товчлол (албан бус хаягууд)
 export default async function World({ searchParams }) {

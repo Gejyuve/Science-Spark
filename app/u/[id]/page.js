@@ -151,7 +151,7 @@ export default async function PublicProfile({ params, searchParams }) {
     pr.birth_date && ["i_birth", "Төрсөн он, сар, өдөр", fmtDate(pr.birth_date)],
     (pr.live_city || pr.live_country) && ["i_live", "Амьдарч буй газар", place(pr.live_city, pr.live_country)],
     (pr.birth_city || pr.birth_country) && ["i_home", "Төрсөн газар", place(pr.birth_city, pr.birth_country)],
-    (pr.education || pr.school) && ["i_edu", "Боловсрол", [pr.education, pr.school].filter(Boolean).join(" · ")],
+    (pr.education || pr.school) && ["i_edu", "Боловсрол", [pr.education, pr.school].filter(Boolean).join(", ")],
   ].filter(Boolean);
   const right = [
     pr.profession && ["i_prof", "Төгссөн мэргэжил", pr.profession],
@@ -186,7 +186,7 @@ export default async function PublicProfile({ params, searchParams }) {
     <Shell user={me} header="nav">
       {isMe && saved !== undefined && (
         <p className="pu-saved" role="status">
-          <span>✓ Профайл тань хадгалагдлаа{Number(saved) > 0 && <> · <b>+{Number(saved)} оч</b> нэмэгдлээ</>}</span>
+          <span>✓ Профайл тань хадгалагдлаа{Number(saved) > 0 && <>, <b>+{Number(saved)} оч</b> нэмэгдлээ</>}</span>
           <Link href="/profile/edit">Дахин засах</Link>
         </p>
       )}
@@ -251,7 +251,7 @@ export default async function PublicProfile({ params, searchParams }) {
         {isMe && <TabLink k="saved" icon="t_saved" label="Хадгалсан" count={groups.saved.length} iconOnly />}
       </div>
 
-      {current === "saved" && <p className="pu-savednote">Хадгалсан контент зөвхөн танд харагдана · {list.length} контент</p>}
+      {current === "saved" && <p className="pu-savednote">Хадгалсан контент зөвхөн танд харагдана, {list.length} контент</p>}
       {current === "replied" && (
         <>
           {(ok || error) && <p className={error ? "error" : "notice"}>{error || ok}</p>}

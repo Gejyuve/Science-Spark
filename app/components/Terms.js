@@ -39,7 +39,7 @@ export function VoteBox({ t, user, back, detail = false }) {
     <div className={"tl-vote" + (detail ? " detail" : "")}>
       <div className="tl-vtext">
         {detail && <b>Энэ нэр томьёог батлах уу?</b>}
-        <span>{detail ? `Дэмжсэн ${t.up} · Эсрэг ${t.down} · Батлагдахад ${Math.round(SUPPORT_NEEDED * 100)}% дэмжлэг хэрэгтэй` : <><b>Батлахыг дэмжсэн {t.up}</b><i>Эсрэг {t.down}</i></>}</span>
+        <span>{detail ? `Дэмжсэн ${t.up}, Эсрэг ${t.down}, Батлагдахад ${Math.round(SUPPORT_NEEDED * 100)}% дэмжлэг хэрэгтэй` : <><b>Батлахыг дэмжсэн {t.up}</b><i>Эсрэг {t.down}</i></>}</span>
         <span className="tl-bar"><i style={{ width: `${pct}%` }} /></span>
       </div>
       <div className="tl-vacts">
@@ -60,7 +60,7 @@ export function TermCard({ t, user, following, back }) {
     <article className="ss-card pc tl-card">
       <Link href={`/post/${t.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
       <div className="ss-card-top">
-        <span className="evc-crumb"><Link href="/dict" className="ss-kind">Толь</Link><i>·</i><span className={disc ? "tl-orange" : ""}>{disc ? "Хэлэлцэж байна" : "Батлагдсан нэр томьёо"}</span></span>
+        <span className="evc-crumb"><Link href="/dict" className="ss-kind">Толь</Link><span className={disc ? "tl-orange" : ""}>{disc ? "Хэлэлцэж байна" : "Батлагдсан нэр томьёо"}</span></span>
         {disc
           ? <span className="tl-left"><img src="/icons/f_clock.svg" width={13} height={13} alt="" />{left ? `${left} хоног` : "Дууссан"}</span>
           : <span className="tl-ok">✓ {fmtDate(m.approved_at || t.reviewed_at || t.created_at)}</span>}

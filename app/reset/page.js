@@ -4,7 +4,7 @@ import { checkResetToken } from "@/lib/auth";
 import AuthCard from "../components/AuthCard";
 import PwField from "../components/PwField";
 
-export const metadata = { title: "Шинэ нууц үг · Science Spark" };
+export const metadata = { title: "Шинэ нууц үг | Science Spark" };
 
 export default async function ResetPage({ searchParams }) {
   const { t, error } = await searchParams;

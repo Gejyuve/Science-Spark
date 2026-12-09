@@ -32,10 +32,10 @@ export async function Words({ user, can }) {
               const own = p.author_id === user.id;
               return (
                 <tr key={p.id}>
-                  <td className="adm-strong adm-clip">{p.title} <span className="adm-muted small">· {p.meta?.en}</span></td>
+                  <td className="adm-strong adm-clip">{p.title} <span className="adm-muted small">{p.meta?.en}</span></td>
                   <td>{who(p)}</td>
-                  <td><Chip tone={total && pct >= SUPPORT_NEEDED * 100 ? "ok" : total ? "bad" : "gray"}>{total ? `${pct}% · ${p.up}/${total}` : "Санал алга"}</Chip></td>
-                  <td>{left ? `${left} хоног үлдсэн` : <Chip tone="teal">Дууссан</Chip>} · {p.comments} сэтгэгдэл</td>
+                  <td><Chip tone={total && pct >= SUPPORT_NEEDED * 100 ? "ok" : total ? "bad" : "gray"}>{total ? `${pct}%, ${p.up}/${total}` : "Санал алга"}</Chip></td>
+                  <td>{left ? `${left} хоног үлдсэн` : <Chip tone="teal">Дууссан</Chip>}, {p.comments} сэтгэгдэл</td>
                   <td className="adm-right">
                     {own ? <Chip tone="gray">Өөрийн</Chip> : can ? <Link href={`/review/word/${p.id}`} className="adm-btn teal">Хянах</Link> : <Chip tone="gray">Түвшин 5+</Chip>}
                   </td>
@@ -67,7 +67,7 @@ export async function Cats() {
           <form key={r.id} action={decideCategory} className="cq-item">
             <input type="hidden" name="rid" value={r.id} />
             <input type="hidden" name="parent" value={r.parent} />
-            <p className="adm-muted small">{who(r)} · {fmtDate(r.created_at)} · Байрлал: <b>{where(r.parent)}</b></p>
+            <p className="adm-muted small">{who(r)}, {fmtDate(r.created_at)}, Байрлал: <b>{where(r.parent)}</b></p>
             <div className="cq-grid">
               <label><span>Нэр</span><input name="name" defaultValue={r.name} maxLength={60} /></label>
               <label><span>Англи нэр</span><input name="en" defaultValue={r.en} maxLength={80} /></label>

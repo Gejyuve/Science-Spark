@@ -145,7 +145,7 @@ export default async function Finance({ searchParams }) {
                 <tr key={r.id}>
                   <td className="adm-strong adm-mono">{r.code}</td>
                   <td><Link href={`/u/${r.user_id}`}>{who(r)}</Link></td>
-                  <td>{REQUEST_KIND[r.kind]}{r.months ? ` · ${r.months} сар` : ""}{r.kind === "tip" && ` → ${r.w_initial}.${r.w_first_name}`}{r.anonymous && <Chip tone="gray">нууц</Chip>}{r.qpay_invoice && <Chip tone="gray">QPay</Chip>}</td>
+                  <td>{REQUEST_KIND[r.kind]}{r.months ? `, ${r.months} сар` : ""}{r.kind === "tip" && ` → ${r.w_initial}.${r.w_first_name}`}{r.anonymous && <Chip tone="gray">нууц</Chip>}{r.qpay_invoice && <Chip tone="gray">QPay</Chip>}</td>
                   <td className="adm-mono">{fmtMnt(r.amount)}</td>
                   <td className="adm-mono">{fmtT(r.created_at)}</td>
                   {sup && <td className="adm-right">
@@ -300,7 +300,7 @@ export default async function Finance({ searchParams }) {
                   <td>{ACCOUNT_LABEL[m.account] || m.account}</td>
                   <td>{m.user_id ? <Link href={`/admin/users/${m.user_id}`}>{who(m)}</Link> : "-"}{m.anonymous && m.user_id && <Chip tone="gray">нууц</Chip>}</td>
                   <td className={"adm-right adm-mono " + (amt(m) < 0 ? "adm-neg" : "adm-pos")}>{amt(m) > 0 ? "+" : ""}{fmtMnt(amt(m))}</td>
-                  <td className="adm-wrap adm-clip">{[...new Set([m.code, m.note].filter(Boolean))].join(" · ") || "-"}</td>
+                  <td className="adm-wrap adm-clip">{[...new Set([m.code, m.note].filter(Boolean))].join(", ") || "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -386,16 +386,16 @@ export default async function Finance({ searchParams }) {
         sub={sup ? <>Төлбөр баталгаажуулах, бичээчид шилжүүлэх, зардал бүртгэх. Нийтэд: <Link href="/san">/san</Link></> : null} />
       <Flash ok={sp.ok} error={sp.error} />
       <div className="adm-stats fit">
-        <Stat label="Шагналын сан" value={fmtMnt(pool)} note={`${periodLabel(period)} · одоогийн үлдэгдэл`} />
+        <Stat label="Шагналын сан" value={fmtMnt(pool)} note={`${periodLabel(period)}, одоогийн үлдэгдэл`} />
         <Stat label="Идэвхтэй дэмжигч" value={cnt.prem} note="одоо дэмжигч эрхтэй" />
-        <Stat label="Бичээчдийн хэтэвч" value={fmtMnt(cnt.wallets)} note={`нийт үлдэгдэл · түгжигдсэн асуултын шагнал ${fmtMnt(cnt.escrow)}`} />
-        <Stat label="Сайтын үлдэгдэл" value={fmtMnt(inc.platform_net)} note={`${rangeLabel} · орлого − зардал`} tone={Number(inc.platform_net) < 0 ? "bad" : ""} />
+        <Stat label="Бичээчдийн хэтэвч" value={fmtMnt(cnt.wallets)} note={`нийт үлдэгдэл, түгжигдсэн асуултын шагнал ${fmtMnt(cnt.escrow)}`} />
+        <Stat label="Сайтын үлдэгдэл" value={fmtMnt(inc.platform_net)} note={`${rangeLabel}, орлого − зардал`} tone={Number(inc.platform_net) < 0 ? "bad" : ""} />
       </div>
       <section className="adm-card">
-        <div className="adm-card-head"><b>Орлого</b><small className="adm-muted">{rangeLabel}{range === "" || range === "prev" ? ` · ${periodLabel(from)}` : ""}</small></div>
+        <div className="adm-card-head"><b>Орлого</b><small className="adm-muted">{rangeLabel}{range === "" || range === "prev" ? `, ${periodLabel(from)}` : ""}</small></div>
         <div className="fin-income">
-          <div><span>Дэмжигчдийн орлого</span><b>{fmtMnt(inc.premium)}</b><small>{inc.premium_n} төлбөр · үүнээс {fmtMnt(inc.pool_share)} шагналын санд</small></div>
-          <div><span>Хандивын орлого</span><b>{fmtMnt(inc.donations)}</b><small>{inc.donations_n} хандив · бүгд шагналын санд</small></div>
+          <div><span>Дэмжигчдийн орлого</span><b>{fmtMnt(inc.premium)}</b><small>{inc.premium_n} төлбөр, үүнээс {fmtMnt(inc.pool_share)} шагналын санд</small></div>
+          <div><span>Хандивын орлого</span><b>{fmtMnt(inc.donations)}</b><small>{inc.donations_n} хандив, бүгд шагналын санд</small></div>
           <div><span>Шимтгэлийн орлого</span><b>{fmtMnt(fees)}</b>
             <small>Урамшууллын 10%: {fmtMnt(inc.tip_fee)} ({inc.tip_n})</small>
             <small>Асуултын шагналын 10%: {fmtMnt(inc.bounty_fee)} ({inc.bounty_n})</small>

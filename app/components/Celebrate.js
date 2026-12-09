@@ -259,7 +259,7 @@ export default function Celebrate() {
 
           <div className={"cel-lv" + (d.up ? " up" : "")}>
             <div className="cel-lv-row">
-              <b style={{ color: d.lv.c }}>{d.up ? `🎉 Түвшин ахилаа: ${d.lv.name}!` : d.lv.n ? `Түвшин ${d.lv.n} · ${d.lv.name}` : "Шинэ гишүүн"}</b>
+              <b style={{ color: d.lv.c }}>{d.up ? `🎉 Түвшин ахилаа: ${d.lv.name}!` : d.lv.n ? `Түвшин ${d.lv.n}, ${d.lv.name}` : "Шинэ гишүүн"}</b>
               <span>✦ {d.g ? <CountUp to={d.p} ms={1200} /> : n(d.p)}{d.nx ? ` / ${n(d.nx.min)}` : ""}</span>
             </div>
             <span className="cel-bar">

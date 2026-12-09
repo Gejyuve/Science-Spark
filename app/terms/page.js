@@ -7,7 +7,7 @@ import { ARTICLE_LEVEL, NEWS_LEVEL } from "@/lib/levels";
 import Shell from "../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Хэрэглэгчийн гэрээ · Science Spark" };
+export const metadata = { title: "Хэрэглэгчийн гэрээ | Science Spark" };
 
 const LETTERS = "абвгдеёжзиклмнопрстуфхцчшщэюя";
 

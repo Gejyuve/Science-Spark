@@ -66,7 +66,7 @@ export default function Join({ theme = null, me = null, className = "mz-btn ghos
           <button key={x.key} type="button" className="mj-sec" style={{ "--mj": x.color, "--mji": x.ink || x.color }} onClick={() => pick(x.key)}>
             <b>{x.name}</b>
             <span>{x.lead}</span>
-            <small>{x.rubrics.map((r) => r[0]).join(" · ")}</small>
+            <small>{x.rubrics.map((r) => r[0]).join(", ")}</small>
           </button>
         ))}
       </div>

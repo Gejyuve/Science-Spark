@@ -57,7 +57,7 @@ export default async function ReviewWord({ params, searchParams }) {
         <div className="rv-mainc">
           <section className="adm-card wd-card">
             <div className="wd-head">
-              <b>Шинэ үг хянах · засварлах</b>
+              <b>Шинэ үг хянах, засварлах</b>
               <small>Илгээгчийн оруулсан тайлбарыг шалгаж, шаардлагатай бол засварлаад зөвшөөрнө.</small>
             </div>
             <div className="tm-grid">
@@ -88,12 +88,12 @@ export default async function ReviewWord({ params, searchParams }) {
           <section className="adm-card">
             <span className="adm-chips"><Chip tone="teal">Шинэ үг</Chip><Chip tone="gray">Түвшин 5+ зөвшөөрнө</Chip></span>
             <h2 className="wd-title">Редакцийн самбар</h2>
-            <p className="adm-muted small">Дараалал {pos || 1} / {Math.max(queue.length, 1)} · Илгээсэн {fmtDate(p.created_at)}</p>
+            <p className="adm-muted small">Дараалал {pos || 1} / {Math.max(queue.length, 1)}, Илгээсэн {fmtDate(p.created_at)}</p>
             <div className="wd-who">
               <Avatar user={{ id: p.author_id, first_name: p.first_name, avatar: p.avatar }} size={36} />
               <span>
                 <Link href={`/u/${p.author_id}`}><b>{p.first_name ? `${p.initial}.${p.first_name}` : p.email}</b></Link>
-                <small>Түвшин {lv.n} · {p.ok_words} үг зөвшөөрөгдсөн, {p.no_words} татгалзсан</small>
+                <small>Түвшин {lv.n}, {p.ok_words} үг зөвшөөрөгдсөн, {p.no_words} татгалзсан</small>
               </span>
             </div>
           </section>
@@ -101,7 +101,7 @@ export default async function ReviewWord({ params, searchParams }) {
             <div className="adm-card-head"><b>Хэлэлцүүлэг</b></div>
             <p className="wd-support">
               <b className={total && pct >= SUPPORT_NEEDED * 100 ? "ok" : "bad"}>{total ? `${pct}%` : "-"}</b>
-              <span>Дэмжсэн {p.up} · Эсрэг {p.down}<br />{left ? `${left} хоног үлдсэн` : "Хугацаа дууссан"}</span>
+              <span>Дэмжсэн {p.up}, Эсрэг {p.down}<br />{left ? `${left} хоног үлдсэн` : "Хугацаа дууссан"}</span>
             </p>
             <span className="tl-bar"><i style={{ width: `${pct}%` }} /></span>
             {total > 0 && pct < SUPPORT_NEEDED * 100 && <p className="adm-muted small">Батлагдахад {Math.round(SUPPORT_NEEDED * 100)}% дэмжлэг хэрэгтэй.</p>}

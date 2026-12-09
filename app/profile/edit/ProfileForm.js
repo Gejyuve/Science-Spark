@@ -119,7 +119,7 @@ function Inner({ user, profile, error, isNew, formRef, dr }) {
         )}
         {isNew && <p className="pf-intro">Заавал бөглөх нь зөвхөн <b>овог, нэр</b>. Бусад мэдээллийг хүссэн үедээ нөхөж, талбар бүрээр оч цуглуулаарай.</p>}
         {error && <p className="error">{error}</p>}
-        {dr.savedAt && <small className="cf-saved">✓ Ноорог энэ төхөөрөмж дээр хадгалагдсан · {hhmm(dr.savedAt)}</small>}
+        {dr.savedAt && <small className="cf-saved">✓ Ноорог энэ төхөөрөмж дээр хадгалагдсан, {hhmm(dr.savedAt)}</small>}
       </section>
 
       <section className="pf-card">
@@ -127,7 +127,7 @@ function Inner({ user, profile, error, isNew, formRef, dr }) {
           <ImageInput name="cover" aspect={2.5} maxW={1920} variant="cover" adjust size={false} initial={p.cover_id || null} initialSrc={p.cover_src || null} initialPos={p.cover_pos || null}>
             <img src="/icons/camera18.svg" width={18} height={18} alt="" />
             <b>Ковер зураг нэмэх</b>
-            <small>Өргөн зураг · 1920×768 px (5:2) · JPG, PNG, WEBP</small>
+            <small>Өргөн зураг, 1920×768 px (5:2), JPG, PNG, WEBP</small>
           </ImageInput>
           <span className="pf-cover-pts"><Pts k="cover" on={earned.cover} /></span>
         </div>
@@ -136,7 +136,7 @@ function Inner({ user, profile, error, isNew, formRef, dr }) {
             badge={<span className="pf-cam"><img src="/icons/cam16.svg" width={16} height={16} alt="" /></span>}>
             <img src="/icons/person40.svg" width={40} height={40} alt="" />
           </ImageInput>
-          <div><b>Нүүр зураг</b><Pts k="photo" on={earned.photo} /><small className="cf-hint pf-size">Дөрвөлжин зураг · 480×480 px</small></div>
+          <div><b>Нүүр зураг</b><Pts k="photo" on={earned.photo} /><small className="cf-hint pf-size">Дөрвөлжин зураг, 480×480 px</small></div>
         </div>
         {user.email && <label className="pf-email">
           <span className="pf-mailtile"><img src="/icons/mail.svg" width={20} height={20} alt="" /></span>

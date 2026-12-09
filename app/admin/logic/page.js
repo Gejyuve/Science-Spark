@@ -59,7 +59,7 @@ export default async function Logic({ searchParams }) {
   const from = url(st, type);
   return (
     <>
-      <Head user={user} title="Гомдол" search="/admin/logic" q={q} hidden={{ s: st === "open" ? "" : st, t: type }} sub="Уншигчдын мэдэгдсэн алдаа, бичээчийн гомдол, сануулгад бичсэн хариу, Тусламж хэсгээс ирсэн гомдол, санал · шийдвэрлэвэл бичсэн хүнд мэдэгдэл очно" />
+      <Head user={user} title="Гомдол" search="/admin/logic" q={q} hidden={{ s: st === "open" ? "" : st, t: type }} sub="Уншигчдын мэдэгдсэн алдаа, бичээчийн гомдол, сануулгад бичсэн хариу, Тусламж хэсгээс ирсэн гомдол, санал, шийдвэрлэвэл бичсэн хүнд мэдэгдэл очно" />
       <Flash ok={sp.ok} error={sp.error} />
       <Tabs cur={st === "open" ? "" : st} href={(k) => url(k, type)} tabs={TABS.map(([k, l]) => [k, l, c[k || "open"] || 0])} />
       <Tabs cur={type} href={(k) => url(st, k)} tabs={TYPES.map(([k, l]) => [k, l, k ? tc[k] || 0 : Object.values(tc).reduce((x, y) => x + y, 0)])} />
@@ -79,14 +79,14 @@ export default async function Logic({ searchParams }) {
                         <>
                           <Link href={`/post/${r.pid}`} className="adm-strong">{r.title}</Link>
                           <small className="adm-note">
-                            {r.kind} · {who({ initial: r.ai, first_name: r.af, email: r.ae })}
-                            {r.revision_id && <> · <Link href={`/post/${r.pid}/history`}>редакцын засвар</Link></>}
+                            {r.kind}, {who({ initial: r.ai, first_name: r.af, email: r.ae })}
+                            {r.revision_id && <>, <Link href={`/post/${r.pid}/history`}>редакцын засвар</Link></>}
                           </small>
                         </>
                       ) : r.warning ? (
                         <>
                           <b className="adm-strong">Сануулга</b>
-                          <small className="adm-note">“{r.warning}” · {ago(r.warned_at)}</small>
+                          <small className="adm-note">“{r.warning}”, {ago(r.warned_at)}</small>
                         </>
                       ) : HELP_LABEL[r.type] ? (
                         <>

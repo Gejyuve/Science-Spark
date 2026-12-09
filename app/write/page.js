@@ -7,7 +7,7 @@ import { createPost } from "../posts/actions";
 import PostForm from "../components/PostForm";
 import TopNav from "../components/TopNav";
 
-export const metadata = { title: "Бичих · Science Spark" };
+export const metadata = { title: "Бичих | Science Spark" };
 
 const ART = ["Нийтлэл", "Мэдээ"];
 
@@ -28,7 +28,7 @@ export default async function WritePage({ searchParams }) {
         <TopNav className="wr-nav" />
         <section className="wr-lock">
           <img src={`/icons/lv${need.n}.svg`} width={64} height={64} alt="" />
-          <h1>Нийтлэл бичих эрх Түвшин {need.n} · {need.name}-аас нээгдэнэ</h1>
+          <h1>Нийтлэл бичих эрх Түвшин {need.n}, {need.name}-аас нээгдэнэ</h1>
           <p>Танд одоо {(user.points || 0).toLocaleString("en-US")} оч байна. Дахиад {left.toLocaleString("en-US")} оч цуглуулбал нийтлэл бичих боломжтой болно.</p>
           <span className="och-bar"><span style={{ width: `${pct}%`, background: need.color }} /></span>
           <p className="wr-lock-sub">Асуулт асуух, бодрол хуваалцах, бусдын контентод оч өгөх, профайлаа бөглөх зэргээр оч цуглуулаарай.</p>
