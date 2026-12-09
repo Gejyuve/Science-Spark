@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, isStaff, realUser } from "@/lib/auth";
-import { isWorldPost } from "@/lib/world-shared";
+import { isWorldPost, ubInput, ubWhen } from "@/lib/world-shared";
 import { saveWorldNews } from "../../../../admin/bots/actions";
 import PostForm from "../../../../components/PostForm";
 import DeleteButton from "./DeleteButton";
@@ -10,7 +10,8 @@ import DeleteButton from "./DeleteButton";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мэдээ хянах | Science Spark" };
 
-// «Дэлхий хаана» мэдээг хянах: редакц агуулга, эх сурвалж, зургийг засаж, нийтэлнэ эсвэл буцаана.
+// «Дэлхий хаана» мэдээг хянах: редакц агуулга, эх сурвалж, зургийг засаж, «Бэлэн» болгоно эсвэл буцаана.
+// Бэлэн мэдээг цаг товлож эсвэл шууд нийтэлнэ.
 // «Хадгалах» нь төлөвийг өөрчлөхгүй.
 export default async function WorldNewsEdit({ params, searchParams }) {
   const me = realUser(await getUser());
@@ -41,19 +42,39 @@ export default async function WorldNewsEdit({ params, searchParams }) {
       </div>
     </section>
   );
+  const ready = post.status === "ready";
+  const at = post.meta?.publish_at || null;
+  // Анхны утга: товлосон цаг, эс бөгөөс маргааш 09:00 (Улаанбаатар)
+  const tomorrow = new Date(Date.now() + 8 * 3600000 + 86400000).toISOString().slice(0, 10) + "T09:00";
   const panel = open ? (<>{picks}
-    <section className="wr-card">
-      <div className="wr-sec-head"><div><h2>Шийдвэр</h2><p>Агуулга, эх сурвалж, зургийг шалгаж засаад нийтэлнэ үү. Буцаавал тайлбараа бичнэ.</p></div></div>
-      <div className="wn-decide">
-        <textarea name="note" maxLength={1000} placeholder="Буцаах шалтгаан (буцаахад заавал)" defaultValue={post.review_note || ""} />
-        <div className="wn-decide-row">
-          <button type="submit" name="decision" value="approve" className="wr-go">Нийтлэх</button>
-          {post.status === "pending" && <button type="submit" name="decision" value="reject" className="wr-cancel" formNoValidate>Буцаах</button>}
-          <span className="ss-grow" />
-          <DeleteButton />
+    {ready ? (
+      <section className="wr-card">
+        <div className="wr-sec-head"><div><h2>Нийтлэх цаг</h2><p>{at ? <>Энэ мэдээ <b>{ubWhen(at)}</b>-д (Улаанбаатарын цагаар) автоматаар нийтлэгдэнэ.</> : "Мэдээ хянагдаж бэлэн боллоо. Нийтлэх цагаа товлох эсвэл одоо нийтэлнэ үү."}</p></div></div>
+        <div className="wn-decide">
+          <label className="wn-when"><span>Огноо, цаг (Улаанбаатар)</span><input type="datetime-local" name="publish_at" defaultValue={at ? ubInput(at) : tomorrow} /></label>
+          <div className="wn-decide-row">
+            <button type="submit" name="decision" value="schedule" className="wr-go">{at ? "Цагийг өөрчлөх" : "Цаг товлох"}</button>
+            <button type="submit" name="decision" value="approve" className="wr-cancel">Одоо нийтлэх</button>
+            {at && <button type="submit" name="decision" value="unschedule" className="wr-cancel" formNoValidate>Товлолт цуцлах</button>}
+            <span className="ss-grow" />
+            <DeleteButton />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    ) : (
+      <section className="wr-card">
+        <div className="wr-sec-head"><div><h2>Шийдвэр</h2><p>Агуулга, эх сурвалж, зургийг шалгаж засаад «Хянаж дууссан» дарна уу. Мэдээ «Бэлэн» хэсэгт орж, тэндээс нийтлэх цагийг товлоно. Буцаавал тайлбараа бичнэ.</p></div></div>
+        <div className="wn-decide">
+          <textarea name="note" maxLength={1000} placeholder="Буцаах шалтгаан (буцаахад заавал)" defaultValue={post.review_note || ""} />
+          <div className="wn-decide-row">
+            <button type="submit" name="decision" value="ready" className="wr-go">Хянаж дууссан</button>
+            {post.status === "pending" && <button type="submit" name="decision" value="reject" className="wr-cancel" formNoValidate>Буцаах</button>}
+            <span className="ss-grow" />
+            <DeleteButton />
+          </div>
+        </div>
+      </section>
+    )}
   </>) : (
     <section className="wr-card">
       <div className="wn-decide-row"><label className="ed-note" style={{ flex: 1 }}><span>Юу зассан бэ? (засварын түүхэнд нийтэд харагдана)</span><input name="edit_note" maxLength={300} /></label><DeleteButton /></div>
@@ -69,9 +90,9 @@ export default async function WorldNewsEdit({ params, searchParams }) {
       locked={{}}
       submit="Хадгалах"
       draftKey={`ss-draft:world:${post.id}`}
-      heading={`${post.org_name || "Дэлхий хаана"}: мэдээ хянах`}
+      heading={`${post.org_name || "Дэлхий хаана"}: ${ready ? "бэлэн мэдээ" : "мэдээ хянах"}`}
       panel={panel}
-      extra={<Link href="/admin/bots#news" className="wr-cancel">Буцах</Link>}
+      extra={<Link href={ready ? "/admin/bots?wn=ready#news" : "/admin/bots#news"} className="wr-cancel">Буцах</Link>}
     />
   );
 }

@@ -31,7 +31,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   const world = isWorldPost(p);
   const excerpt = plainBody.length > 320 ? plainBody.slice(0, 320) + "…" : plainBody;
   // Нийтлэгдээгүй контент: оч, сэтгэгдэлгүй - төлөв ба дараагийн алхам
-  const ST = { pending: ["Редакцын хяналтад", "wait"], rejected: ["Засвар хийхээр буцаасан", "bad"], removed: ["Нуугдсан", "bad"], draft: ["Ноорог", "wait"] };
+  const ST = { pending: ["Редакцын хяналтад", "wait"], rejected: ["Засвар хийхээр буцаасан", "bad"], removed: ["Нуугдсан", "bad"], draft: ["Ноорог", "wait"], ready: ["Нийтлэхэд бэлэн", "wait"] };
   const st = p.status && ST[p.status];
   const mine = viewer && viewer.id === p.author_id;
   const pendingBar = st && (
