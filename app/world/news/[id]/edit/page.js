@@ -23,7 +23,25 @@ export default async function WorldNewsEdit({ params, searchParams }) {
   const [post] = await sql`SELECT p.*, c.name AS org_name FROM posts p LEFT JOIN clubs c ON c.id = p.club_id WHERE p.id = ${n}`;
   if (!post || !isWorldPost(post) || post.status === "removed") notFound();
   const open = post.status !== "published";
-  const panel = open ? (
+  const opts = Array.isArray(post.meta?.image_options) ? post.meta.image_options : [];
+  // Ботын санал болгосон 3 зураг: аль нэгийг ковер болгоно
+  const picks = opts.length > 1 && (
+    <section className="wr-card">
+      <div className="wr-sec-head"><div><h2>Санал болгосон зургууд</h2><p>Аль нэгийг нь сонговол ковер болно. Өөр зураг оруулах бол дээрх ковер хэсгээс солино.</p></div></div>
+      <div className="wn-picks">
+        {opts.map((o) => (
+          <div key={o.id} className={"wn-pick" + (o.id === post.image_id ? " on" : "")}>
+            <img src={`/img/${o.id}`} alt="" loading="lazy" />
+            <small>{o.source}</small>
+            {o.id === post.image_id
+              ? <span className="wn-pick-on">Ковер</span>
+              : <button type="submit" name="pick" value={o.id} className="wr-cancel" formNoValidate>Ковер болгох</button>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const panel = open ? (<>{picks}
     <section className="wr-card">
       <div className="wr-sec-head"><div><h2>Шийдвэр</h2><p>Агуулга, эх сурвалж, зургийг шалгаж засаад нийтэлнэ үү. Буцаавал тайлбараа бичнэ.</p></div></div>
       <div className="wn-decide">
@@ -36,7 +54,7 @@ export default async function WorldNewsEdit({ params, searchParams }) {
         </div>
       </div>
     </section>
-  ) : (
+  </>) : (
     <section className="wr-card">
       <div className="wn-decide-row"><label className="ed-note" style={{ flex: 1 }}><span>Юу зассан бэ? (засварын түүхэнд нийтэд харагдана)</span><input name="edit_note" maxLength={300} /></label><DeleteButton /></div>
     </section>
