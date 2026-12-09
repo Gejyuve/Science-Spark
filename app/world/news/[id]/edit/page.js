@@ -5,6 +5,7 @@ import { getUser, isStaff, realUser } from "@/lib/auth";
 import { isWorldPost } from "@/lib/world-shared";
 import { saveWorldNews } from "../../../../admin/bots/actions";
 import PostForm from "../../../../components/PostForm";
+import DeleteButton from "./DeleteButton";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мэдээ хянах | Science Spark" };
@@ -30,12 +31,14 @@ export default async function WorldNewsEdit({ params, searchParams }) {
         <div className="wn-decide-row">
           <button type="submit" name="decision" value="approve" className="wr-go">Нийтлэх</button>
           {post.status === "pending" && <button type="submit" name="decision" value="reject" className="wr-cancel" formNoValidate>Буцаах</button>}
+          <span className="ss-grow" />
+          <DeleteButton />
         </div>
       </div>
     </section>
   ) : (
     <section className="wr-card">
-      <label className="ed-note"><span>Юу зассан бэ? (засварын түүхэнд нийтэд харагдана)</span><input name="edit_note" maxLength={300} /></label>
+      <div className="wn-decide-row"><label className="ed-note" style={{ flex: 1 }}><span>Юу зассан бэ? (засварын түүхэнд нийтэд харагдана)</span><input name="edit_note" maxLength={300} /></label><DeleteButton /></div>
     </section>
   );
   return (

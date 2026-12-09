@@ -84,6 +84,17 @@ export async function saveWorldNews(formData) {
   if (!p) redirect("/admin/bots?error=" + encodeURIComponent("Мэдээ олдсонгүй"));
   const decision = String(formData.get("decision") || "");
   const note = String(formData.get("note") || "").trim().slice(0, 1000) || null;
+  if (decision === "delete") {
+    // Устгах: сайтаас хасна (status removed). Бүрмөсөн устгах нь Контент хэсгээс супер админд
+    await sql`UPDATE posts SET status = 'removed', reviewer_id = ${me.id}, reviewed_at = now() WHERE id = ${p.id} AND status <> 'removed'`;
+    await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээ устгасан", targetType: "post", targetId: p.id, targetLabel: p.title });
+    revalidatePath("/admin/bots");
+    revalidatePath(`/post/${p.id}`);
+    revalidatePath("/world");
+    revalidatePath("/");
+    revalidatePath("/review", "layout");
+    redirect("/admin/bots?ok=" + encodeURIComponent("Устгалаа") + "#news");
+  }
   if (decision === "reject") {
     // Буцаах: засварыг хадгалахгүй, зөвхөн шалтгаантайгаар буцаана
     if (!note) fail("Буцаахдаа шалтгаанаа бичнэ үү");
