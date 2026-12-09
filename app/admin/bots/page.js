@@ -5,7 +5,8 @@ import { levelFor } from "@/lib/levels";
 import { fmtDate, relTime } from "@/lib/format";
 import Head, { Chip, Flash, who, Tabs } from "../_c/Head";
 import { Avatar } from "../../components/Bits";
-import { createBot, switchBot, createWorldOrg } from "./actions";
+import { createBot, switchBot, createWorldOrg, saveWorldNews } from "./actions";
+import ConfirmSubmit from "../../components/ConfirmSubmit";
 import { listWorldOrgs, listWorldNews, worldNewsCounts, publishDueWorld, ubWhen, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
 import { ClubAv } from "../../components/ClubBits";
 
@@ -126,7 +127,15 @@ export default async function Bots({ searchParams }) {
                 <Link href={`/world/news/${n.id}/edit`} className="wn-img">
                   {n.image_id ? <img src={`/img/${n.image_id}`} alt="" loading="lazy" /> : <span className="wn-noimg">Зураггүй</span>}
                 </Link>
-                <Link href={`/world/news/${n.id}/edit`} className="adm-btn teal wn-go">{tab === "ready" ? (n.publish_at ? "Засах" : "Товлох") : "Хянах"}</Link>
+                <span className="wn-go">
+                  {tab !== "ready" && (
+                    <form action={saveWorldNews}>
+                      <input type="hidden" name="post_id" value={n.id} />
+                      <ConfirmSubmit name="decision" value="delete" className="adm-btn danger" message="Энэ мэдээг устгах уу?">Устгах</ConfirmSubmit>
+                    </form>
+                  )}
+                  <Link href={`/world/news/${n.id}/edit`} className="adm-btn teal">{tab === "ready" ? (n.publish_at ? "Засах" : "Товлох") : "Хянах"}</Link>
+                </span>
                 <div className="wn-body">
                   <Link href={`/world/news/${n.id}/edit`} className="wn-title">{n.title}</Link>
                   <span className="wn-foot">
