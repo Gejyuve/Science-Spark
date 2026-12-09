@@ -42,9 +42,26 @@ export async function GET(req) {
   const world_recent = await sql`SELECT id, club_id AS org_id, title, status, created_at, image_id,
                                    ARRAY(SELECT s->>'url' FROM jsonb_array_elements(COALESCE(meta->'sources', '[]'::jsonb)) s WHERE s->>'url' IS NOT NULL) AS urls
                                  FROM posts WHERE meta->>'world' = 'true' AND status <> 'removed' ORDER BY id DESC LIMIT 300`;
+  // Редакцын шийдвэр: хянасан, буцаасан, устгасан сүүлийн 30 мэдээ. Бот эндээс суралцана.
+  const fb = await sql`SELECT id, club_id AS org_id, status, review_note, reviewed_at, title, subtitle, body, image_id,
+                              meta->'bot_original' AS original, meta->'image_options' AS opts
+                       FROM posts WHERE meta->>'world' = 'true' AND reviewed_at IS NOT NULL AND status IN ('ready', 'published', 'rejected', 'removed') AND (status <> 'removed' OR reviewer_id IS NOT NULL)
+                       ORDER BY reviewed_at DESC LIMIT 30`;
+  const world_feedback = fb.map((r) => {
+    const o = r.original || null;
+    const opts = Array.isArray(r.opts) ? r.opts : [];
+    const ci = opts.findIndex((x) => x.id === r.image_id);
+    const edited = o ? ["title", "subtitle", "body"].filter((k) => (o[k] || "") !== (r[k] || "")) : null;
+    return {
+      id: r.id, org_id: r.org_id, decision: { ready: "approved", published: "approved", rejected: "rejected", removed: "deleted" }[r.status],
+      note: r.review_note || null, at: r.reviewed_at,
+      edited, original: o && edited.length ? o : null, final: o && edited.length ? { title: r.title, subtitle: r.subtitle, body: r.body } : null,
+      cover: ci < 0 ? "uploaded" : opts[ci]?.info ? "infographic" : `photo ${ci + 1}`,
+    };
+  });
   const [{ pending }] = await sql`SELECT COUNT(*)::int AS pending FROM posts WHERE meta->>'world' = 'true' AND status = 'pending'`;
   const world_queue = { pending, target: WORLD_QUEUE, need: Math.max(0, WORLD_QUEUE - pending) };
-  return Response.json({ bots, categories, articles: titles, world_orgs, world_recent, world_queue }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ bots, categories, articles: titles, world_orgs, world_recent, world_queue, world_feedback }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Ботын нэрээр нийтлэл редакц руу илгээнэ: { bot_id, title, subtitle?, body, category, sources[] }
@@ -135,7 +152,8 @@ async function worldPost(d) {
   }
   if (!options.length) return fail(error, 422);
   const got = options[0];
-  const meta = { sources, cover: { source: got.source, url: got.url }, image_options: options, via: "bot_api", world: true };
+  // bot_original: ботын анхны хувилбар. Редакцын засвартай харьцуулж бот суралцана (GET world_feedback)
+  const meta = { sources, cover: { source: got.source, url: got.url }, image_options: options, via: "bot_api", world: true, bot_original: { title, subtitle, body } };
   const [p] = await sql`
     INSERT INTO posts (author_id, kind, title, subtitle, body, status, image_id, category, club_id, meta)
     VALUES (${org.author_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${got.id}, ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
