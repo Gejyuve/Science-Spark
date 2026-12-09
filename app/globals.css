@@ -5294,7 +5294,11 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .wn-img img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .wn-noimg { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 12.5px; font-weight: 600; color: #cc2633; background: #fdf0f1; }
 :root[data-theme="dark"] .wn-noimg { background: #3a1c20; }
-.wn-go { position: absolute; top: 10px; right: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.wn-go { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.wn-go form { margin: 0; }
+.wn-go .adm-btn { box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.wn-go .adm-btn.danger { background: #fff; }
+:root[data-theme="dark"] .wn-go .adm-btn.danger { background: var(--surface); }
 .wn-body { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 12px 14px 14px; min-width: 0; }
 .wn-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
 .wn-title:hover { color: var(--teal); }

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { sql, ensureSchema } from "@/lib/db";
 import { notify, notifyStaff } from "@/lib/notify";
-import { WORLD_DAILY, WORLD_MAX_WORDS, WORLD_BAD_CHARS } from "@/lib/world-shared";
+import { WORLD_DAILY, WORLD_QUEUE, WORLD_MAX_WORDS, WORLD_BAD_CHARS } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
 import { storeImageOptions, storeInfographic } from "@/lib/world-image";
@@ -42,7 +42,9 @@ export async function GET(req) {
   const world_recent = await sql`SELECT id, club_id AS org_id, title, status, created_at, image_id,
                                    ARRAY(SELECT s->>'url' FROM jsonb_array_elements(COALESCE(meta->'sources', '[]'::jsonb)) s WHERE s->>'url' IS NOT NULL) AS urls
                                  FROM posts WHERE meta->>'world' = 'true' AND status <> 'removed' ORDER BY id DESC LIMIT 300`;
-  return Response.json({ bots, categories, articles: titles, world_orgs, world_recent }, { headers: { "Cache-Control": "no-store" } });
+  const [{ pending }] = await sql`SELECT COUNT(*)::int AS pending FROM posts WHERE meta->>'world' = 'true' AND status = 'pending'`;
+  const world_queue = { pending, target: WORLD_QUEUE, need: Math.max(0, WORLD_QUEUE - pending) };
+  return Response.json({ bots, categories, articles: titles, world_orgs, world_recent, world_queue }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Ботын нэрээр нийтлэл редакц руу илгээнэ: { bot_id, title, subtitle?, body, category, sources[] }
@@ -117,6 +119,9 @@ async function worldPost(d) {
   if (dup) return fail(`Энэ мэдээг аль хэдийн илгээсэн байна (#${dup.id})`, 409);
   const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM posts WHERE club_id = ${org.id} AND meta->>'world' = 'true' AND created_at > now() - interval '24 hours'`;
   if (n >= WORLD_DAILY) return fail(`Нэг байгууллагаас өдөрт ${WORLD_DAILY}-өөс илүү мэдээ илгээхгүй`, 429);
+  // Хянагдаагүй дараалал дүүрсэн бол шинэ мэдээ авахгүй (давхар ажилласан бот хэтрүүлэхгүй)
+  const [{ q }] = await sql`SELECT COUNT(*)::int AS q FROM posts WHERE meta->>'world' = 'true' AND status = 'pending'`;
+  if (q >= WORLD_QUEUE) return fail(`Хянагдаагүй мэдээ ${WORLD_QUEUE} болсон тул шинэ мэдээ хүлээж авахгүй`, 409);
   if (d.infographic != null) {
     const bad = cleanInfographic(d.infographic).error;
     if (bad) return fail(bad);
