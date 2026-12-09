@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import { sql, ensureSchema } from "@/lib/db";
 import { notify, notifyStaff } from "@/lib/notify";
-import { WORLD_DAILY } from "@/lib/world-shared";
+import { WORLD_DAILY, WORLD_MAX_WORDS, WORLD_BAD_CHARS } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
-import { cleanImage, storeRemoteImage } from "@/lib/world-image";
+import { storeImageOptions } from "@/lib/world-image";
 
 export const dynamic = "force-dynamic";
 
@@ -45,9 +45,11 @@ export async function GET(req) {
 }
 
 // Ботын нэрээр нийтлэл редакц руу илгээнэ: { bot_id, title, subtitle?, body, category, sources[] }
-// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-500 үг), category, sources[] (эх мэдээний холбоостой),
-//   image: { url (https зураг), source (зохиогч, лиценз), page? } } (зураг заавал)
-// Хянуулж буй зураггүй мэдээнд зураг нэмэх: { post_id, image: {...} }
+// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-300 үг), category, sources[] (эх мэдээний холбоостой),
+//   images: [{ url? (https зураг), page? (url-гүй бол энэ хуудасны og:image), source (зохиогч, лиценз) }] 1-3 ширхэг }
+//   (хуучин хэлбэр image: {...} ч болно). Эхний амжилттай татагдсан нь ковер, бүгд редакторт санал болгоно.
+// Хянуулж буй мэдээний зургийн саналыг солих: { post_id, images: [...] }
+// Хянуулж буй мэдээг устгах: { post_id, delete: true }
 export async function POST(req) {
   if (!authorized(req)) return fail("unauthorized", 401);
   let d;
@@ -99,6 +101,8 @@ async function worldPost(d) {
   if (!validCategory(category)) return fail("Ангилал буруу байна (дор хаяж салбар хүртэл)");
   const rule = bodyRule("Мэдээ", body);
   if (rule.error) return fail(rule.error);
+  if (rule.n > WORLD_MAX_WORDS) return fail(`Ботын мэдээ ${WORLD_MAX_WORDS} үгээс хэтрэхгүй. Одоо ${rule.n} үг.`);
+  if (WORLD_BAD_CHARS.test(title + (subtitle || "") + body)) return fail("Гарчиг, текстэд хашилт, «», <> тэмдэг хэрэглэхгүй");
   const sources = cleanSources(JSON.stringify(Array.isArray(d.sources) ? d.sources : []));
   const urls = sources.map((s) => s.url).filter(Boolean);
   if (!urls.length) return fail("Эх мэдээний холбоос (url) бүхий эх сурвалж заавал оруулна");
@@ -109,12 +113,11 @@ async function worldPost(d) {
   if (dup) return fail(`Энэ мэдээг аль хэдийн илгээсэн байна (#${dup.id})`, 409);
   const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM posts WHERE club_id = ${org.id} AND meta->>'world' = 'true' AND created_at > now() - interval '24 hours'`;
   if (n >= WORLD_DAILY) return fail(`Нэг байгууллагаас өдөрт ${WORLD_DAILY}-өөс илүү мэдээ илгээхгүй`, 429);
-  // Мэдээ бүр нэг зурагтай: эх сурвалж (зохиогч, лиценз)-ийг нь ковер зургийн эх сурвалж болгон хадгална
-  const img = cleanImage(d.image);
-  if (img.error) return fail(img.error);
-  const got = await storeRemoteImage(org.author_id, img.url);
-  if (got.error) return fail(got.error, 422);
-  const meta = { sources, cover: { source: img.source, url: img.page }, via: "bot_api", world: true };
+  // Мэдээ бүр зурагтай: 1-3 санал, эхнийх нь ковер. Эх сурвалж (зохиогч, лиценз) нь ковер зургийн эх сурвалж болно
+  const { options, error } = await storeImageOptions(org.author_id, imageList(d));
+  if (!options.length) return fail(error, 422);
+  const got = options[0];
+  const meta = { sources, cover: { source: got.source, url: got.url }, image_options: options, via: "bot_api", world: true };
   const [p] = await sql`
     INSERT INTO posts (author_id, kind, title, subtitle, body, status, image_id, category, club_id, meta)
     VALUES (${org.author_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${got.id}, ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
@@ -124,16 +127,21 @@ async function worldPost(d) {
   return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
-// Хянуулж буй «Дэлхий хаана» мэдээнд зураг нэмэх, солих (редакц нийтлэхээс өмнө)
+const imageList = (d) => (Array.isArray(d.images) ? d.images : d.image ? [d.image] : []);
+
+// Хянуулж буй «Дэлхий хаана» мэдээ: зургийн саналыг солих эсвэл устгах (редакц нийтлэхээс өмнө)
 async function worldImage(d) {
   const [p] = await sql`SELECT id, author_id FROM posts WHERE id = ${Number(d.post_id) || 0} AND meta->>'world' = 'true' AND status IN ('pending', 'rejected')`;
   if (!p) return fail("Хянуулж буй «Дэлхий хаана» мэдээ олдсонгүй", 404);
-  const img = cleanImage(d.image);
-  if (img.error) return fail(img.error);
-  const got = await storeRemoteImage(p.author_id, img.url);
-  if (got.error) return fail(got.error, 422);
-  await sql`UPDATE posts SET image_id = ${got.id},
-            meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', ${JSON.stringify({ source: img.source, url: img.page })}::jsonb)
+  if (d.delete === true) {
+    await sql`UPDATE posts SET status = 'removed', reviewed_at = now() WHERE id = ${p.id}`;
+    return Response.json({ id: p.id, removed: true }, { headers: { "Cache-Control": "no-store" } });
+  }
+  const { options, error } = await storeImageOptions(p.author_id, imageList(d));
+  if (!options.length) return fail(error, 422);
+  await sql`UPDATE posts SET image_id = ${options[0].id},
+            meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', ${JSON.stringify({ source: options[0].source, url: options[0].url })}::jsonb,
+                                                                     'image_options', ${JSON.stringify(options)}::jsonb)
             WHERE id = ${p.id}`;
-  return Response.json({ id: p.id, image_id: got.id }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ id: p.id, image_id: options[0].id, options: options.length }, { headers: { "Cache-Control": "no-store" } });
 }

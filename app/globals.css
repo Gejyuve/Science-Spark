@@ -5305,3 +5305,10 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .wn-decide textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; resize: vertical; }
 .wn-decide-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wn-del { color: #cc2633; }
+.wn-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.wn-pick { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wn-pick img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; border: 2px solid transparent; background: var(--surface-2); }
+.wn-pick.on img { border-color: var(--teal); }
+.wn-pick small { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-pick .wr-cancel { height: 36px; padding: 0 14px; font-size: 13px; align-self: flex-start; }
+.wn-pick-on { font-size: 12.5px; font-weight: 600; color: var(--teal); }

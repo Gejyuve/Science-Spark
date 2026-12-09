@@ -82,6 +82,17 @@ export async function saveWorldNews(formData) {
   const fail = (m) => redirect(`${back}?error=${encodeURIComponent(m)}`);
   const [p] = await sql`SELECT * FROM posts WHERE id = ${Number.isInteger(id) ? id : 0} AND meta->>'world' = 'true' AND status <> 'removed'`;
   if (!p) redirect("/admin/bots?error=" + encodeURIComponent("Мэдээ олдсонгүй"));
+  const pick = Number(formData.get("pick"));
+  if (pick) {
+    // Ботын санал болгосон зургуудаас ковер сонгох
+    const o = (Array.isArray(p.meta?.image_options) ? p.meta.image_options : []).find((x) => x.id === pick);
+    if (!o) fail("Зураг олдсонгүй");
+    await sql`UPDATE posts SET image_id = ${o.id},
+              meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', ${JSON.stringify({ source: o.source, url: o.url || null })}::jsonb)
+              WHERE id = ${p.id}`;
+    revalidatePath("/admin/bots");
+    redirect(`${back}?ok=${encodeURIComponent("Ковер солигдлоо")}`);
+  }
   const decision = String(formData.get("decision") || "");
   const note = String(formData.get("note") || "").trim().slice(0, 1000) || null;
   if (decision === "delete") {
