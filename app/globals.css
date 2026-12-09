@@ -2332,7 +2332,9 @@ button.wr-insert { font: inherit; cursor: pointer; background: none; width: 100%
 .re-spell:hover, .re-spell.on { border-color: #00a89b; color: #00897e; }
 .re-spell.on { background: rgba(0, 168, 155, .1); }
 .sp-layer { position: absolute; pointer-events: none; overflow: hidden; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; color: transparent; }
-.sp-m { background: none; color: transparent; text-decoration: underline wavy #e5484d; text-decoration-skip-ink: none; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+/* Алдаатай үг: зөөлөн улаан дэвсгэр (давхарга textarea-гийн дээр, тул тунгалаг өнгө; box-shadow нь мөрийн байрлалыг хөдөлгөхгүй) */
+.sp-m { background: rgba(229, 72, 77, .2); box-shadow: 0 0 0 1px rgba(229, 72, 77, .2); border-radius: 3px; color: transparent; }
+:root[data-theme="dark"] .sp-m { background: rgba(255, 99, 105, .3); box-shadow: 0 0 0 1px rgba(255, 99, 105, .3); }
 .sp-err { color: #c2400d; }
 .sp-line .spk-btn { justify-content: flex-start; }
 .re-spell-wrap { position: relative; display: inline-flex; }
