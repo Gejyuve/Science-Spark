@@ -5,9 +5,8 @@ import { levelFor } from "@/lib/levels";
 import { fmtDate } from "@/lib/format";
 import Head, { Chip, Flash, who } from "../_c/Head";
 import { Avatar } from "../../components/Bits";
-import { createBot, switchBot, createWorldOrg, setWorldImage } from "./actions";
+import { createBot, switchBot, createWorldOrg } from "./actions";
 import { listWorldOrgs, listWorldNews, worldNewsCounts, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
-import ImageInput from "../../components/ImageInput";
 import { ClubAv } from "../../components/ClubBits";
 
 const NEWS_TABS = [["pending", "Хянуулж буй"], ["published", "Нийтлэгдсэн"], ["rejected", "Буцаасан"], ["all", "Бүгд"]];
@@ -133,27 +132,22 @@ export default async function Bots({ searchParams }) {
           {news.map((n) => {
             const [label, tone] = STATUS[n.status] || [n.status, ""];
             return (
-              <form key={n.id} action={setWorldImage} className={"adm-card wn-card" + (n.image_id ? "" : " noimg")}>
-                <input type="hidden" name="post_id" value={n.id} />
-                <input type="hidden" name="tab" value={tab} />
-                <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" initial={n.image_id || null} size={false}>
-                  <b>Зураг нэмэх</b>
-                  <small>Мэдээ бүр нэг зурагтай байна</small>
-                </ImageInput>
+              <article key={n.id} className="adm-card wn-card">
+                <Link href={`/world/news/${n.id}/edit`} className="wn-img">
+                  {n.image_id ? <img src={`/img/${n.image_id}`} alt="" loading="lazy" /> : <span className="wn-noimg">Зураггүй</span>}
+                </Link>
                 <div className="wn-body">
-                  <span className="wn-meta"><b>{n.org_name}</b><Chip tone={tone}>{label}</Chip><span>{fmtDate(n.created_at)}</span></span>
-                  <Link href={`/post/${n.id}`} className="wn-title">{n.title}</Link>
-                  <span className="wn-acts">
-                    <Link href={`/post/${n.id}`} className="adm-btn">Унших</Link>
-                    <Link href={`/world/news/${n.id}/edit`} className="adm-btn">Засах</Link>
-                    {n.status === "pending" && <Link href={`/review/${n.id}`} className="adm-btn teal">Хянах</Link>}
-                  </span>
-                  <span className="wn-src">
-                    <input name="cover_source" required maxLength={150} defaultValue={n.cover?.source || ""} placeholder="Зургийн эх сурвалж (NASA г.м)" />
-                    <button className="adm-btn teal">Зураг хадгалах</button>
+                  <span className="wn-org"><ClubAv c={{ id: n.org_id, name: n.org_name, logo: n.org_logo }} size={22} /><b>{n.org_name}</b><small>{UNOFFICIAL}</small></span>
+                  <Link href={`/world/news/${n.id}/edit`} className="wn-title">{n.title}</Link>
+                  {n.subtitle && <p className="wn-sub">{n.subtitle}</p>}
+                  <span className="wn-foot">
+                    <Chip tone={tone}>{label}</Chip>
+                    <span>{fmtDate(n.created_at)}</span>
+                    <span className="ss-grow" />
+                    <Link href={`/world/news/${n.id}/edit`} className="adm-btn teal">Хянах</Link>
                   </span>
                 </div>
-              </form>
+              </article>
             );
           })}
         </div>
