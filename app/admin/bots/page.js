@@ -5,16 +5,21 @@ import { levelFor } from "@/lib/levels";
 import { fmtDate } from "@/lib/format";
 import Head, { Chip, Flash, who } from "../_c/Head";
 import { Avatar } from "../../components/Bits";
-import { createBot, switchBot, createWorldOrg } from "./actions";
-import { listWorldOrgs, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
+import { createBot, switchBot, createWorldOrg, setWorldImage } from "./actions";
+import { listWorldOrgs, listWorldNews, worldNewsCounts, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
+import ImageInput from "../../components/ImageInput";
 import { ClubAv } from "../../components/ClubBits";
+
+const NEWS_TABS = [["pending", "Хянуулж буй"], ["published", "Нийтлэгдсэн"], ["rejected", "Буцаасан"], ["all", "Бүгд"]];
+const STATUS = { pending: ["Хянуулж буй", "warn"], published: ["Нийтлэгдсэн", "ok"], rejected: ["Буцаасан", "bad"], draft: ["Ноорог", ""] };
 
 // Бот хаягууд: редакцын админ жагсаалтыг харна; бот үүсгэх, ботоор ажиллах нь зөвхөн супер админд. Ботоор ажиллахдаа сайтад тэр хүн болж нийтэлнэ, оч цуглуулна.
 export default async function Bots({ searchParams }) {
   const user = await requireSection("bots");
   const sup = user.role === "superadmin";
-  const { ok, error } = await searchParams;
-  const [bots, world] = await Promise.all([listBots(), listWorldOrgs()]);
+  const { ok, error, wn } = await searchParams;
+  const tab = NEWS_TABS.some(([k]) => k === wn) ? wn : "pending";
+  const [bots, world, news, counts] = await Promise.all([listBots(), listWorldOrgs(), listWorldNews({ status: tab }), worldNewsCounts()]);
   return (
     <>
       <Head user={user} title="Ботууд" sub="Имэйлгүй, супер админ удирддаг хувь хүний хаягууд. Сайтад энгийн хэрэглэгч шиг харагдана." />
@@ -110,6 +115,45 @@ export default async function Bots({ searchParams }) {
           </table>
         )}
       </section>
+      {/* «Дэлхий хаана» мэдээ: зураг + гарчиг бүхий карт. Мэдээ бүр нэг зурагтай; зураггүй бол энд нэмнэ */}
+      <h2 className="adm-h2 ww-h" id="news">{WORLD_TAG} мэдээ</h2>
+      <div className="adm-bar">
+        <div className="adm-tabs">
+          {NEWS_TABS.map(([k, label]) => (
+            <Link key={k} href={`/admin/bots?wn=${k}#news`} className={tab === k ? "on" : ""}>{label}<em>{counts[k]}</em></Link>
+          ))}
+        </div>
+        <span className="ss-grow" />
+        {counts.noimg > 0 && <Chip tone="bad">Зураггүй: {counts.noimg}</Chip>}
+      </div>
+      {news.length === 0 ? (
+        <section className="adm-card"><p className="adm-empty">Энд мэдээ алга.</p></section>
+      ) : (
+        <div className="wn-grid">
+          {news.map((n) => {
+            const [label, tone] = STATUS[n.status] || [n.status, ""];
+            const href = n.status === "pending" ? `/review/${n.id}` : `/post/${n.id}`;
+            return (
+              <form key={n.id} action={setWorldImage} className={"adm-card wn-card" + (n.image_id ? "" : " noimg")}>
+                <input type="hidden" name="post_id" value={n.id} />
+                <input type="hidden" name="tab" value={tab} />
+                <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" initial={n.image_id || null} size={false}>
+                  <b>Зураг нэмэх</b>
+                  <small>Мэдээ бүр нэг зурагтай байна</small>
+                </ImageInput>
+                <div className="wn-body">
+                  <span className="wn-meta"><b>{n.org_name}</b> · <Chip tone={tone}>{label}</Chip> · {fmtDate(n.created_at)}</span>
+                  <Link href={href} className="wn-title">{n.title}</Link>
+                  <span className="wn-src">
+                    <input name="cover_source" required maxLength={150} defaultValue={n.cover?.source || ""} placeholder="Зургийн эх сурвалж (NASA г.м)" />
+                    <button className="adm-btn teal">Хадгалах</button>
+                  </span>
+                </div>
+              </form>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }

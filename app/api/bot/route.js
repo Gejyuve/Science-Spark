@@ -4,6 +4,7 @@ import { notify, notifyStaff } from "@/lib/notify";
 import { WORLD_DAILY } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
+import { cleanImage, storeRemoteImage } from "@/lib/world-image";
 
 export const dynamic = "force-dynamic";
 
@@ -35,16 +36,18 @@ export async function GET(req) {
                            WHERE kind = 'Нийтлэл' AND status <> 'removed' ORDER BY id DESC LIMIT 500`;
   const categories = [...NODES.values()].filter((n) => n.depth >= 2).map((n) => ({ path: n.path, name: n.name }));
   // «Дэлхий хаана»: олон улсын байгууллагын албан бус мэдээний хаягууд, сүүлийн мэдээ (эх сурвалжийн холбоосоор давхардуулахгүйн тулд)
-  const world_orgs = await sql`SELECT c.id, c.name, c.website FROM clubs c
+  const world_orgs = await sql`SELECT c.id, c.name, c.website, c.logo_id FROM clubs c
                                WHERE c.kind = 'org' AND c.world AND c.status = 'active' ORDER BY c.id`;
-  const world_recent = await sql`SELECT id, club_id AS org_id, title, status, created_at,
+  const world_recent = await sql`SELECT id, club_id AS org_id, title, status, created_at, image_id,
                                    ARRAY(SELECT s->>'url' FROM jsonb_array_elements(COALESCE(meta->'sources', '[]'::jsonb)) s WHERE s->>'url' IS NOT NULL) AS urls
                                  FROM posts WHERE meta->>'world' = 'true' AND status <> 'removed' ORDER BY id DESC LIMIT 300`;
   return Response.json({ bots, categories, articles: titles, world_orgs, world_recent }, { headers: { "Cache-Control": "no-store" } });
 }
 
 // Ботын нэрээр нийтлэл редакц руу илгээнэ: { bot_id, title, subtitle?, body, category, sources[] }
-// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-500 үг), category, sources[] (эх мэдээний холбоостой) }
+// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-500 үг), category, sources[] (эх мэдээний холбоостой),
+//   image: { url (https зураг), source (зохиогч, лиценз), page? } } (зураг заавал)
+// Хянуулж буй зураггүй мэдээнд зураг нэмэх: { post_id, image: {...} }
 export async function POST(req) {
   if (!authorized(req)) return fail("unauthorized", 401);
   let d;
@@ -52,6 +55,7 @@ export async function POST(req) {
   await ensureSchema();
   await syncTree(sql);
   if (d?.org_id != null) return worldPost(d);
+  if (d?.post_id != null) return worldImage(d);
   const [bot] = await sql`SELECT id, bot_by FROM users WHERE id = ${Number(d?.bot_id) || 0} AND is_bot AND restricted_at IS NULL`;
   if (!bot) return fail("Бот олдсонгүй", 404);
   const title = String(d.title || "").trim().slice(0, 200);
@@ -105,12 +109,31 @@ async function worldPost(d) {
   if (dup) return fail(`Энэ мэдээг аль хэдийн илгээсэн байна (#${dup.id})`, 409);
   const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM posts WHERE club_id = ${org.id} AND meta->>'world' = 'true' AND created_at > now() - interval '24 hours'`;
   if (n >= WORLD_DAILY) return fail(`Нэг байгууллагаас өдөрт ${WORLD_DAILY}-өөс илүү мэдээ илгээхгүй`, 429);
-  const meta = { sources, cover: null, via: "bot_api", world: true };
+  // Мэдээ бүр нэг зурагтай: эх сурвалж (зохиогч, лиценз)-ийг нь ковер зургийн эх сурвалж болгон хадгална
+  const img = cleanImage(d.image);
+  if (img.error) return fail(img.error);
+  const got = await storeRemoteImage(org.author_id, img.url);
+  if (got.error) return fail(got.error, 422);
+  const meta = { sources, cover: { source: img.source, url: img.page }, via: "bot_api", world: true };
   const [p] = await sql`
-    INSERT INTO posts (author_id, kind, title, subtitle, body, status, category, club_id, meta)
-    VALUES (${org.author_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
+    INSERT INTO posts (author_id, kind, title, subtitle, body, status, image_id, category, club_id, meta)
+    VALUES (${org.author_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${got.id}, ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
     RETURNING id`;
   // Редакцын бүх гишүүнд: дарахад хянах хуудас нээгдэнэ
   await notifyStaff({ kind: "world_new", clubId: org.id, postId: p.id });
   return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
+
+// Хянуулж буй «Дэлхий хаана» мэдээнд зураг нэмэх, солих (редакц нийтлэхээс өмнө)
+async function worldImage(d) {
+  const [p] = await sql`SELECT id, author_id FROM posts WHERE id = ${Number(d.post_id) || 0} AND meta->>'world' = 'true' AND status IN ('pending', 'rejected')`;
+  if (!p) return fail("Хянуулж буй «Дэлхий хаана» мэдээ олдсонгүй", 404);
+  const img = cleanImage(d.image);
+  if (img.error) return fail(img.error);
+  const got = await storeRemoteImage(p.author_id, img.url);
+  if (got.error) return fail(got.error, 422);
+  await sql`UPDATE posts SET image_id = ${got.id},
+            meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', ${JSON.stringify({ source: img.source, url: img.page })}::jsonb)
+            WHERE id = ${p.id}`;
+  return Response.json({ id: p.id, image_id: got.id }, { headers: { "Cache-Control": "no-store" } });
 }
