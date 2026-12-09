@@ -150,7 +150,7 @@ export default async function Bots({ searchParams }) {
                   </span>
                   <span className="wn-src">
                     <input name="cover_source" required maxLength={150} defaultValue={n.cover?.source || ""} placeholder="Зургийн эх сурвалж (NASA г.м)" />
-                    <button className="adm-btn teal">Хадгалах</button>
+                    <button className="adm-btn teal">Зураг хадгалах</button>
                   </span>
                 </div>
               </form>
