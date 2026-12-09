@@ -141,7 +141,7 @@ export default async function DictPage({ searchParams }) {
             ) : (
               <>
                 <b><span className="tl-check">✓</span>Сүүлд батлагдаж нэмэгдсэн үгс</b>
-                {dates.length > 0 && <small>{fmtDate(dates[0])}{dates.length > 1 ? ` – ${fmtDate(dates[dates.length - 1])}` : ""}</small>}
+                {dates.length > 0 && <small>{fmtDate(dates[0])}{dates.length > 1 ? ` - ${fmtDate(dates[dates.length - 1])}` : ""}</small>}
               </>
             )}
           </div>

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql, ensureSchema } from "@/lib/db";
-import { getUser, needsName } from "@/lib/auth";
+import { getUser, needsName, realUser, isSuperAdmin } from "@/lib/auth";
 import { notify, notifyStaff } from "@/lib/notify";
 import { ownImage, cleanPos } from "@/lib/images";
 import { SOCIALS, countWords } from "@/lib/profile";
@@ -27,7 +27,8 @@ async function readEntity(fd, user, kind, current = null) {
   v.category = txt(fd, "category", 60);
   v.country = txt(fd, "country", 60) || "Монгол";
   v.city = txt(fd, "city", 60);
-  v.field = kind === "org" ? txt(fd, "field", 120) || null : null;
+  v.field = kind === "org" ? txt(fd, "field", 400) || null : null;
+  v.specs = kind === "org" ? txt(fd, "specs", 400) || null : null;
   v.address = String(fd.get("address") || "").trim().slice(0, 1000) || null;
   v.about = String(fd.get("about") || "").trim().slice(0, 1500);
   v.rules = kind === "club" ? String(fd.get("rules") || "").trim().slice(0, 1000) || null : null;
@@ -56,7 +57,7 @@ async function readEntity(fd, user, kind, current = null) {
   const y = Number(fd.get("fy")), m = Number(fd.get("fm")), d = Number(fd.get("fd"));
   v.founded = null;
   if (y || m || d) {
-    if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return { error: "Байгуулагдсан он, сар, өдрөө бүрэн сонгоно уу." };
+    if (!(y >= 1800 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return { error: "Байгуулагдсан он, сар, өдрөө бүрэн сонгоно уу." };
     const dt = new Date(Date.UTC(y, m - 1, d));
     if (dt.getUTCDate() !== d) return { error: "Байгуулагдсан огноо буруу байна." };
     if (dt > new Date()) return { error: "Байгуулагдсан огноо ирээдүйд байж болохгүй." };
@@ -158,9 +159,9 @@ export async function createOrg(prev, fd) {
   let id;
   try {
     const [c] = await sql`
-      INSERT INTO clubs (kind, name, logo_id, cover_id, cover_src, cover_pos, category, field, founded, country, city, address, lat, lng,
+      INSERT INTO clubs (kind, name, logo_id, cover_id, cover_src, cover_pos, category, field, specs, founded, country, city, address, lat, lng,
         about, website, email, phone, socials, leader_id)
-      VALUES ('org', ${v.name}, ${v.logo}, ${v.cover}, ${v.coverSrc}, ${v.coverPos}, ${v.category}, ${v.field}, ${v.founded}, ${v.country}, ${v.city}, ${v.address},
+      VALUES ('org', ${v.name}, ${v.logo}, ${v.cover}, ${v.coverSrc}, ${v.coverPos}, ${v.category}, ${v.field}, ${v.specs}, ${v.founded}, ${v.country}, ${v.city}, ${v.address},
         ${v.lat}, ${v.lng}, ${v.about}, ${v.website}, ${v.email}, ${v.phone}, ${JSON.stringify(v.socials)}::jsonb, ${user.id})
       RETURNING id`;
     id = c.id;
@@ -174,15 +175,19 @@ export async function createOrg(prev, fd) {
 
 // Засах (зөвхөн удирдагч, админ)
 export async function updateEntity(prev, fd) {
-  const user = await guard();
+  let user = await guard();
   const id = Number(fd.get("id"));
   const [cur] = await sql`SELECT * FROM clubs WHERE id = ${id} AND status = 'active'`;
-  if (!cur || cur.leader_id !== user.id) return { error: "Зөвхөн удирдагч засах эрхтэй." };
+  if (!cur) return { error: "Клуб, байгууллага олдсонгүй." };
+  // Супер админ ямар ч клуб, байгууллагын мэдээллийг засна (хэрэглэгч 2026-12-08). Бот руу шилжсэн ч өөрийн нэрээр.
+  const superEdit = cur.leader_id !== user.id && isSuperAdmin(realUser(user));
+  if (superEdit) user = realUser(user);
+  else if (cur.leader_id !== user.id) return { error: "Зөвхөн удирдагч засах эрхтэй." };
   const r = await readEntity(fd, user, cur.kind, cur);
   if (r.error) return r;
   const v = r.v;
   await sql`UPDATE clubs SET name = ${v.name}, logo_id = ${v.logo}, cover_id = ${v.cover}, cover_src = ${v.coverSrc}, cover_pos = ${v.coverPos},
-      category = ${v.category}, field = ${v.field}, founded = ${v.founded}, country = ${v.country}, city = ${v.city}, address = ${v.address},
+      category = ${v.category}, field = ${v.field}, specs = ${v.specs}, founded = ${v.founded}, country = ${v.country}, city = ${v.city}, address = ${v.address},
       lat = ${v.lat}, lng = ${v.lng}, about = ${v.about}, rules = ${v.rules}, website = ${v.website}, email = ${v.email}, phone = ${v.phone},
       socials = ${JSON.stringify(v.socials)}::jsonb, club_type = COALESCE(${v.clubType}, club_type), updated_at = now()
     WHERE id = ${id}`;
@@ -192,7 +197,7 @@ export async function updateEntity(prev, fd) {
     await sql`UPDATE club_members SET role = 'member' WHERE club_id = ${id} AND role = 'board' AND NOT (user_id = ANY(${keep}))`;
     await sql`DELETE FROM club_invites WHERE club_id = ${id} AND NOT (user_id = ANY(${keep}))`;
     const [{ n }] = await sql`SELECT (SELECT COUNT(*) FROM club_members WHERE club_id = ${id} AND role = 'board') + (SELECT COUNT(*) FROM club_invites WHERE club_id = ${id}) AS n`;
-    await inviteBoard(id, v.name, idList(fd, "board").filter((x) => x !== user.id && !keep.includes(x)).slice(0, Math.max(0, BOARD_MAX - Number(n))), user);
+    await inviteBoard(id, v.name, idList(fd, "board").filter((x) => x !== user.id && x !== cur.leader_id && !keep.includes(x)).slice(0, Math.max(0, BOARD_MAX - Number(n))), user);
   }
   revalidatePath("/", "layout");
   redirect(`/${cur.kind === "org" ? "org" : "club"}/${id}`);

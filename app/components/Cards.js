@@ -1,3 +1,4 @@
+import { isWorldPost, WORLD_TAG, UNOFFICIAL } from "@/lib/world-shared";
 import Link from "next/link";
 import { fmtDate } from "@/lib/format";
 import { crumbs } from "@/lib/tree";
@@ -91,12 +92,13 @@ export function ArchiveRow({ p }) {
   return (
     <Link href={`/post/${p.id}`} className="ac-row">
       <span className="ac-chips">
-        <em className="main">{p.kind}</em>
+        <em className="main">{isWorldPost(p) ? WORLD_TAG : p.kind}</em>
         {cr.map((c) => <em key={c.path}>{c.name}</em>)}
       </span>
       <b>{p.title}</b>
       <span className="ac-text">{snippet(p.subtitle || p.body, "", 160)}</span>
-      <small>{p.initial}.{p.first_name}, {fmtDate(p.created_at)}</small>
+      {/* Клуб, байгууллагын нэрээр нийтэлсэн бол бичсэн хүнийг биш клубийг нь харуулна */}
+      <small>{p.club_name || `${p.initial}.${p.first_name}`}{isWorldPost(p) ? `, ${UNOFFICIAL.toLowerCase()}` : ""}, {fmtDate(p.created_at)}</small>
     </Link>
   );
 }

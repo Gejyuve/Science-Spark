@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Spark from "./Spark";
 import { SYMBOLS, PALETTES, STYLES, LAYOUTS, TEXT_MAX, RING_MAX, RING_BOTTOM_MAX, initials, drawLogo } from "@/lib/logo-maker";
 
-// Сайтын фонт (Inter) — canvas дээр текстийг үүгээр зурна
+// Сайтын фонт (Inter) - canvas дээр текстийг үүгээр зурна
 const siteFont = () => (typeof window === "undefined" ? "sans-serif" : getComputedStyle(document.body).fontFamily || "sans-serif");
 
 async function fontsReady(o, font) {

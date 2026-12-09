@@ -73,9 +73,9 @@ export default async function Clubs({ searchParams }) {
                 <div key={c.id} className="cl-row">
                   <span className={"cl-rank" + (c.rank <= 3 ? ` r${c.rank}` : "")}>{c.rank}</span>
                   <ClubPerson c={c} viewer={user} follows={follows} points={period === "all" ? c.points : c.pts} />
-                  <span className="cl-place">{c.city ? <><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{c.city}</> : <i>—</i>}</span>
+                  <span className="cl-place">{c.city ? <><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{c.city}</> : <i>-</i>}</span>
                   <span className={"cl-chg" + (c.change > 0 ? " up" : c.change < 0 ? " down" : "")}>
-                    {c.change > 0 ? `▲ ${c.change}` : c.change < 0 ? `▼ ${-c.change}` : "–"}
+                    {c.change > 0 ? `▲ ${c.change}` : c.change < 0 ? `▼ ${-c.change}` : "-"}
                   </span>
                 </div>
               ))}

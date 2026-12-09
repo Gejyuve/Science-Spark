@@ -194,7 +194,7 @@ export default function RichEditor({ defaultValue = "", defaultSources = [], log
           </div>
         )}
         <span className={"wr-count" + (text.trim() && rule.error ? " bad" : text.trim() ? " ok" : "")}>
-          {words} үг, {kind === "Мэдээ" ? `${min}–${max} үг` : ["Даалгавар", "Тайлан"].includes(kind) ? `${min}+ үг` : "500+ үг"}, {minutes} мин
+          {words} үг, {kind === "Мэдээ" ? `${min}-${max} үг` : ["Даалгавар", "Тайлан"].includes(kind) ? `${min}+ үг` : "500+ үг"}, {minutes} мин
         </span>
       </div>
 
@@ -228,7 +228,7 @@ export default function RichEditor({ defaultValue = "", defaultSources = [], log
         <ul>
           <li><code># Гарчиг</code>, <code>## Дэд гарчиг</code>, <code>### Жижиг гарчиг</code></li>
           <li><code>**тод**</code>, <code>*налуу*</code>, <code>==тодруулга==</code>, <code>[текст](https://холбоос)</code></li>
-          <li><code>&gt; ишлэл</code> (сүүлийн мөрөнд <code>— Нэр</code>), <code>!&gt; онцлох хайрцаг</code> (эхний мөр <code>!&gt; # Гарчиг</code> бол гарчигтай)</li>
+          <li><code>&gt; ишлэл</code> (сүүлийн мөрөнд <code>-- Нэр</code>), <code>!&gt; онцлох хайрцаг</code> (эхний мөр <code>!&gt; # Гарчиг</code> бол гарчигтай)</li>
           <li><code>- жагсаалт</code>, <code>1. дугаартай</code>, <code>---</code> зураас, <code>[1]</code> эх сурвалжийн ишлэл</li>
         </ul>
       </details>
@@ -241,7 +241,7 @@ export default function RichEditor({ defaultValue = "", defaultSources = [], log
           <ol>
             <li className="l0"><span className="wo-dot" /><button type="button" onClick={() => { setTab("write"); requestAnimationFrame(() => ta.current?.focus()); }}>{(typeof document !== "undefined" && document.querySelector('[name="title"]')?.value) || "Гарчиг"}</button></li>
             {heads.map((x, i) => (
-              <li key={i} className={`l${x.level}`}><span className="wo-dot" /><button type="button" onClick={() => { setTab("write"); requestAnimationFrame(() => jump(i)); }} title={x.text}>{x.text || "—"}</button></li>
+              <li key={i} className={`l${x.level}`}><span className="wo-dot" /><button type="button" onClick={() => { setTab("write"); requestAnimationFrame(() => jump(i)); }} title={x.text}>{x.text || "-"}</button></li>
             ))}
           </ol>
           {heads.length === 0 && <small>Агуулгад H1, H2, H3 гарчиг нэмэхэд энд бүтэц харагдана.</small>}

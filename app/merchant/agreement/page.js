@@ -15,7 +15,7 @@ import { Waiting } from "../../market/AgreementStep";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мерчантын гэрээ | Science Spark" };
 
-const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 10).replaceAll("-", ".") : "—");
+const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 10).replaceAll("-", ".") : "-");
 
 // Мерчантын гэрээ: унших, хэвлэх, и-мэйл кодоор баталгаажуулах, өмнөх гэрээнүүд
 export default async function MerchantAgreementPage({ searchParams }) {

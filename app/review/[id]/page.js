@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { getUser, isStaff, canApproveEvents, canApproveTasks, displayName } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
+import { isWorldPost, WORLD_TAG } from "@/lib/world-shared";
 import { levelFor } from "@/lib/levels";
 import { fmtEventRange } from "@/lib/events";
 import { decidePost } from "../actions";
@@ -12,6 +13,8 @@ import { Flash, Chip } from "../../admin/_c/Head";
 import { REWARD_MIN, REWARD_MAX, REWARD_DEFAULT, AUTHOR_SHARE } from "@/lib/tasks-shared";
 
 const CHECK_POST = ["Баримт, эх сурвалж шалгасан", "Зөв бичгийн дүрэм", "Зохиогчийн эрх, хуулбар", "Ангилал, гарчиг тохирсон", "Хэв маяг, ойлгомжтой байдал"];
+// «Дэлхий хаана»: ботын товчилсон олон улсын мэдээ
+const CHECK_WORLD = ["Эх мэдээтэй тулгаж, баримт зөв эсэхийг шалгасан", "Хуулбар биш, өөрийн үгээр товчилсон", "Эх сурвалжийн холбоос ажиллаж байна", "Зөв бичгийн дүрэм, ойлгомжтой", "Ангилал, гарчиг тохирсон"];
 const CHECK_EVENT = ["Гарчиг, тайлбар ойлгомжтой, алдаагүй", "Огноо, цаг, байршил бүрэн, бодитой", "Хөтөлбөр, бүртгэлийн заавар байгаа", "Дүрэм зөрчөөгүй, спам, реклам биш", "Холбоос, холбоо барих мэдээлэл зөв", "Ижил контент давхардаагүй"];
 
 const CHECK_REPORT = ["Сонгосон даалгавартай таарч байна", "Клуб өөрөө хийсэн нь харагдаж байна", "Зураг, тайлбар бодитой", "Аюулгүй байдлын зөрчилгүй", "Хуулбар биш, зохиогчийн эрх зөрчөөгүй", "Зөв бичгийн дүрэм, ойлгомжтой"];
@@ -35,13 +38,14 @@ export default async function ReviewPost({ params, searchParams }) {
     LEFT JOIN posts t ON t.id = p.task_id LEFT JOIN clubs tc ON tc.id = t.club_id WHERE p.id = ${n}`;
   if (!p) notFound();
   if (p.status !== "pending") redirect(`/post/${p.id}`);
-  if (p.author_id === user.id) redirect("/review?error=" + encodeURIComponent("Өөрийн контентыг өөр хянагч хянана"));
+  if (p.author_id === user.id && !isWorldPost(p)) redirect("/review?error=" + encodeURIComponent("Өөрийн контентыг өөр хянагч хянана"));
   const editable = p.kind === "Нийтлэл" || p.kind === "Мэдээ";
   if (editable && !isStaff(user)) redirect("/review");
   if ((p.kind === "Даалгавар" || p.kind === "Тайлан") && !canApproveTasks(user)) redirect("/review?error=" + encodeURIComponent("Клубийн даалгавар, тайланг редакцийн админ шийднэ"));
   const author = p.first_name ? `${p.initial}.${p.first_name}` : p.email;
   const m = p.meta || {};
   const isTask = p.kind === "Даалгавар";
+  const world = isWorldPost(p);
   const isReport = p.kind === "Тайлан";
   const share = Math.round((Number(p.task_reward) || 0) * AUTHOR_SHARE / 100);
   const facts = isReport
@@ -110,9 +114,20 @@ export default async function ReviewPost({ params, searchParams }) {
             <p className="rv-who"><Link href={`/u/${p.author_id}`}>{author}</Link></p>
             <p className="adm-muted small">Түвшин {levelFor(p.points).n}, Нийтлэгдсэн {p.published}, Буцаагдсан {p.rejected}</p>
           </section>
+          {world && (
+            <section className="adm-card">
+              <div className="adm-card-head"><b>{WORLD_TAG}, {p.club_name}</b></div>
+              <p className="adm-muted small">Бот товчилсон мэдээ. Зөвшөөрвөл байгууллагын албан бус хаягаар нийтлэгдэж, «Хянасан» хэсэгт таны профайл харагдана. Эх мэдээ:</p>
+              <ul className="ww-srcs">
+                {(m.sources || []).map((s, i) => (
+                  <li key={i}>{s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.title}</a> : s.title}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="adm-card">
             <div className="adm-card-head"><b>Хяналтын жагсаалт</b></div>
-            {(editable ? CHECK_POST : isTask ? CHECK_TASK : isReport ? CHECK_REPORT : CHECK_EVENT).map((c) => (
+            {(world ? CHECK_WORLD : editable ? CHECK_POST : isTask ? CHECK_TASK : isReport ? CHECK_REPORT : CHECK_EVENT).map((c) => (
               <label key={c} className="adm-check rv-chk"><input type="checkbox" name="check" value={c} /><span>{c}</span></label>
             ))}
             <p className="adm-muted small">Зөвшөөрөхийн өмнө бүгдийг тэмдэглэнэ.</p>
@@ -124,7 +139,7 @@ export default async function ReviewPost({ params, searchParams }) {
                 <input name="reward" type="number" min={REWARD_MIN} max={REWARD_MAX} step={5} defaultValue={REWARD_DEFAULT} required inputMode="numeric" />
                 <span>оч</span>
               </label>
-              <p className="adm-muted small">Хийхэд хэр хэцүүгээс нь хамаарч {REWARD_MIN}–{REWARD_MAX} оч. Жишээ нь: энгийн туршилт 30, хэдэн өдрийн ажиглалт 100, том төсөл 300. Биелүүлсэн клуб тайлан нь батлагдмагц энэ очийг авч, даалгаврыг нэмсэн клубт {AUTHOR_SHARE}% нь очно.</p>
+              <p className="adm-muted small">Хийхэд хэр хэцүүгээс нь хамаарч {REWARD_MIN}-{REWARD_MAX} оч. Жишээ нь: энгийн туршилт 30, хэдэн өдрийн ажиглалт 100, том төсөл 300. Биелүүлсэн клуб тайлан нь батлагдмагц энэ очийг авч, даалгаврыг нэмсэн клубт {AUTHOR_SHARE}% нь очно.</p>
             </section>
           )}
           <section className="adm-card">

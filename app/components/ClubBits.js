@@ -9,13 +9,14 @@ export function ClubAv({ c, size = 40 }) {
   return <span className="ss-avatar" style={{ width: size, height: size, fontSize: Math.round(size * 0.42), background: COLORS[(Number(c.id) || 0) % COLORS.length] }} aria-hidden="true">{(c.name || "?")[0]}</span>;
 }
 
-export function ClubFollow({ id, viewer, followed }) {
+export function ClubFollow({ id, viewer, followed, org = false }) {
+  const label = org ? "Байгууллагыг дагах" : "Клубийг дагах";
   if (!viewer) return <Link href="/login" className="ss-follow" title="Дагах" aria-label="Дагах">+</Link>;
   if (followed) return null;
   return (
     <form action={toggleClubFollow} className="ss-follow-form">
       <input type="hidden" name="club_id" value={id} />
-      <button type="submit" className="ss-follow" title="Клубыг дагах" aria-label="Клубыг дагах">+</button>
+      <button type="submit" className="ss-follow" title={label} aria-label={label}>+</button>
     </form>
   );
 }
@@ -39,7 +40,7 @@ export function ClubPerson({ c, viewer, follows, size = 40, points, noPoints = f
               <img src="/icons/followers.svg" width={13} height={13} alt="" /><span>{fmtK(c.followers)}</span>
             </span>
           </span>
-          <ClubFollow id={c.id} viewer={viewer} followed={followed} />
+          <ClubFollow id={c.id} viewer={viewer} followed={followed} org={c.kind === "org"} />
         </span>
       </div>
     </div>

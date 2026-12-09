@@ -6,7 +6,7 @@ const FLIP_MS = 700;
 const SLIDE_MS = 520;
 const MAX_ZOOM = 3;
 
-// Аль хуудсууд зэрэг харагдах вэ: хос хуудастай үед 1-р хуудас (нүүр) ганцаараа, дараа нь 2–3, 4–5 …
+// Аль хуудсууд зэрэг харагдах вэ: хос хуудастай үед 1-р хуудас (нүүр) ганцаараа, дараа нь 2-3, 4-5 …
 const spreadOf = (p, two, pages) => {
   if (!two || p <= 1) return [p];
   const l = p % 2 === 0 ? p : p - 1;
@@ -214,7 +214,7 @@ export default function Reader({ issueId, pages, free, access, start = 1, ratio 
         <button type="button" onClick={prev} disabled={left <= 1} aria-label="Өмнөх хуудас">‹</button>
         <label className="mz-jump">
           <input type="range" min={1} max={pages} value={page} onChange={(e) => go(Number(e.target.value))} aria-label="Хуудас сонгох" />
-          <span>{shown.length > 1 ? `${shown[0]}–${shown[1]}` : shown[0]} / {pages}</span>
+          <span>{shown.length > 1 ? `${shown[0]}-${shown[1]}` : shown[0]} / {pages}</span>
         </label>
         <button type="button" onClick={next} disabled={end >= pages} aria-label="Дараагийн хуудас">›</button>
         <span className="ss-grow" />

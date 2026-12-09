@@ -25,7 +25,7 @@ export default async function Content({ searchParams }) {
   const like = `%${q.trim().toLowerCase()}%`;
   const rows = await sql`
     SELECT * FROM (
-      SELECT p.id, p.author_id, p.kind, p.title, p.body, p.status, p.created_at, p.review_note, p.views,
+      SELECT p.id, p.author_id, p.kind, p.title, p.body, p.status, p.created_at, p.review_note, p.views, p.meta,
         u.initial, u.first_name, u.email,
         (SELECT COUNT(*) FROM sparks WHERE post_id = p.id)::int AS sparks,
         (SELECT COUNT(*) FROM comments WHERE post_id = p.id)::int AS comments
@@ -82,7 +82,7 @@ export default async function Content({ searchParams }) {
                   <td className="adm-right">
                     <span className="adm-acts">
                       <Link href={`/post/${p.id}`} className="adm-btn">Харах</Link>
-                      {p.status === "pending" && (p.author_id === user.id
+                      {p.status === "pending" && (p.author_id === user.id && p.meta?.world !== true
                         ? <Chip tone="gray">Өөрийн, өөр админ</Chip>
                         : <Link href={`/review/${p.id}`} className="adm-btn teal">Засах</Link>)}
                       {p.status === "published" && <Link href={`/post/${p.id}/edit`} className="adm-btn teal">Засах</Link>}
@@ -156,7 +156,7 @@ async function Edits() {
                 <td className="adm-strong adm-clip">{r.title}</td>
                 <td><Chip>{r.kind}</Chip></td>
                 <td>{who(r)}</td>
-                <td className="adm-clip">{r.note || "—"}</td>
+                <td className="adm-clip">{r.note || "-"}</td>
                 <td>{ago(r.created_at)}</td>
                 <td className="adm-right">
                   <span className="adm-acts">

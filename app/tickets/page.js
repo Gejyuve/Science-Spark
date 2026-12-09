@@ -53,7 +53,7 @@ export default async function MyTickets() {
           <div className="tk-list">
             {rest.map((t) => (
               <Link key={t.code} href={`/t/${t.code}`} className="ss-card tk-card past">
-                <span className="tk-thumb">{t.image_id ? <img src={`/img/${t.image_id}`} alt="" /> : <span className="tk-day"><b>{(t.meta?.starts_at || "").slice(8, 10) || "—"}</b><small>{t.meta?.starts_at ? `${Number(t.meta.starts_at.slice(5, 7))}-р сар` : ""}</small></span>}</span>
+                <span className="tk-thumb">{t.image_id ? <img src={`/img/${t.image_id}`} alt="" /> : <span className="tk-day"><b>{(t.meta?.starts_at || "").slice(8, 10) || "-"}</b><small>{t.meta?.starts_at ? `${Number(t.meta.starts_at.slice(5, 7))}-р сар` : ""}</small></span>}</span>
                 <span className="tk-card-info">
                   <b>{t.title}</b>
                   <small>{fmtEventRange(t.meta || {})}</small>

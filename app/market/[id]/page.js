@@ -81,7 +81,7 @@ export default async function ProductPage({ params, searchParams }) {
             <small className="mk-kind">{p.type}</small>
             <h1>{p.title}</h1>
             <div className="mk-pricerow">
-              <b className="mk-price">{price ? fmtMnt(price) : "—"}</b>
+              <b className="mk-price">{price ? fmtMnt(price) : "-"}</b>
               {off > 0 && <><s className="mk-was">{fmtMnt(full)}</s><span className="mk-off">−{off}% гишүүний хөнгөлөлт</span></>}
             </div>
             <p className={"mk-stock" + (soldOut ? " out" : "")}>{pre ? "Дууссан, урьдчилсан захиалга авч байна" : soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>

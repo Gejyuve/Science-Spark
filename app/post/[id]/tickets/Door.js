@@ -108,7 +108,7 @@ export default function Door({ postId }) {
       </form>
       {log.length > 0 && (
         <ul className="tk-log">
-          {log.map((l, i) => <li key={i} className={l.ok ? "ok" : "bad"}><span>{l.at}</span>{l.code || "—"}, {l.ok ? [l.type, l.who].filter(Boolean).join(", ") : l.msg}</li>)}
+          {log.map((l, i) => <li key={i} className={l.ok ? "ok" : "bad"}><span>{l.at}</span>{l.code || "-"}, {l.ok ? [l.type, l.who].filter(Boolean).join(", ") : l.msg}</li>)}
         </ul>
       )}
     </div>

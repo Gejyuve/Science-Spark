@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { sql, ensureSchema } from "@/lib/db";
-import { getUser, isSuperAdmin, realUser, BOT_COOKIE } from "@/lib/auth";
+import { getUser, isSuperAdmin, isStaff, realUser, BOT_COOKIE } from "@/lib/auth";
+import { ownImage } from "@/lib/images";
+import { audit } from "@/lib/admin";
 
 const COOKIE_OPTS = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: true };
 
@@ -41,4 +43,50 @@ export async function switchBot(fd) {
   revalidatePath("/", "layout");
   const next = String(fd.get("next") || "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : b ? "/" : "/admin/bots");
+}
+
+// «Дэлхий хаана»: олон улсын байгууллагын (NASA, CERN г.м) албан бус мэдээний хаяг.
+// Байгууллагын профайл (clubs.world) үүснэ. Бот хаяг, хүн админгүй (leader_id NULL): мэдээг Bot API илгээнэ.
+// Дараа нь супер админ өөрөө (бот руу шилжилгүй) лого, ковер, танилцуулгаа бөглөнө.
+export async function createWorldOrg(fd) {
+  await superOnly();
+  const name = String(fd.get("name") || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  let website = String(fd.get("website") || "").trim().slice(0, 300);
+  if (website && !/^https?:\/\//i.test(website)) website = "https://" + website;
+  if (website && !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(website)) redirect("/admin/bots?error=" + encodeURIComponent("Вэбсайтын хаяг буруу байна"));
+  if (name.length < 2) redirect("/admin/bots?error=" + encodeURIComponent("Байгууллагын нэрээ бичнэ үү"));
+  const [taken] = await sql`SELECT id FROM clubs WHERE lower(name) = lower(${name})`;
+  if (taken) redirect("/admin/bots?error=" + encodeURIComponent("Ийм нэртэй клуб, байгууллага бүртгэлтэй байна"));
+  const about = "Тус байгууллагын нээлттэй мэдээг Science Spark редакц монгол хэлээр товчлон хүргэдэг албан бус хаяг. Энэ нь байгууллагын албан ёсны хаяг биш.";
+  const [c] = await sql`
+    INSERT INTO clubs (kind, name, about, website, field, leader_id, world)
+    VALUES ('org', ${name}, ${about}, ${website || null}, 'Шинжлэх ухааны сэтгүүл зүй', NULL, true)
+    RETURNING id`;
+  revalidatePath("/", "layout");
+  redirect(`/org/${c.id}/edit`);
+}
+
+// «Дэлхий хаана» мэдээний зураг нэмэх, солих (редакц: админ, супер админ)
+export async function setWorldImage(formData) {
+  const acting = await getUser();
+  const me = realUser(acting);
+  if (!isStaff(me)) redirect("/");
+  await ensureSchema();
+  const back = "/admin/bots" + (formData.get("tab") ? `?wn=${encodeURIComponent(String(formData.get("tab")))}` : "");
+  const go = (k, m) => redirect(`${back}${back.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(m)}#news`);
+  const id = Number(formData.get("post_id"));
+  const [p] = await sql`SELECT id, image_id, title FROM posts WHERE id = ${Number.isInteger(id) ? id : 0} AND meta->>'world' = 'true' AND status <> 'removed'`;
+  if (!p) go("error", "Мэдээ олдсонгүй");
+  const raw = Number(formData.get("image"));
+  const imageId = (await ownImage(me.id, raw)) ?? (acting?.id !== me.id ? await ownImage(acting.id, raw) : null) ?? (raw === p.image_id ? p.image_id : null);
+  const source = String(formData.get("cover_source") || "").trim().replace(/\s+/g, " ").slice(0, 150);
+  if (!imageId) go("error", "Зураг сонгоно уу");
+  if (!source) go("error", "Зургийн эх сурвалжийг бичнэ үү");
+  await sql`UPDATE posts SET image_id = ${imageId},
+            meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', jsonb_build_object('source', ${source}::text, 'url', COALESCE(meta->'cover'->'url', 'null'::jsonb)))
+            WHERE id = ${p.id}`;
+  await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээний зураг", targetType: "post", targetId: p.id, targetLabel: p.title });
+  revalidatePath("/admin/bots");
+  revalidatePath(`/post/${p.id}`);
+  go("ok", "Зураг хадгалагдлаа");
 }

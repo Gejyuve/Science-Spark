@@ -1,3 +1,4 @@
+import { SocialLinks } from "@/app/components/SocialIcon";
 import Link from "next/link";
 import { defaultCover } from "@/lib/covers";
 import { notFound, redirect } from "next/navigation";
@@ -61,7 +62,7 @@ export default async function Join({ params }) {
             {c.category && <span className="jn-row"><img className="ic" src="/icons/f_tag.svg" width={16} height={16} alt="" />{c.category}</span>}
             <span className="jn-row"><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{[c.city, c.country].filter(Boolean).join(", ")}</span>
             <p>{c.about}</p>
-            {socials.length > 0 && <span className="jn-socs">{socials.map(([k, v]) => <a key={k} href={v} target="_blank" rel="noopener nofollow"><img src={`/icons/${SOC[k]}.svg`} width={14} height={14} alt={k} /></a>)}</span>}
+            {socials.length > 0 && <span className="jn-socs"><SocialLinks socials={socials} cls="soc" size={18} /></span>}
           </div>
         </div>
 

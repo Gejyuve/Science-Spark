@@ -1,3 +1,4 @@
+import { splitTags } from "@/lib/clubs-shared";
 import Link from "next/link";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
@@ -73,7 +74,7 @@ export default async function SearchPage({ searchParams }) {
              (SELECT COUNT(*) FROM club_follows f WHERE f.club_id = c.id)::int AS followers,
              (c.name ILIKE ${like})::int AS in_name
       FROM clubs c
-      WHERE c.status = 'active' AND (c.name ILIKE ${like} OR c.about ILIKE ${like} OR c.field ILIKE ${like})
+      WHERE c.status = 'active' AND (c.name ILIKE ${like} OR c.about ILIKE ${like} OR c.field ILIKE ${like} OR c.specs ILIKE ${like})
       ORDER BY in_name DESC, followers DESC LIMIT 20`;
   }
   const following = await followingSet(user);
@@ -250,7 +251,7 @@ export default async function SearchPage({ searchParams }) {
                       <Link href={url}><Hl text={c.name} term={term} /></Link>
                       <em className="sr-lv">{c.kind === "org" ? "Байгууллага" : "Клуб"}</em>
                     </span>
-                    <small>{[c.kind === "org" ? c.field : c.club_type, c.city, `${c.followers} дагагч`].filter(Boolean).join(", ")}</small>
+                    <small>{[c.kind === "org" ? splitTags(c.field).join(", ") : c.club_type, c.city, `${c.followers} дагагч`].filter(Boolean).join(", ")}</small>
                   </span>
                   <Link href={url} className="sr-btn ghost">Харах</Link>
                 </div>

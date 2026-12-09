@@ -63,6 +63,18 @@ export default async function MarketPage({ searchParams }) {
                 </span>
               </Link>
             )}
+            {/* «Сэтгүүл бэлгэнд авах»: сургууль, номын сан, клуб хүсэлтээ бүртгүүлнэ (/market/gift/wish) */}
+            {giftIssues.length > 0 && (
+              <Link href={user ? "/market/gift/wish" : "/login?next=/market/gift/wish"} className="mk-card gift wish">
+                <span className="mk-card-img mk-gift-img"><img src="/magazine/gift-wish.svg" alt="Сургуулийн өмнө сэтгүүлтэй бэлгийн хайрцаг" loading="lazy" /><em className="mk-tag">Хүсэлт</em></span>
+                <span className="mk-card-body">
+                  <b>Сэтгүүл бэлгэнд авах</b>
+                  <strong>Үнэгүй</strong>
+                  <span className="mk-seller">Сургууль, номын сан, клубт</span>
+                  <small className="mk-left">Бэлэг ирэхэд танд мэдэгдэнэ</small>
+                </span>
+              </Link>
+            )}
             {rows.map((p) => {
               // Сэтгүүлийн дугаар: картын доор «Захиалах» (дууссан бол урьдчилсан захиалга) ба «Унших» товч
               const mag = !mine && p.kind === "item" && p.issue_id && p.issues?.length === 1;
@@ -82,7 +94,7 @@ export default async function MarketPage({ searchParams }) {
                   {/* Сэтгүүлийн дугаар, багц: нэвтэрсэн гишүүнд 10% хөнгөлөлттэй үнэ, анхны үнийг зураастай */}
                   {disc
                     ? <strong>{fmtMnt(memberPrice(p.price, true))} <s className="mk-was">{fmtMnt(p.price)}</s></strong>
-                    : <strong>{p.price ? fmtMnt(p.price) : "—"}</strong>}
+                    : <strong>{p.price ? fmtMnt(p.price) : "-"}</strong>}
                   {mine ? <em className={"mc-pill " + (PRODUCT_STATUS[p.status]?.[1] || "gray")}>{PRODUCT_STATUS[p.status]?.[0]}</em> : (
                     <>
                       <span className="mk-seller">{p.sellerOrg?.name || p.shop_name || p.seller}</span>

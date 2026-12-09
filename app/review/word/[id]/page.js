@@ -100,7 +100,7 @@ export default async function ReviewWord({ params, searchParams }) {
           <section className="adm-card">
             <div className="adm-card-head"><b>Хэлэлцүүлэг</b></div>
             <p className="wd-support">
-              <b className={total && pct >= SUPPORT_NEEDED * 100 ? "ok" : "bad"}>{total ? `${pct}%` : "—"}</b>
+              <b className={total && pct >= SUPPORT_NEEDED * 100 ? "ok" : "bad"}>{total ? `${pct}%` : "-"}</b>
               <span>Дэмжсэн {p.up}, Эсрэг {p.down}<br />{left ? `${left} хоног үлдсэн` : "Хугацаа дууссан"}</span>
             </p>
             <span className="tl-bar"><i style={{ width: `${pct}%` }} /></span>

@@ -6,7 +6,8 @@ import { validCategory } from "@/lib/tree";
 import { sql, ensureSchema } from "@/lib/db";
 import { getUser, canApproveEvents, canApproveTasks } from "@/lib/auth";
 import { APPROVE_REWARD } from "@/lib/levels";
-import { notify, notifyClubLeaders } from "@/lib/notify";
+import { notify, notifyClubLeaders, notifyClubFollowers } from "@/lib/notify";
+import { isWorldPost } from "@/lib/world-shared";
 import { audit } from "@/lib/admin";
 import { recordRevision } from "@/lib/revisions";
 import { firstReward } from "@/lib/celebrate";
@@ -28,9 +29,11 @@ export async function decidePost(formData) {
   const id = Number(formData.get("post_id"));
   if (!Number.isInteger(id)) redirect("/review");
   const back = `/review/${id}`;
-  const [p] = await sql`SELECT id, author_id, kind, title, subtitle, body, status, original, category, club_id, task_id, created_at FROM posts WHERE id = ${id}`;
+  const [p] = await sql`SELECT id, author_id, kind, title, subtitle, body, status, original, category, club_id, task_id, created_at, meta, image_id FROM posts WHERE id = ${id}`;
   if (!p || p.status !== "pending") go("/review", "error", "Энэ контент хянагдсан эсвэл олдсонгүй");
-  if (p.author_id === user.id) go("/review", "error", "Өөрийн контентыг өөр хянагч хянана");
+  // «Дэлхий хаана» мэдээний бичээч нь зөвхөн техникийн (супер админ): тэр өөрөө ч хянаж болно, бичээчид мэдэгдэл очихгүй
+  const world = isWorldPost(p);
+  if (p.author_id === user.id && !world) go("/review", "error", "Өөрийн контентыг өөр хянагч хянана");
   if ((p.kind === TASK_KIND || p.kind === REPORT_KIND) && !canApproveTasks(user)) go("/review", "error", "Клубийн даалгавар, тайланг редакцийн админ шийднэ");
   const approve = formData.get("decision") === "approve";
   const note = String(formData.get("note") || "").trim().slice(0, 1000) || null;
@@ -38,22 +41,24 @@ export async function decidePost(formData) {
   if (!approve) {
     if (!note) go(back, "error", "Буцаахдаа бичээчид тайлбар бичнэ үү");
     const d = await sql`UPDATE posts SET status = 'rejected', reviewer_id = ${user.id}, reviewed_at = now(), review_note = ${note}
-                        WHERE id = ${id} AND status = 'pending' AND author_id <> ${user.id} RETURNING id`;
+                        WHERE id = ${id} AND status = 'pending' AND (author_id <> ${user.id} OR ${world}::boolean) RETURNING id`;
     if (d.length) {
       await audit({ actorId: user.id, category: "content", action: `${p.kind} буцаасан (${note})`, targetType: "post", targetId: id, targetLabel: p.title });
-      await notify({ userId: p.author_id, kind: "rejected", actorId: user.id, postId: id, note });
+      if (!world) await notify({ userId: p.author_id, kind: "rejected", actorId: user.id, postId: id, note });
     }
     revalidatePath("/review", "layout");
     go("/review", "ok", "Бичээч рүү буцаалаа");
   }
 
+  // «Дэлхий хаана» мэдээ бүр нэг зурагтай байна (Админ > Ботууд хэсгийн картаас нэмнэ)
+  if (world && !p.image_id) go(back, "error", "Зураггүй мэдээг нийтлэхгүй. Админ > Ботууд хэсгээс зураг нэмнэ үү");
   const checks = formData.getAll("check").length;
   if (checks < (editable ? CHECKS_POST : CHECKS_EVENT)) go(back, "error", "Зөвшөөрөхийн өмнө хяналтын жагсаалтыг бүрэн тэмдэглэнэ үү");
 
   // Даалгавар: редакц хүндрэлээс нь хамаарч биелүүлсэн клубт олгох очийг тогтооно
   const isTask = p.kind === TASK_KIND;
   const reward = Math.round(Number(formData.get("reward")));
-  if (isTask && !(reward >= REWARD_MIN && reward <= REWARD_MAX)) go(back, "error", `Даалгаврын очийг ${REWARD_MIN}–${REWARD_MAX} хооронд оруулна уу`);
+  if (isTask && !(reward >= REWARD_MIN && reward <= REWARD_MAX)) go(back, "error", `Даалгаврын очийг ${REWARD_MIN}-${REWARD_MAX} хооронд оруулна уу`);
 
   let title = p.title, subtitle = p.subtitle, body = p.body, original = p.original, category = p.category, changed = false;
   if (editable) {
@@ -72,12 +77,12 @@ export async function decidePost(formData) {
                         title = ${title}, subtitle = ${subtitle}, body = ${body}, category = ${category},
                         original = ${original ? JSON.stringify(original) : null}::jsonb,
                         meta = CASE WHEN ${isTask}::boolean THEN COALESCE(meta, '{}'::jsonb) || jsonb_build_object('reward', ${isTask ? reward : 0}::int) ELSE meta END
-                      WHERE id = ${id} AND status = 'pending' AND author_id <> ${user.id} RETURNING id`;
+                      WHERE id = ${id} AND status = 'pending' AND (author_id <> ${user.id} OR ${world}::boolean) RETURNING id`;
   if (d.length) {
     // Хяналтын үеийн засвар засварын түүхэнд үлдэнэ
     if (changed) await recordRevision(p, { editorId: user.id, role: "editor", note: "Хяналтын үед засварласан", title, subtitle, body });
     await audit({ actorId: user.id, category: "content", action: `${p.kind} зөвшөөрсөн${original && !p.original ? " (засвартай)" : ""}`, targetType: "post", targetId: id, targetLabel: title });
-    await notify({ userId: p.author_id, kind: changed ? "approved_edited" : "approved", actorId: user.id, postId: id, note });
+    if (!world) await notify({ userId: p.author_id, kind: changed ? "approved_edited" : "approved", actorId: user.id, postId: id, note });
     // Редакц чанарыг нь баталсан нийтлэл, мэдээнд бичээчид нэг удаа оч
     // Батлагдсан даалгаварт клубт нэг удаа
     if (p.club_id && isTask) {
@@ -107,7 +112,9 @@ export async function decidePost(formData) {
         }
       }
     }
-    const reward = APPROVE_REWARD[p.kind];
+    // «Дэлхий хаана»: байгууллагын дагагчдад шинэ мэдээ. Бичээчид чанарын оч өгөхгүй (редакц бэлтгэсэн мэдээ).
+    if (world && p.club_id) await notifyClubFollowers({ clubId: p.club_id, kind: "world_post", postId: id });
+    const reward = world ? 0 : APPROVE_REWARD[p.kind];
     if (reward) {
       await sql`INSERT INTO points_ledger (user_id, delta, reason)
                 SELECT ${p.author_id}, ${reward}, ${"approved:post:" + id}

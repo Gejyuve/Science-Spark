@@ -3,7 +3,7 @@
 import { useId } from "react";
 
 // Логоны оч (од) хүлээлгийн хөдөлгөөн: том од амьсгалж гэрэлтэн, жижиг оч анивчина.
-// mono — товчны дотор: өнгөө бичгийн өнгөнөөс (currentColor) авна.
+// mono - товчны дотор: өнгөө бичгийн өнгөнөөс (currentColor) авна.
 export default function Spark({ size = 48, mono = false, label, className = "" }) {
   const id = useId().replace(/:/g, "");
   const fill = mono ? "currentColor" : `url(#spk${id})`;

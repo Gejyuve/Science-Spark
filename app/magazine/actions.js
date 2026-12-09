@@ -93,7 +93,7 @@ export async function orderPrint(formData) {
   const pt = wish ? { lat: Number(wish.lat), lng: Number(wish.lng) } : { lat: Number(formData.get("lat")), lng: Number(formData.get("lng")) };
   const note = text(formData.get("note"), 300);
   if (wish) path = wpath;
-  if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1–${MAX_ORDER_QTY} хооронд байна`);
+  if (!(qty >= 1 && qty <= MAX_ORDER_QTY)) go(path, "error", `Тоо ширхэг 1-${MAX_ORDER_QTY} хооронд байна`);
   const giftTo = wish ? wish.place : gift ? clean(formData.get("gift_to"), 120) : "";
   const giftNote = gift ? text(formData.get("gift_note"), 300) : "";
   if (gift && giftTo.length < 2) go(path, "error", "Бэлэглэх газрын нэрийг бичнэ үү (жишээ: 5-р сургуулийн номын сан)");

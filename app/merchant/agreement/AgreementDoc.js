@@ -74,14 +74,14 @@ export default function AgreementDoc({ a }) {
         <table>
           <caption>Платформын нэрийн өмнөөс</caption>
           <tbody>
-            <Row k="Төлөөлөгч" v={pl.rep_name || "—"} />
+            <Row k="Төлөөлөгч" v={pl.rep_name || "-"} />
             <tr><th>Огноо</th><td>{when(a.platform_signed_at) || "Баталгаажаагүй"}</td></tr>
           </tbody>
         </table>
         <table>
           <caption>Мерчант</caption>
           <tbody>
-            <Row k={biz ? "Төлөөлөгч" : "Овог, нэр"} v={(biz ? me.rep_name : me.name) || "—"} />
+            <Row k={biz ? "Төлөөлөгч" : "Овог, нэр"} v={(biz ? me.rep_name : me.name) || "-"} />
             <tr><th>Огноо</th><td>{when(a.merchant_signed_at) || "Баталгаажаагүй"}</td></tr>
           </tbody>
         </table>

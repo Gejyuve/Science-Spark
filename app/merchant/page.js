@@ -16,7 +16,7 @@ import OrgStart from "./OrgStart";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Мерчант | Science Spark" };
 
-const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
+const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "-");
 
 // Мерчант: Science Spark-аар дамжуулан бараа, тасалбар борлуулах эрх авах бүртгэл
 export default async function MerchantPage({ searchParams }) {
@@ -108,7 +108,7 @@ function Summary({ m }) {
         <dl className="mc-dl">
           {fields.filter(([k]) => p[k]).map(([k, label]) => <div key={k}><dt>{label}</dt><dd>{p[k]}</dd></div>)}
           {m.shop_name && <div><dt>Дэлгүүрийн нэр</dt><dd>{m.shop_name}</dd></div>}
-          <div><dt>Бүтээгдэхүүний төрөл</dt><dd>{m.product_types.join(", ") || "—"}</dd></div>
+          <div><dt>Бүтээгдэхүүний төрөл</dt><dd>{m.product_types.join(", ") || "-"}</dd></div>
           <div><dt>НӨАТ төлөгч</dt><dd>{m.vat_payer ? "Тийм" : "Үгүй"}</dd></div>
           {m.tax_id && <div><dt>Татвар төлөгчийн дугаар</dt><dd>{m.tax_id}</dd></div>}
         </dl>

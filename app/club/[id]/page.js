@@ -1,7 +1,8 @@
+import { SocialLinks } from "@/app/components/SocialIcon";
 import Link from "next/link";
 import { defaultCover } from "@/lib/covers";
 import { notFound, redirect } from "next/navigation";
-import { getUser } from "@/lib/auth";
+import { getUser, realUser, isSuperAdmin } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { influenceCount } from "@/lib/referral";
 import { membershipOf, clubFollowSet, BOARD_MAX, ymd } from "@/lib/clubs";
@@ -125,12 +126,13 @@ export default async function ClubPage({ params, searchParams }) {
             </div>
             <span className="ss-grow" />
             <div className="cp-actions">
-              {socials.map(([k, v]) => (
-                <a key={k} href={v} target="_blank" rel="noopener nofollow" className="cp-soc" aria-label={k}><img src={`/icons/${SOC[k]}.svg`} width={18} height={18} alt="" /></a>
-              ))}
+              <SocialLinks socials={socials} cls="cp-soc soc" size={22} />
               {user && (
                 <form action={toggleClubFollow}><input type="hidden" name="club_id" value={id} />
                   <button type="submit" className={"cp-btn ghost" + (followed ? " on" : "")}>{followed ? "✓ Дагаж байна" : "Дагах"}</button></form>
+              )}
+              {!isLeader && isSuperAdmin(realUser(user)) && (
+                <Link href={`/club/${id}/edit`} className="cp-btn soft">Засах</Link>
               )}
               {isLeader ? (
                 <Link href={`/club/${id}/edit`} className="cp-btn"><img src="/icons/pen16.svg" width={14} height={14} alt="" style={{ filter: "brightness(10)" }} />Засах</Link>
@@ -289,7 +291,7 @@ export default async function ClubPage({ params, searchParams }) {
                   <Member m={r} viewer={user} following={following} />
                   <div className="cp-req-why">
                     <small>Нэгдэх шалтгаан</small>
-                    <p>{r.reason || "—"}</p>
+                    <p>{r.reason || "-"}</p>
                     {banned ? <em className="bad">1 сарын дотор шилжсэн, {ymd(until)} хүртэл хориотой</em>
                       : r.other ? <em className="warn">{r.other} клубийн гишүүн, зөвшөөрвөл {r.other}-аас хасагдаж, анхны клубийн оч нь хасагдана</em> : null}
                   </div>

@@ -8,14 +8,28 @@ import MiniMap from "./MiniMap";
 import { createClub, createOrg, updateEntity } from "../clubs/actions";
 import { parseLocation, inMongolia } from "@/lib/geo";
 import { latinShare, LATIN_LIMIT, LATIN_MSG } from "@/lib/format";
-import { CLUB_CATEGORIES, ORG_TYPES, BOARD_MAX, BOARD_MIN, CLUB_TYPES, TASK_CLUB_TYPE } from "@/lib/clubs-shared";
+import { CLUB_CATEGORIES, ORG_TYPES, ORG_ACTIVITIES, ORG_SPECS, TAG_SEP, splitTags, BOARD_MAX, BOARD_MIN, CLUB_TYPES, TASK_CLUB_TYPE } from "@/lib/clubs-shared";
 import { COUNTRIES, MN_CITIES, SOCIALS, countWords } from "@/lib/profile";
 import { useDraft, hhmm } from "@/lib/useDraft";
 import Spark from "./Spark";
 
+// Textarea that grows with its text, so long descriptions never sit in a tiny inner scroll box.
+function GrowArea(props) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight + 2, 560) + "px";
+  }, [props.value]);
+  return <textarea ref={ref} {...props} />;
+}
+
 const MONTHS = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"];
 const THIS_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: THIS_YEAR - 1950 + 1 }, (_, i) => THIS_YEAR - i);
+// Байгууллага (Nature 1869, Science 1880 г.м) илүү эрт байгуулагдсан байж болно
+const ORG_YEARS = Array.from({ length: THIS_YEAR - 1800 + 1 }, (_, i) => THIS_YEAR - i);
 const SOC_PH = { facebook: "facebook.com/…", instagram: "instagram.com/…", x: "x.com/…", linkedin: "linkedin.com/company/…", youtube: "youtube.com/@…" };
 const msg = (text) => ({ onInvalid: (e) => e.target.setCustomValidity(text), onInput: (e) => e.target.setCustomValidity("") });
 
@@ -49,6 +63,21 @@ function PickOrWrite({ name, options, placeholder, required, reqMsg, initial = "
       <button type="button" className="cf-own" onClick={() => { setOwn((x) => !x); setV(""); }}>
         <img className="ic" src={own ? "/icons/chev16.svg" : "/icons/pen16.svg"} width={14} height={14} alt="" />{own ? "Жагсаалтаас" : "Өөрөө бичих"}
       </button>
+    </div>
+  );
+}
+
+// Олон сонголттой шошго (үйл ажиллагааны чиглэл, мэргэшсэн салбар). Жагсаалтад байхгүй хуучин утга ч сонгогдсон хэвээр харагдана.
+function TagPicker({ name, options, initial = "" }) {
+  const [picked, setPicked] = useState(() => splitTags(initial));
+  const all = [...options, ...picked.filter((x) => !options.includes(x))];
+  const toggle = (o) => setPicked((p) => (p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
+  return (
+    <div className="pf-chips cf-tags">
+      <input type="hidden" name={name} value={picked.join(TAG_SEP)} />
+      {all.map((o) => (
+        <label key={o} className="pf-chip"><input type="checkbox" checked={picked.includes(o)} onChange={() => toggle(o)} /><span>{o}</span></label>
+      ))}
     </div>
   );
 }
@@ -132,8 +161,8 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
   const fd0 = e.founded ? new Date(e.founded) : null;
   const L = org ? "Байгууллагын" : "Клубийн";
 
-  // Бөглөсөн хувь (Figma: дээд талын 0–100%)
-  const KEYS = org ? ["logo", "cover", "name", "category", "fy", "about", "city", "address", "field", "website", "email", "phone"]
+  // Бөглөсөн хувь (Figma: дээд талын 0-100%)
+  const KEYS = org ? ["logo", "cover", "name", "category", "fy", "about", "city", "address", "field", "specs", "website", "email", "phone"]
     : ["logo", "cover", "name", "club_type", "category", "fy", "city", "address", "location", "about", "rules", "website", "email", "phone"];
   const recount = () => {
     if (!form.current) return;
@@ -152,7 +181,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
       <section className="pf-card pf-head">
         <div className="pf-head-top">
           <img src="/icons/logo.svg" width={56} height={56} alt="" />
-          <b>{entity ? `${e.name} — мэдээлэл засах` : org ? "Байгууллагаа бүртгүүлж, нийгэмлэгийн нэг хэсэг болоорой" : "Клубээ бүртгүүлж, гишүүдээ угтаарай"}</b>
+          <b>{entity ? `${e.name}: мэдээлэл засах` : org ? "Байгууллагаа бүртгүүлж, нийгэмлэгийн нэг хэсэг болоорой" : "Клубээ бүртгүүлж, гишүүдээ угтаарай"}</b>
           <span className="pf-total"><strong>{filled}</strong> / 100%</span>
         </div>
         <div className="pf-bar"><i style={{ width: `${filled}%` }} /></div>
@@ -204,7 +233,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
 
         <Label>Байгуулагдсан он, сар, өдөр</Label>
         <div className="pf-grid3">
-          <div className="pf-select"><select name="fy" defaultValue={e._fy ?? (fd0 ? fd0.getUTCFullYear() : "")}><option value="">Он</option>{YEARS.map((y) => <option key={y} value={y}>{y}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
+          <div className="pf-select"><select name="fy" defaultValue={e._fy ?? (fd0 ? fd0.getUTCFullYear() : "")}><option value="">Он</option>{(org ? ORG_YEARS : YEARS).map((y) => <option key={y} value={y}>{y}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
           <div className="pf-select"><select name="fm" defaultValue={e._fm ?? (fd0 ? fd0.getUTCMonth() + 1 : "")}><option value="">Сар</option>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
           <div className="pf-select"><select name="fd" defaultValue={e._fd ?? (fd0 ? fd0.getUTCDate() : "")}><option value="">Өдөр</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select><img src="/icons/chev16.svg" width={16} height={16} alt="" /></div>
         </div>
@@ -213,7 +242,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <>
             <Label required>Байгууллагын тухай</Label>
             <div className={"pf-area" + (lat(about) || wc(about) > 100 ? " bad" : "")}>
-              <textarea name="about" rows={3} required value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Байгууллага тань юу хийдэг вэ?" {...msg("Байгууллагынхаа тухай бичнэ үү")} />
+              <GrowArea className="pf-autogrow" name="about" rows={6} required value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Байгууллага тань юу хийдэг вэ?" {...msg("Байгууллагынхаа тухай бичнэ үү")} />
               <span className={lat(about) || wc(about) > 100 ? "bad" : ""}>{lat(about) ? LATIN_MSG : `${wc(about)} / 100 үг`}</span>
             </div>
           </>
@@ -256,12 +285,12 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <>
             <Label required>Клубийн тухай</Label>
             <div className={"pf-area" + (lat(about) ? " bad" : "")}>
-              <textarea name="about" rows={3} required maxLength={500} value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Клуб тань юугаар хичээллэдэг, хэнд зориулагдсан бэ?" {...msg(lat(about) ? LATIN_MSG : "Клубийнхаа тухай бичнэ үү")} />
+              <GrowArea className="pf-autogrow" name="about" rows={6} required maxLength={500} value={about} onChange={(ev) => setAbout(ev.target.value)} placeholder="Клуб тань юугаар хичээллэдэг, хэнд зориулагдсан бэ?" {...msg(lat(about) ? LATIN_MSG : "Клубийнхаа тухай бичнэ үү")} />
               <span className={lat(about) ? "bad" : ""}>{lat(about) ? LATIN_MSG : `${about.length} / 500`}</span>
             </div>
             <Label>Клубийн дүрэм</Label>
             <div className={"pf-area" + (lat(rules) ? " bad" : "")}>
-              <textarea name="rules" rows={3} maxLength={1000} value={rules} onChange={(ev) => setRules(ev.target.value)} placeholder="1. Бусдыг хүндэлж, нээлттэй санал солилцоно. 2. …" />
+              <GrowArea className="pf-autogrow" name="rules" rows={6} maxLength={1000} value={rules} onChange={(ev) => setRules(ev.target.value)} placeholder="1. Бусдыг хүндэлж, нээлттэй санал солилцоно. 2. …" />
               <span className={lat(rules) ? "bad" : ""}>{lat(rules) ? LATIN_MSG : `${rules.length} / 1000`}</span>
             </div>
           </>
@@ -274,7 +303,9 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
         {org && (
           <>
             <Label>Үйл ажиллагааны чиглэл</Label>
-            <div className="pf-input"><input name="field" maxLength={120} defaultValue={e.field || ""} placeholder="Жишээ: Физик, Сансар судлал" /></div>
+            <TagPicker name="field" options={ORG_ACTIVITIES} initial={e.field || ""} />
+            <Label>Мэргэшсэн салбар</Label>
+            <TagPicker name="specs" options={ORG_SPECS} initial={e.specs || ""} />
           </>
         )}
         <Label>Вэбсайт</Label>
@@ -296,7 +327,8 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
         ))}
       </section>
 
-      <section className="pf-card">
+      {/* «Дэлхий хаана» хаягийг бот удирддаг: бүртгүүлэгч хүний мэдээлэл хэрэггүй */}
+      {!entity?.world && <section className="pf-card">
         <h2>{org ? "Бүртгүүлж буй хүн" : "Клубийн удирдагч"}</h2>
         <p className="pf-sub">{org ? "Таны хувь хүний профайлаас автоматаар татагдсан тул эндээс өөрчлөх боломжгүй. Та байгууллагын админ болно." : "Та клубийн удирдагч болж бүртгүүлнэ. Зөвхөн удирдагч админ эрхтэй."}</p>
         <div className="cf-member lead">
@@ -304,13 +336,13 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <div><b>{leader.name} <em className="cf-you">{org ? "Админ" : "Удирдагч"}</em></b><small>{[leader.job, leader.email].filter(Boolean).join(", ")}</small></div>
           <Link href="/profile/edit" className="cf-ghost">Профайл засах</Link>
         </div>
-        {[["Овог, нэр", leader.full], ["Одоо хийж буй ажил", leader.job || "—"], ["Имэйл", leader.email]].map(([k, v]) => (
+        {[["Овог, нэр", leader.full], ["Одоо хийж буй ажил", leader.job || "-"], ["Имэйл", leader.email]].map(([k, v]) => (
           <div key={k}>
             <Label right={<span className="cf-lock">🔒 Профайлаас</span>}>{k}</Label>
             <div className="pf-input cf-locked"><input value={v} readOnly tabIndex={-1} /></div>
           </div>
         ))}
-      </section>
+      </section>}
 
       {!org && (
         <section className="pf-card">
@@ -342,7 +374,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
 function fromDraft(e, d) {
   if (!d) return e;
   const x = { ...e };
-  for (const k of ["name", "club_type", "category", "country", "city", "address", "about", "rules", "field", "website", "email", "phone"]) if (k in d) x[k] = d[k];
+  for (const k of ["name", "club_type", "category", "country", "city", "address", "about", "rules", "field", "specs", "website", "email", "phone"]) if (k in d) x[k] = d[k];
   x.socials = { ...(e.socials || {}) };
   for (const s of SOCIALS) if (`s_${s.key}` in d) x.socials[s.key] = d[`s_${s.key}`];
   if ("fy" in d) { x._fy = d.fy; x._fm = d.fm; x._fd = d.fd; }

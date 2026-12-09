@@ -11,6 +11,7 @@ import { ClubPerson } from "./ClubBits";
 import Share from "./Share";
 import { toggleSave, sparkPost } from "../posts/actions";
 import { fmtDuration } from "@/lib/video-format";
+import { isWorldPost, WORLD_TAG, WORLD_HREF } from "@/lib/world-shared";
 
 // Нүүрний урсгал дахь нийтлэлийн карт (Figma: Нүүр · Асуулт/Нийтлэл карт)
 export default function PostCard({ p, viewer, following, clubFollows }) {
@@ -26,8 +27,10 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   const plainBody = isClubKind && p.subtitle ? p.subtitle : ["Нийтлэл", "Мэдээ", "Даалгавар", "Тайлан"].includes(p.kind) ? strip(p.body).replace(/\s+/g, " ").trim() : p.body;
   // Клубийн нэрээр нийтэлсэн контент: клуб харагдана, өөрийн клубийн гишүүд оч өгөхгүй
   const club = p.club_id && p.club_name ? { id: p.club_id, kind: p.club_kind, name: p.club_name, logo: p.club_logo, followers: p.club_followers, points: p.club_points } : null;
+  // «Дэлхий хаана»: олон улсын байгууллагын мэдээний товчлол (албан бус хаяг)
+  const world = isWorldPost(p);
   const excerpt = plainBody.length > 320 ? plainBody.slice(0, 320) + "…" : plainBody;
-  // Нийтлэгдээгүй контент: оч, сэтгэгдэлгүй — төлөв ба дараагийн алхам
+  // Нийтлэгдээгүй контент: оч, сэтгэгдэлгүй - төлөв ба дараагийн алхам
   const ST = { pending: ["Редакцын хяналтад", "wait"], rejected: ["Засвар хийхээр буцаасан", "bad"], removed: ["Нуугдсан", "bad"], draft: ["Ноорог", "wait"] };
   const st = p.status && ST[p.status];
   const mine = viewer && viewer.id === p.author_id;
@@ -103,7 +106,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
     const link = m.link || m.source;
     const ev = (isEv ? [
       ["f_date", fmtEventRange(m)],
-      validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "—"}`],
+      validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "-"}`],
       m.price && ["f_ticket", m.price],
       m.capacity && ["f_people", `${m.capacity} хүн`],
     ] : [
@@ -177,7 +180,8 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
       <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
       <div className="ss-card-top">
         <span className="evc-crumb">
-          {KIND_HREF[p.kind] ? <Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link> : <span className="ss-kind">{p.kind}</span>}
+          {world ? <Link href={WORLD_HREF} className="ss-kind">{WORLD_TAG}</Link>
+            : KIND_HREF[p.kind] ? <Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link> : <span className="ss-kind">{p.kind}</span>}
           {p.category && nodeOf(p.category) && <><Link href={`/tree/${p.category}`} className="pc-cat">{nodeOf(p.category).name}</Link></>}
           {p.bounty_amount && <span className={"bq-chip" + (p.bounty_status === "awarded" ? " done" : "")} title={p.bounty_status === "awarded" ? "Шагналыг олгосон" : "Шагналтай асуулт: хамгийн зөв хариултад олгоно"}>🏆 {fmtMnt(p.bounty_amount)}{p.bounty_status === "awarded" && " ✓"}</span>}
         </span>

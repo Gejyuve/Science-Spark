@@ -117,9 +117,9 @@ export default async function ManageTickets({ params, searchParams }) {
                   return (
                     <tr key={t.code}>
                       <td><Link href={`/t/${t.code}`}><code>{prettyCode(t.code)}</code></Link></td>
-                      <td>{t.user_id ? <Link href={`/u/${t.user_id}`}>{t.initial}.{t.first_name}{t.surname ? ` ${t.surname}` : ""}</Link> : "—"}</td>
+                      <td>{t.user_id ? <Link href={`/u/${t.user_id}`}>{t.initial}.{t.first_name}{t.surname ? ` ${t.surname}` : ""}</Link> : "-"}</td>
                       <td>{t.type_name}</td>
-                      {map && <td>{t.seat ? seatLabel(t.seat) : "—"}</td>}
+                      {map && <td>{t.seat ? seatLabel(t.seat) : "-"}</td>}
                       <td>{t.price ? fmtMnt(t.price) : "Үнэгүй"}</td>
                       <td>{time(t.created_at)}</td>
                       <td className={"tk-st " + st[1]}>{st[0]}{t.used_at ? ` ${time(t.used_at).slice(11)}` : ""}</td>

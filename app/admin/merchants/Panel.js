@@ -6,7 +6,7 @@ import { Chip, Stat } from "../_c/Head";
 import { setMerchantOpen, updateCompany } from "./actions";
 import { COMPANY_FIELDS, companyMissing } from "@/lib/company";
 
-const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "—");
+const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "-");
 // Шийдвэр хүлээж буйг эхэнд
 const TABS = [["", "Шинэ хүсэлт"], ["bank", "Данс шалгах"], ["approved", "Баталгаажсан"], ["revision_required", "Засвар хүссэн"], ["draft", "Бөглөж байна"], ["suspended", "Түдгэлзүүлсэн"], ["rejected", "Татгалзсан"], ["terminated", "Дуусгавар болсон"]];
 
@@ -87,8 +87,8 @@ export default async function MerchantsPanel({ ms = "", q = "" }) {
                   <td>№{r.id}</td>
                   <td><b>{r.name}</b></td>
                   <td>{r.type === "business" ? "Байгууллага" : "Хувь хүн"}</td>
-                  <td>{r.shop_name || "—"}</td>
-                  <td>{r.user_id ? <Link href={`/u/${r.user_id}`}>{r.first_name ? `${r.initial}.${r.first_name}` : r.email}</Link> : "—"}</td>
+                  <td>{r.shop_name || "-"}</td>
+                  <td>{r.user_id ? <Link href={`/u/${r.user_id}`}>{r.first_name ? `${r.initial}.${r.first_name}` : r.email}</Link> : "-"}</td>
                   <td><Chip tone={MERCHANT_STATUS[r.status]?.[1]}>{MERCHANT_STATUS[r.status]?.[0]}</Chip>{r.bank_pending && r.status !== "pending_review" && <> <Chip tone="warn">Шинэ данс</Chip></>}</td>
                   <td>{when(r.submitted_at)}</td>
                   <td><Link className="adm-btn" href={`/admin/merchants/${r.id}`}>Нээх</Link></td>

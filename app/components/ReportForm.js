@@ -22,7 +22,7 @@ function TaskPicker({ tasks, initial }) {
               <b>{x.title}</b>
               <small>{x.club_name}{(x.types || []).length ? `, ${x.types.join(", ")}` : ""}</small>
             </span>
-            <span className="rp-rew">{x.done ? "Илгээсэн" : <><img src="/icons/spark.svg" width={14} height={14} alt="" />{x.reward || "—"}</>}</span>
+            <span className="rp-rew">{x.done ? "Илгээсэн" : <><img src="/icons/spark.svg" width={14} height={14} alt="" />{x.reward || "-"}</>}</span>
           </button>
         ))}
         {!shown.length && <p className="rp-empty">{tasks.length ? "Хайлтад тохирох даалгавар алга." : "Одоохондоо нийтлэгдсэн даалгавар алга."}</p>}

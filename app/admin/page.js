@@ -90,9 +90,9 @@ export default async function Overview({ searchParams }) {
     sql`SELECT label, COUNT(*)::int AS n, MIN(o) AS o FROM (
           SELECT CASE WHEN p.birth_date IS NULL THEN 'Бөглөөгүй'
             WHEN age(p.birth_date) < interval '18 years' THEN '18-аас доош'
-            WHEN age(p.birth_date) < interval '25 years' THEN '18–24'
-            WHEN age(p.birth_date) < interval '35 years' THEN '25–34'
-            WHEN age(p.birth_date) < interval '45 years' THEN '35–44'
+            WHEN age(p.birth_date) < interval '25 years' THEN '18-24'
+            WHEN age(p.birth_date) < interval '35 years' THEN '25-34'
+            WHEN age(p.birth_date) < interval '45 years' THEN '35-44'
             ELSE '45+' END AS label,
             CASE WHEN p.birth_date IS NULL THEN 999 ELSE EXTRACT(YEAR FROM age(p.birth_date))::int END AS o
           FROM users u LEFT JOIN profiles p ON p.user_id = u.id) x GROUP BY label ORDER BY o`,
@@ -148,7 +148,7 @@ export default async function Overview({ searchParams }) {
   const levels = LEVELS.map((l, i) => ({ label: `${l.n}. ${l.name}`, color: l.color, n: levelRows.filter((r) => r.p >= l.min && (!LEVELS[i + 1] || r.p < LEVELS[i + 1].min)).length }));
   const leveled = levels.slice(1).reduce((a, l) => a + l.n, 0);
 
-  // Экосистемийн эрүүл байдал: дэд үзүүлэлт бүр 0–100, дундаж нь нийт оноо
+  // Экосистемийн эрүүл байдал: дэд үзүүлэлт бүр 0-100, дундаж нь нийт оноо
   const actions = s.com_c + s.sparks_c + s.pub_c;
   const suspect = spam.dup + spam.burst + spam.spark_burst + spam.fresh + spam.removed + spam.warnings;
   const per1000 = actions ? (suspect / actions) * 1000 : 0;
@@ -201,7 +201,7 @@ export default async function Overview({ searchParams }) {
           <GrowthChart data={growth} bar="new" line="total" barLabel="шинэ хэрэглэгч" lineLabel="нийт хэрэглэгч" />
         </section>
         <section className="adm-card">
-          <div className="adm-card-head"><b>Идэвхтэй цаг</b><span className="ss-grow" /><small className="adm-muted">{peak.n ? `Хамгийн идэвхтэй: ${peak.label}:00–${String((Number(peak.label) + 1) % 24).padStart(2, "0")}:00` : ""}</small></div>
+          <div className="adm-card-head"><b>Идэвхтэй цаг</b><span className="ss-grow" /><small className="adm-muted">{peak.n ? `Хамгийн идэвхтэй: ${peak.label}:00-${String((Number(peak.label) + 1) % 24).padStart(2, "0")}:00` : ""}</small></div>
           <GrowthChart data={hourRows} bar="n" barLabel="үйлдэл (цагаар, УБ)" barColor="#9b3df0" />
         </section>
       </div>

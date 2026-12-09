@@ -10,7 +10,7 @@ import { GrowthChart } from "../_c/Charts";
 
 const TABS = [["", "Төлбөр"], ["withdraw", "Татах хүсэлт"], ["tx", "Гүйлгээний түүх"], ["expense", "Зардал"], ["close", "Сар хаах"], ["log", "Лог"]];
 // Яг огноо, цаг минут (Улаанбаатарын цагаар)
-const fmtT = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replace(/-/g, ".") : "—");
+const fmtT = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replace(/-/g, ".") : "-");
 const RANGES = [["", "Энэ сар"], ["prev", "Өнгөрсөн сар"], ["year", "Сүүлийн 12 сар"], ["all", "Бүх хугацаа"]];
 const SORTS = [["", "Хамгийн сүүлд"], ["big", "Хамгийн их дүн"], ["small", "Хамгийн бага дүн"], ["old", "Хамгийн эхэнд"]];
 const TX_KINDS = [
@@ -233,7 +233,7 @@ export default async function Finance({ searchParams }) {
               <thead><tr><th>Хэзээ</th><th>Төрөл</th><th>Дүн</th><th>Сар</th><th>Тайлбар</th></tr></thead>
               <tbody>
                 {rows.map((r, i) => (
-                  <tr key={i}><td className="adm-mono">{fmtT(r.created_at)}</td><td>{KIND_LABEL[r.kind]}</td><td className="adm-neg">{fmtMnt(r.delta)}</td><td>{r.period}</td><td className="adm-wrap">{r.note || "—"}</td></tr>
+                  <tr key={i}><td className="adm-mono">{fmtT(r.created_at)}</td><td>{KIND_LABEL[r.kind]}</td><td className="adm-neg">{fmtMnt(r.delta)}</td><td>{r.period}</td><td className="adm-wrap">{r.note || "-"}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -280,7 +280,7 @@ export default async function Finance({ searchParams }) {
                     <tr key={i}>
                       <td className="adm-mono">{fmtT(x.at)}</td>
                       <td className="adm-strong">{x.what}</td>
-                      <td>{x.uid ? <Link href={`/admin/users/${x.uid}`}>{who(x)}</Link> : "—"}</td>
+                      <td>{x.uid ? <Link href={`/admin/users/${x.uid}`}>{who(x)}</Link> : "-"}</td>
                       <td className={"adm-right adm-mono" + (Number(x.amount) < 0 ? " adm-neg" : "")}>{fmtMnt(x.amount)}</td>
                       <td className="adm-wrap"><Chip tone="bad">{x.reason}</Chip></td>
                     </tr>
@@ -298,9 +298,9 @@ export default async function Finance({ searchParams }) {
                   <td className="adm-mono">{fmtT(m.created_at)}</td>
                   <td>{KIND_LABEL[m.kind] || m.kind}</td>
                   <td>{ACCOUNT_LABEL[m.account] || m.account}</td>
-                  <td>{m.user_id ? <Link href={`/admin/users/${m.user_id}`}>{who(m)}</Link> : "—"}{m.anonymous && m.user_id && <Chip tone="gray">нууц</Chip>}</td>
+                  <td>{m.user_id ? <Link href={`/admin/users/${m.user_id}`}>{who(m)}</Link> : "-"}{m.anonymous && m.user_id && <Chip tone="gray">нууц</Chip>}</td>
                   <td className={"adm-right adm-mono " + (amt(m) < 0 ? "adm-neg" : "adm-pos")}>{amt(m) > 0 ? "+" : ""}{fmtMnt(amt(m))}</td>
-                  <td className="adm-wrap adm-clip">{[...new Set([m.code, m.note].filter(Boolean))].join(", ") || "—"}</td>
+                  <td className="adm-wrap adm-clip">{[...new Set([m.code, m.note].filter(Boolean))].join(", ") || "-"}</td>
                 </tr>
               ))}
             </tbody>
@@ -324,7 +324,7 @@ export default async function Finance({ searchParams }) {
                   <td className="adm-mono">{fmtT(a.created_at)}</td>
                   <td>{a.actor_id ? who(a) : "Систем"}</td>
                   <td className="adm-wrap">{a.action}</td>
-                  <td>{a.target_type === "user" && a.target_id ? <Link href={`/admin/users/${a.target_id}`}>{a.target_label || `#${a.target_id}`}</Link> : a.target_label || "—"}</td>
+                  <td>{a.target_type === "user" && a.target_id ? <Link href={`/admin/users/${a.target_id}`}>{a.target_label || `#${a.target_id}`}</Link> : a.target_label || "-"}</td>
                   <td className="adm-mono">{maskIp(a.ip)}</td>
                 </tr>
               ))}
