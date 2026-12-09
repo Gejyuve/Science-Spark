@@ -1450,7 +1450,7 @@ a.ss-kind:hover { text-decoration: underline; }
 .ii-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2; padding: 4px 10px; border-radius: 999px; background: rgba(18, 35, 46, .6); color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .ii.drag .ii-box { cursor: grab; touch-action: none; }
 .ii.drag .ii-box:active { cursor: grabbing; }
-.ii.drag:hover .ii-hint, .ii.drag:focus-within .ii-hint { opacity: 1; }
+.ii.drag:hover .ii-hint, .ii.drag:focus-within .ii-hint, .ii-drop.drag .ii-hint { opacity: 1; }
 .ii-img { user-select: none; -webkit-user-drag: none; pointer-events: none; }
 /* Профайл засах: ковер (5:2) ба нүүр зураг (тойрог) */
 .pf-coverwrap { position: relative; }

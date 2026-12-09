@@ -156,7 +156,10 @@ export default function ImageInput({
   };
 
   // Чирэх: хулгана/хуруугаар зургийг хөдөлгөж тайрах байрлалыг сонгоно
-  const canDrag = adjust && preview && bmp.current && !busy;
+  // Зураг тайрах харьцаатай ижил бол чирэх зүйлгүй
+  const b0 = bmp.current;
+  const over = !aspect || (b0 && Math.abs(b0.width / b0.height - aspect) / aspect > 0.01);
+  const canDrag = adjust && preview && b0 && over && !busy;
   const onDown = (e) => {
     if (!canDrag) return;
     e.preventDefault();
@@ -246,7 +249,9 @@ export default function ImageInput({
         )}
       </div>
       {badge && <button type="button" className="ii-badge" onClick={pick} aria-label="Зураг сонгох">{badge}</button>}
-      {showSize && <small className="ii-size">Сайтад <b>{sizeLabel(aspect, maxW)}</b> хүртэл хэмжээтэй орно. Илүү гарсан хэсэг тайрагдана.</small>}
+      {showSize && (adjust
+        ? <small className="ii-size">Сайтад <b>{sizeLabel(aspect, maxW)}</b> хүртэл хэмжээтэй орно. Хүрээнд харагдаж буй хэсэг л орно{canDrag ? ", зургийг чирж байрлалыг нь сонгоно уу" : ""}.</small>
+        : <small className="ii-size">Сайтад <b>{sizeLabel(aspect, maxW)}</b> хүртэл хэмжээтэй орно. Илүү гарсан хэсэг тайрагдана.</small>)}
       {note && !err && <small className="ii-note">{note}</small>}
       {err && <small className="ii-err">{err}</small>}
     </div>
