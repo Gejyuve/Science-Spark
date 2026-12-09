@@ -10,7 +10,7 @@ import Shell from "../../../components/Shell";
 import ImageInput from "../../../components/ImageInput";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Засах · Science Spark" };
+export const metadata = { title: "Засах | Science Spark" };
 
 // Бичээч өөрийн, редакц (админ, супер админ) бүх контентыг засна. Засвар бүр түүхэнд үлдэнэ.
 export default async function EditPage({ params, searchParams }) {

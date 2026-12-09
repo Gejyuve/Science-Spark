@@ -11,7 +11,7 @@ import { typesOf } from "@/lib/market-shared";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Бүтээгдэхүүн байршуулах · Science Spark" };
+export const metadata = { title: "Бүтээгдэхүүн байршуулах | Science Spark" };
 
 export default async function NewProduct({ searchParams }) {
   const sp = await searchParams;
@@ -33,7 +33,7 @@ export default async function NewProduct({ searchParams }) {
           <section className="pf-card" id="agreement">
             <h2>Мерчантын гэрээ</h2>
             <p className="mc-note">Маркетад борлуулахын тулд байгууллага тань Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%. Ноорог хадгалсны дараа энэ хуудсанд гэрээний алхам гарна.</p>
-            <p className="mc-note"><Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link> · <Link href="/merchant" className="mc-link">Мерчантын бүртгэл</Link></p>
+            <p className="mc-note"><Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link>, <Link href="/merchant" className="mc-link">Мерчантын бүртгэл</Link></p>
           </section>
         )}
         <TypeRequest back="/market/new" />

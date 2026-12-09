@@ -11,7 +11,7 @@ import JoinCard from "./Card";
 import { joinAction } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Сэтгүүлд оролцох саналууд · Science Spark", robots: { index: false } };
+export const metadata = { title: "Сэтгүүлд оролцох саналууд | Science Spark", robots: { index: false } };
 
 const TABS = [["", "Шинэ"], ["accepted", "Хүлээн авсан"], ["declined", "Татгалзсан"]];
 

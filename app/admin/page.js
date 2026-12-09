@@ -145,7 +145,7 @@ export default async function Overview({ searchParams }) {
     return m;
   }, {})).sort((a, b) => b.n - a.n);
 
-  const levels = LEVELS.map((l, i) => ({ label: `${l.n} · ${l.name}`, color: l.color, n: levelRows.filter((r) => r.p >= l.min && (!LEVELS[i + 1] || r.p < LEVELS[i + 1].min)).length }));
+  const levels = LEVELS.map((l, i) => ({ label: `${l.n}. ${l.name}`, color: l.color, n: levelRows.filter((r) => r.p >= l.min && (!LEVELS[i + 1] || r.p < LEVELS[i + 1].min)).length }));
   const leveled = levels.slice(1).reduce((a, l) => a + l.n, 0);
 
   // Экосистемийн эрүүл байдал: дэд үзүүлэлт бүр 0–100, дундаж нь нийт оноо
@@ -167,7 +167,7 @@ export default async function Overview({ searchParams }) {
 
   return (
     <>
-      <Head user={user} title="Тойм" sub={`Сүүлийн ${P.label} · өмнөх ижил хугацаатай харьцуулсан`} />
+      <Head user={user} title="Тойм" sub={`Сүүлийн ${P.label}, өмнөх ижил хугацаатай харьцуулсан`} />
       <Tabs cur={key} href={(k) => `/admin${k === "week" ? "" : `?p=${k}`}`} tabs={Object.entries(PERIODS).map(([k, v]) => [k, v.label])} />
 
       <section className="adm-card ov-health">
@@ -191,7 +191,7 @@ export default async function Overview({ searchParams }) {
       <div className="adm-stats">
         <Stat label="Нийт хэрэглэгч" value={n(s.users)} note={`${n(s.supporters)} дэмжигч`} />
         <Stat label="Шинэ хэрэглэгч" value={`+${n(s.new_c)}`} note={trend(s.new_c, s.new_p, P.prev)} />
-        <Stat label="Идэвхтэй хэрэглэгч" value={n(s.active_c)} note={`${s.users ? Math.round((s.active_c / s.users) * 100) : 0}% · ${trend(s.active_c, s.active_p, P.prev)}`} />
+        <Stat label="Идэвхтэй хэрэглэгч" value={n(s.active_c)} note={`${s.users ? Math.round((s.active_c / s.users) * 100) : 0}%, ${trend(s.active_c, s.active_p, P.prev)}`} />
         <Stat label="Сайтад өнгөрөөх дундаж хугацаа" value={dur(s.avg_c)} note={s.avg_p ? trend(s.avg_c, s.avg_p, P.prev) : tracked} />
         <Stat label="Зочилсон" value={n(s.visitors_c)} note={`${n(s.visits_c)} айлчлал`} />
       </div>
@@ -222,7 +222,7 @@ export default async function Overview({ searchParams }) {
 
       <h2 className="adm-sec">Контент</h2>
       <div className="adm-stats">
-        <Stat label="Нийтлэгдсэн" value={`+${n(s.pub_c)}`} note={`нийт ${n(s.pub_all)} · ${trend(s.pub_c, s.pub_p, P.prev)}`} />
+        <Stat label="Нийтлэгдсэн" value={`+${n(s.pub_c)}`} note={`нийт ${n(s.pub_all)}, ${trend(s.pub_c, s.pub_p, P.prev)}`} />
         <Stat label="Үзэлт" value={n(s.views_c)} note={trend(s.views_c, s.views_p, P.prev)} />
         <Stat label="Сэтгэгдэл" value={n(s.com_c)} note={trend(s.com_c, s.com_p, P.prev)} />
       </div>
@@ -274,7 +274,7 @@ export default async function Overview({ searchParams }) {
         <div className="adm-card-head">
           <b>{n(suspect)} сэжигтэй үйлдэл</b>
           <span className="ss-grow" />
-          <small className="adm-muted">1000 үйлдэлд {per1000.toFixed(1)} · нийт {n(actions)} үйлдэл</small>
+          <small className="adm-muted">1000 үйлдэлд {per1000.toFixed(1)}, нийт {n(actions)} үйлдэл</small>
         </div>
         <ul className="ov-spam">
           <li><span>Ижил сэтгэгдлийг давтан бичсэн</span><b>{n(spam.dup)}</b></li>

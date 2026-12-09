@@ -11,7 +11,7 @@ import SupportModal from "../components/SupportModal";
 import { supportModalProps } from "@/lib/supportModal";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Шагналын сан · Science Spark" };
+export const metadata = { title: "Шагналын сан | Science Spark" };
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const who = (r) => (r.anonymous || !r.first_name ? "Нэрээ нууцалсан" : `${r.initial}.${r.first_name}`);
@@ -149,7 +149,7 @@ export default async function San({ searchParams }) {
               {last.map((r) => (
                 <Link key={r.user_id} href={`/u/${r.user_id}`} className="san-winner">
                   <Avatar user={{ id: r.user_id, first_name: r.first_name, avatar: r.avatar }} size={36} />
-                  <span className="san-wt"><b>{r.initial}.{r.first_name}</b><small>{r.kind === "star" ? "Шинэ од" : `${r.rank}-р байр`} · {r.sparks} оч</small></span>
+                  <span className="san-wt"><b>{r.initial}.{r.first_name}</b><small>{r.kind === "star" ? "Шинэ од" : `${r.rank}-р байр`}, {r.sparks} оч</small></span>
                   <em>{fmtMnt(r.amount)}</em>
                 </Link>
               ))}
@@ -171,7 +171,7 @@ export default async function San({ searchParams }) {
           </div>
         )}
 
-        <h2 id="glass">Шилэн данс · сар бүрээр</h2>
+        <h2 id="glass">Шилэн данс, сар бүрээр</h2>
         <div className="san-table-wrap">
           <table className="san-table">
             <thead>
@@ -198,7 +198,7 @@ export default async function San({ searchParams }) {
             <div key={i} className="och-rule">
               <span>
                 <b>{KIND_LABEL[m.kind] || m.kind}</b>
-                <small>{ACCOUNT_LABEL[m.account]} · {m.period}{m.first_name && ["donation", "tip", "prize", "withdrawal"].includes(m.kind) ? ` · ${who(m)}` : ""}{m.note && m.account === "out" ? ` · ${m.note}` : ""}</small>
+                <small>{ACCOUNT_LABEL[m.account]}, {m.period}{m.first_name && ["donation", "tip", "prize", "withdrawal"].includes(m.kind) ? `, ${who(m)}` : ""}{m.note && m.account === "out" ? `, ${m.note}` : ""}</small>
               </span>
               <em className={m.account === "out" || m.delta < 0 ? "neg" : ""}>{m.account === "out" ? "−" : m.delta > 0 ? "+" : "−"}{fmtMnt(Math.abs(m.delta))}</em>
             </div>

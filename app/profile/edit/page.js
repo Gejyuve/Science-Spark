@@ -9,7 +9,7 @@ import ScrollInto from "../../components/ScrollInto";
 import { changePassword } from "../../auth/actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Профайл · Science Spark" };
+export const metadata = { title: "Профайл | Science Spark" };
 
 // Figma: Шинэ хэрэглэгч (бүртгүүлсний дараа шууд нээгдэнэ) / профайл засах
 export default async function EditProfilePage({ searchParams }) {

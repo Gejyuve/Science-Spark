@@ -13,7 +13,7 @@ import TypeForm from "./TypeForm";
 import Door from "./Door";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тасалбар удирдах · Science Spark", robots: { index: false } };
+export const metadata = { title: "Тасалбар удирдах | Science Spark", robots: { index: false } };
 
 const time = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 
@@ -37,8 +37,8 @@ export default async function ManageTickets({ params, searchParams }) {
     <Shell user={user} active="/events" header="nav">
       <div className="ss-card tk-man">
         <Link href={`/post/${ev.id}`} className="tk-back">← Эвент рүү</Link>
-        <h1>Тасалбар · {ev.title}</h1>
-        <p className="tk-when">{fmtEventRange(ev.meta || {})}{cancelled ? " · Цуцлагдсан" : ev.status !== "published" ? " · Редакц хянаж байна (нийтлэгдмэгц зарагдаж эхэлнэ)" : ""}</p>
+        <h1>Тасалбар: {ev.title}</h1>
+        <p className="tk-when">{fmtEventRange(ev.meta || {})}{cancelled ? ", Цуцлагдсан" : ev.status !== "published" ? ", Редакц хянаж байна (нийтлэгдмэгц зарагдаж эхэлнэ)" : ""}</p>
         {sp.ok && <p className="tk-flash ok">{sp.ok}</p>}
         {sp.error && <p className="tk-flash bad">{sp.error}</p>}
         <div className="tk-stats">
@@ -65,7 +65,7 @@ export default async function ManageTickets({ params, searchParams }) {
               <summary>
                 <b>{t.name}</b>
                 <span>{t.price ? fmtMnt(t.price) : "Үнэгүй"}</span>
-                <span>{t.sold}/{t.qty} · {leftOf(t)} үлдсэн</span>
+                <span>{t.sold}/{t.qty}, {leftOf(t)} үлдсэн</span>
                 <span className={"tk-st " + (t.status === "on" ? "ok" : "gray")}>{t.status === "on" ? "Зарагдаж байна" : "Зогссон"}</span>
                 {end && <small>{fmtEventDate(end)} хүртэл</small>}
               </summary>

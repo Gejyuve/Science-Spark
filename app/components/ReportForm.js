@@ -20,7 +20,7 @@ function TaskPicker({ tasks, initial }) {
             {x.image_id ? <img src={`/img/${x.image_id}`} alt="" /> : <span className="rp-noimg" />}
             <span className="rp-txt">
               <b>{x.title}</b>
-              <small>{x.club_name}{(x.types || []).length ? ` · ${x.types.join(", ")}` : ""}</small>
+              <small>{x.club_name}{(x.types || []).length ? `, ${x.types.join(", ")}` : ""}</small>
             </span>
             <span className="rp-rew">{x.done ? "Илгээсэн" : <><img src="/icons/spark.svg" width={14} height={14} alt="" />{x.reward || "—"}</>}</span>
           </button>
@@ -68,7 +68,7 @@ export default function ReportForm({ action, club, avatar, tasks, initial, error
             <span className="wr-ring"><img src="/icons/imgadd.svg" width={26} height={26} alt="" /></span>
             <b>Ковер зураг нэмэх</b>
             <span className="wr-pick"><img src="/icons/plus16.svg" width={16} height={16} alt="" />Зураг сонгох</span>
-            <small>JPG, PNG, WEBP · 1600×605 px (740:280 харьцаа)</small>
+            <small>JPG, PNG, WEBP, 1600×605 px (740:280 харьцаа)</small>
           </ImageInput>
           <div className="wr-coversrc">
             <label><span>Ковер зургийн эх сурвалж <em>заавал биш</em></span>
@@ -85,7 +85,7 @@ export default function ReportForm({ action, club, avatar, tasks, initial, error
           <label className="wr-label">Гарчиг <em>Заавал</em></label>
           <input className="wr-title" name="title" required maxLength={200} placeholder="Жишээ: Лаавын чийдэнгээр нягтын ялгааг ингэж харлаа"
             onInvalid={(e) => e.target.setCustomValidity("Гарчгаа бичнэ үү")} onInput={(e) => e.target.setCustomValidity("")} />
-          <label className="wr-label">Товч тайлбар <span className="wr-hint">заавал биш · 250 хүртэл</span></label>
+          <label className="wr-label">Товч тайлбар <span className="wr-hint">заавал биш, 250 хүртэл</span></label>
           <textarea className="wr-sub" name="subtitle" maxLength={250} rows={2} placeholder="Хэдэн гишүүн оролцож, ямар үр дүнд хүрсэн бэ?" />
         </section>
 

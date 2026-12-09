@@ -108,7 +108,7 @@ export default async function ReviewPost({ params, searchParams }) {
           <section className="adm-card">
             <div className="adm-card-head"><b>Бичээч</b></div>
             <p className="rv-who"><Link href={`/u/${p.author_id}`}>{author}</Link></p>
-            <p className="adm-muted small">Түвшин {levelFor(p.points).n} · Нийтлэгдсэн {p.published} · Буцаагдсан {p.rejected}</p>
+            <p className="adm-muted small">Түвшин {levelFor(p.points).n}, Нийтлэгдсэн {p.published}, Буцаагдсан {p.rejected}</p>
           </section>
           <section className="adm-card">
             <div className="adm-card-head"><b>Хяналтын жагсаалт</b></div>

@@ -27,7 +27,7 @@ export default async function Users({ searchParams }) {
   if (t === "club" || t === "org") return <Entities user={user} t={t} q={q} like={like} pg={pg} tabs={tabs} k={k} ok={ok} error={error} />;
   const rows = await sql`
     SELECT u.id, u.email, u.initial, u.first_name, u.surname, u.role, u.account_type, u.restricted_at, u.delete_pending_at, u.created_at, u.is_bot,
-      (SELECT string_agg(note, ' · ' ORDER BY created_at) FROM user_warnings WHERE user_id = u.id) AS warnings,
+      (SELECT string_agg(note, ', ' ORDER BY created_at) FROM user_warnings WHERE user_id = u.id) AS warnings,
       (SELECT COUNT(*) FROM user_warnings WHERE user_id = u.id)::int AS warns,
       COALESCE((SELECT SUM(delta) FROM points_ledger WHERE user_id = u.id), 0)::int AS points,
       (SELECT COUNT(*) FROM posts WHERE author_id = u.id)::int AS posts
@@ -88,7 +88,7 @@ export default async function Users({ searchParams }) {
                     {u.warns > 0 && <Chip tone="warn">{u.warns} сануулга</Chip>}
                     {t === "delete" && u.warnings && <small className="adm-note">{u.warnings}</small>}
                   </td>
-                  <td>{levelFor(u.points).n} · {levelFor(u.points).name}</td>
+                  <td>{levelFor(u.points).n}. {levelFor(u.points).name}</td>
                   {work ? (() => {
                     const w = work[u.id] || none;
                     return (<>

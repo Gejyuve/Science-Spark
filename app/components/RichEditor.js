@@ -194,7 +194,7 @@ export default function RichEditor({ defaultValue = "", defaultSources = [], log
           </div>
         )}
         <span className={"wr-count" + (text.trim() && rule.error ? " bad" : text.trim() ? " ok" : "")}>
-          {words} үг · {kind === "Мэдээ" ? `${min}–${max} үг` : ["Даалгавар", "Тайлан"].includes(kind) ? `${min}+ үг` : "500+ үг"} · {minutes} мин
+          {words} үг, {kind === "Мэдээ" ? `${min}–${max} үг` : ["Даалгавар", "Тайлан"].includes(kind) ? `${min}+ үг` : "500+ үг"}, {minutes} мин
         </span>
       </div>
 
@@ -226,10 +226,10 @@ export default function RichEditor({ defaultValue = "", defaultSources = [], log
       <details className="re-help">
         <summary>Тэмдэглэгээний заавар</summary>
         <ul>
-          <li><code># Гарчиг</code> · <code>## Дэд гарчиг</code> · <code>### Жижиг гарчиг</code></li>
-          <li><code>**тод**</code> · <code>*налуу*</code> · <code>==тодруулга==</code> · <code>[текст](https://холбоос)</code></li>
-          <li><code>&gt; ишлэл</code> (сүүлийн мөрөнд <code>— Нэр</code>) · <code>!&gt; онцлох хайрцаг</code> (эхний мөр <code>!&gt; # Гарчиг</code> бол гарчигтай)</li>
-          <li><code>- жагсаалт</code> · <code>1. дугаартай</code> · <code>---</code> зураас · <code>[1]</code> эх сурвалжийн ишлэл</li>
+          <li><code># Гарчиг</code>, <code>## Дэд гарчиг</code>, <code>### Жижиг гарчиг</code></li>
+          <li><code>**тод**</code>, <code>*налуу*</code>, <code>==тодруулга==</code>, <code>[текст](https://холбоос)</code></li>
+          <li><code>&gt; ишлэл</code> (сүүлийн мөрөнд <code>— Нэр</code>), <code>!&gt; онцлох хайрцаг</code> (эхний мөр <code>!&gt; # Гарчиг</code> бол гарчигтай)</li>
+          <li><code>- жагсаалт</code>, <code>1. дугаартай</code>, <code>---</code> зураас, <code>[1]</code> эх сурвалжийн ишлэл</li>
         </ul>
       </details>
 
@@ -248,13 +248,13 @@ export default function RichEditor({ defaultValue = "", defaultSources = [], log
         </nav>, slots.outline)}
       {sources.length > 0 && (
         <div className="re-sources">
-          <b>Эх сурвалж · {sources.length}</b>
+          <b>Эх сурвалж ({sources.length})</b>
           <ol>
             {sources.map((s, i) => {
               const f = formatSource(s);
               return (
                 <li key={i}>
-                  <span className="re-src-t">{f.lead && <>{f.lead}. </>}<i>{s.title}</i>{f.tail && <small> · {f.tail}</small>}</span>
+                  <span className="re-src-t">{f.lead && <>{f.lead}. </>}<i>{s.title}</i>{f.tail && <small>, {f.tail}</small>}</span>
                   <span className="re-src-a">
                     <button type="button" onClick={() => { setTab("write"); requestAnimationFrame(() => cite(i + 1)); }} title="Курсорын байрлалд ишлэл оруулах">[{i + 1}] оруулах</button>
                     <button type="button" onClick={() => setDlg({ edit: i })}>Засах</button>
@@ -315,7 +315,7 @@ export function Sources({ sources }) {
         {sources.map((s, i) => {
           const host = s.url ? String(s.url).replace(/^https?:\/\/(www\.)?/, "").split("/")[0] : null;
           const meta = [s.author, host && s.type === "Вэб хуудас" ? host : null, s.type === "Вэб хуудас" ? null : s.type,
-            s.date && String(s.date).replace(/-/g, "."), s.pages && `${s.pages} х.`, s.lang && `${s.lang} хэл`].filter(Boolean).join(" · ");
+            s.date && String(s.date).replace(/-/g, "."), s.pages && `${s.pages} х.`, s.lang && `${s.lang} хэл`].filter(Boolean).join(", ");
           return (
             <li key={i} id={`src-${i + 1}`}>
               <span className="md-src-l">
@@ -377,7 +377,7 @@ function ImageDialog({ onClose, onInsert }) {
         {err && <p className="tm-err">{err}</p>}
         <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden onChange={pick} />
         <button type="button" className={"re-drop" + (id ? " has" : "")} onClick={() => !busy && file.current?.click()}>
-          {id ? <img src={`/img/${id}`} alt="" /> : <span>{busy ? <span className="spk-btn"><Spark size={22} />Оруулж байна…</span> : "＋ Зураг сонгох"}<small>JPG, PNG, WEBP · автоматаар жижигрүүлнэ</small></span>}
+          {id ? <img src={`/img/${id}`} alt="" /> : <span>{busy ? <span className="spk-btn"><Spark size={22} />Оруулж байна…</span> : "＋ Зураг сонгох"}<small>JPG, PNG, WEBP, автоматаар жижигрүүлнэ</small></span>}
         </button>
         <div className="tm-grid">
           <label className="wide"><span>Зургийн тайлбар <em>заавал биш</em></span>

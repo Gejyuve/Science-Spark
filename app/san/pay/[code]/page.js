@@ -9,7 +9,7 @@ import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Шилжүүлэг · Science Spark" };
+export const metadata = { title: "Шилжүүлэг | Science Spark" };
 
 // QPay-ээр (QR, банкны апп) төлөхөд автоматаар баталгаажна. Эсвэл код бичиж данс руу шилжүүлбэл редакц баталгаажуулна.
 export default async function Pay({ params }) {
@@ -25,7 +25,7 @@ export default async function Pay({ params }) {
   if (r.status === "pending" && r.qpay_invoice) r.status = await syncQpay(r, 3000);
   const qpay = r.status === "pending" ? await ensureInvoice(r) : null;
   const bank = bankInfo();
-  const what = r.kind === "premium" ? `Дэмжигч · ${r.months} сар` : r.kind === "tip" ? `${r.w_initial}.${r.w_first_name}-д урамшуулал` : REQUEST_KIND[r.kind];
+  const what = r.kind === "premium" ? `Дэмжигч, ${r.months} сар` : r.kind === "tip" ? `${r.w_initial}.${r.w_first_name}-д урамшуулал` : REQUEST_KIND[r.kind];
 
   return (
     <Shell user={user} active="/san" header="nav">

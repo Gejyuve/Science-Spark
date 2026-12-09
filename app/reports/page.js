@@ -7,7 +7,7 @@ import PageHero from "../components/PageHero";
 import { ReportCard, ClubTabs } from "../components/TaskCard";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тайлан · Science Spark" };
+export const metadata = { title: "Тайлан | Science Spark" };
 
 // Клубүүдийн биелүүлсэн даалгаврын тайлангууд
 export default async function Reports() {

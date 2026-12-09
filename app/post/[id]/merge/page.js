@@ -6,7 +6,7 @@ import { mergePosts } from "../../../posts/actions";
 import PostForm from "../../../components/PostForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Нийтлэл нэгтгэх · Science Spark" };
+export const metadata = { title: "Нийтлэл нэгтгэх | Science Spark" };
 
 const name = (u) => (u.first_name ? `${u.initial}.${u.first_name}` : u.email);
 
@@ -57,9 +57,9 @@ export default async function MergeEditor({ params, searchParams }) {
         <div><h2>Нэгтгэл</h2><p>Хоёр дахь нийтлэл үндсэн нийтлэлийн төгсгөлөөс үргэлжилж байна. Агуулгыг давхардалгүй, уялдаатай болгож засаарай.</p></div>
       </div>
       <div className="mg-pair">
-        <Link href={`/post/${A.id}`} target="_blank" className="mg-src"><small>1 · Үндсэн нийтлэл</small><b>{A.title}</b></Link>
+        <Link href={`/post/${A.id}`} target="_blank" className="mg-src"><small>1. Үндсэн нийтлэл</small><b>{A.title}</b></Link>
         <span className="mg-plus" aria-hidden="true">+</span>
-        <Link href={`/post/${B.id}`} target="_blank" className="mg-src"><small>2 · Үргэлжлэл</small><b>{B.title}</b></Link>
+        <Link href={`/post/${B.id}`} target="_blank" className="mg-src"><small>2. Үргэлжлэл</small><b>{B.title}</b></Link>
       </div>
       <label className="wr-label">Бичээчдийн дараалал <em>Заавал</em> <span className="wr-hint">нийтлэлийн доор энэ дарааллаар харагдана</span></label>
       <ol className="mg-order">

@@ -13,7 +13,7 @@ import Shell from "../components/Shell";
 import PageHero from "../components/PageHero";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Миний тасалбар · Science Spark", robots: { index: false } };
+export const metadata = { title: "Миний тасалбар | Science Spark", robots: { index: false } };
 
 // Миний тасалбар: хүчинтэйг нь QR кодтой нь дээр, ашигласан, цуцлагдсаныг доор
 export default async function MyTickets() {

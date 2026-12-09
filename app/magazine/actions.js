@@ -177,7 +177,7 @@ export async function sendRequest(formData) {
   const [target] = iid ? await sql`SELECT id, number FROM magazine_issues WHERE id = ${iid} AND status IN ('soon', 'draft')` : [null];
   await sql`INSERT INTO magazine_requests (user_id, issue_id, kind, size, name, org, phone, email, message)
             VALUES (${user.id}, ${target?.id || null}, ${kind}, ${size}, ${name}, ${org || null}, ${phone}, ${email || null}, ${message})`;
-  await notifySupers({ kind: "mag_req", actorId: user.id, note: `${REQUEST_KIND[kind]}${target ? ` · №${target.number}` : ""} · ${org || name || displayName(user)}`, magId: target?.id || null });
+  await notifySupers({ kind: "mag_req", actorId: user.id, note: `${REQUEST_KIND[kind]}${target ? `, №${target.number}` : ""}, ${org || name || displayName(user)}`, magId: target?.id || null });
   revalidatePath("/magazine/request");
   go("/magazine/request", "ok", "Хүсэлтийг тань хүлээн авлаа. Редакц шийдвэрлээд танд мэдэгдэнэ", "#mine");
 }
@@ -214,7 +214,7 @@ export async function sendJoin(prev, formData) {
   const [r] = await sql`INSERT INTO magazine_requests (user_id, issue_id, kind, section, rubric, title, name, job, org, phone, email, link, message)
             VALUES (${user.id}, ${target?.id || null}, 'join', ${sec.key}, ${rubric}, ${title}, ${name}, ${job}, ${org || null}, ${phone}, ${email || null}, ${link}, ${message})
             RETURNING id`;
-  const note = `${sec.name} · ${rubric} · «${title}»`;
+  const note = `${sec.name}, ${rubric}, «${title}»`;
   for (const id of await joinEditorIds()) {
     if (id !== user.id) await notify({ userId: id, kind: "mag_join", actorId: user.id, note, magId: target?.id || null });
   }

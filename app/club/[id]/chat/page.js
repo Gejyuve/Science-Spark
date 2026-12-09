@@ -9,7 +9,7 @@ import { ClubAv } from "../../../components/ClubBits";
 import ClubChat from "../../../components/ClubChat";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клубийн чат · Science Spark" };
+export const metadata = { title: "Клубийн чат | Science Spark" };
 
 // Клубийн чат — тусдаа хуудас (зөвхөн гишүүд)
 export default async function ClubChatPage({ params }) {
@@ -35,7 +35,7 @@ export default async function ClubChatPage({ params }) {
         <section className="cp-card ch-card">
           <div className="ch-head">
             <Link href={`/club/${id}`} className="ch-headlink"><ClubAv c={{ id: c.id, name: c.name, logo: c.logo_id }} size={40} /></Link>
-            <span><b>{c.name} · Чат</b><small>{c.members} гишүүн · Зөвхөн гишүүд харна</small></span>
+            <span><b>{c.name} чат</b><small>{c.members} гишүүн, зөвхөн гишүүд харна</small></span>
           </div>
           {chat ? (
             <ClubChat key={id} clubId={id} me={{ id: user.id, initial: user.initial, first_name: user.first_name, avatar: user.avatar }} isLeader={mine.role === "leader"} initial={chat.messages} more={chat.more} />

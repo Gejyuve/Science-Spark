@@ -71,7 +71,7 @@ export default function PinMap({ center, init }) {
       </div>
       <div className="mm mz-pin-map">
         <div ref={box} className="mm-map" />
-        <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
+        <span className="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a></span>
       </div>
       <small className={pt ? "ok" : ""}>{err || (pt ? "✓ Байршил тэмдэглэгдлээ. Тэмдгийг чирж нарийвчилж болно" : "Газрын зураг дээр гэр, байрныхаа орцыг дарж тэмдэглэнэ үү")}</small>
       <input type="hidden" name="lat" value={pt?.lat ?? ""} />

@@ -18,7 +18,7 @@ export default function RequestForm({ issues, sizes, name, email, kind: init }) 
       <div className="vd-opts">
         <label><span>Аль дугаарт</span>
           <select name="issue" defaultValue={issues[0]?.id || ""}>
-            {issues.map((i) => <option key={i.id} value={i.id}>№{i.number} · {i.title}</option>)}
+            {issues.map((i) => <option key={i.id} value={i.id}>№{i.number}, {i.title}</option>)}
             <option value="">Дараагийн аль ч дугаарт</option>
           </select>
         </label>

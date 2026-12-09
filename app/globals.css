@@ -313,7 +313,7 @@ details.mod summary { cursor: pointer; }
   flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 700;
 }
 .ss-stat { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; font-size: 11px; }
-.ss-stat i { font-style: normal; color: var(--ink); font-weight: 700; font-size: 14px; margin: 0 2px; }
+.ss-stat > * + .ss-fol { margin-left: 6px; }
 
 .ss-right { position: sticky; top: 24px; z-index: 20; display: flex; flex-direction: column; gap: 16px; }
 .ss-panel {
@@ -1541,7 +1541,7 @@ a.ss-kind:hover { text-decoration: underline; }
 .rv-decide .adm-btn { width: 100%; }
 /* ── Эвентийн карт (Figma 60:2) ── */
 .evc { display: flex; flex-direction: column; gap: 12px; }
-.evc-crumb { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.evc-crumb { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; }
 .evc-crumb i { font-style: normal; color: var(--muted); }
 .evc-crumb > span { color: var(--ink); font-weight: 500; }
 .evc-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--text); }
@@ -4656,7 +4656,7 @@ a.as-row { text-decoration: none; }
 .mk-owner .mc-btn { text-decoration: none; height: 34px; padding: 0 14px; font-size: 13px; }
 .mc-btn.ghost.danger { color: #cc2633; }
 .mk-agreement { scroll-margin-top: 20px; }
-.mk-stephead h2::before { content: "Сүүлийн алхам · "; color: var(--muted); font-weight: 500; }
+.mk-stephead h2::before { content: "Сүүлийн алхам: "; color: var(--muted); font-weight: 500; }
 .mk-docbox { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
 .mk-docbox .tm-doc { margin: 0; border: 0; max-width: none; }
 .mk-ready { flex-direction: row !important; align-items: center; gap: 14px; }

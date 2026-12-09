@@ -6,7 +6,7 @@ import { listRevisions, REV_ROLE } from "@/lib/revisions";
 import Shell from "../../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Засварын түүх · Science Spark" };
+export const metadata = { title: "Засварын түүх | Science Spark" };
 
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replace(/-/g, ".");
 

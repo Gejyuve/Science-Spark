@@ -1,7 +1,7 @@
 import EntityEdit from "../../../components/EntityEdit";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клуб засах · Science Spark" };
+export const metadata = { title: "Клуб засах | Science Spark" };
 
 export default async function EditClub({ params }) {
   const { id } = await params;

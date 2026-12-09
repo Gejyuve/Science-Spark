@@ -10,7 +10,7 @@ import PostCard from "../components/PostCard";
 import { followingSet } from "../components/Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Видео · Science Spark" };
+export const metadata = { title: "Видео | Science Spark" };
 
 const PAGE = 15;
 
@@ -63,7 +63,7 @@ export default async function VideoPage({ searchParams }) {
                   {p.video?.duration > 0 && <small className="vf-dur">{fmtDuration(p.video.duration)}</small>}
                   <span className="vf-text">
                     <b>{p.title}</b>
-                    <small>{p.initial}.{p.first_name} · {(p.views || 0).toLocaleString("en-US")} үзэлт</small>
+                    <small>{p.initial}.{p.first_name}, {(p.views || 0).toLocaleString("en-US")} үзэлт</small>
                   </span>
                 </Link>
               ))}

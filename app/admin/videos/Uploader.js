@@ -58,7 +58,7 @@ export function VideoFields({ v = {}, tree, authors, playlists, disabled = false
         <ImageInput name="image" aspect={16 / 9} maxW={1280} variant="drop" initial={v.image_id || null}>
           <span className="wr-ring"><img src="/icons/imgadd.svg" width={26} height={26} alt="" /></span>
           <b>Thumbnail зураг нэмэх</b>
-          <small>16:9 харьцаа · 1280×720 px. Оруулахгүй бол видеоны 2 дахь секундын кадр харагдана</small>
+          <small>16:9 харьцаа, 1280×720 px. Оруулахгүй бол видеоны 2 дахь секундын кадр харагдана</small>
         </ImageInput>
       </div>
       <div className="vd-f"><span>Ангилал</span><CategoryPicker tree={tree} defaultValue={v.category || ""} required={false} compact /></div>
@@ -140,7 +140,7 @@ export default function Uploader({ maxBytes, playlists = [], tree, authors }) {
         <input name="file" type="file" accept="video/*" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
         <span className="vd-drop-ico" aria-hidden="true">🎬</span>
         {file ? <span><b>{file.name}</b><small>{size(file.size)}</small></span>
-          : <span><b>Видео файл сонгох</b><small>MP4, MOV, WEBM · {size(maxBytes)} хүртэл, 3 цаг хүртэл урттай</small></span>}
+          : <span><b>Видео файл сонгох</b><small>MP4, MOV, WEBM, {size(maxBytes)} хүртэл, 3 цаг хүртэл урттай</small></span>}
       </label>
       <VideoFields tree={tree} authors={authors} playlists={playlists} disabled={busy} />
       {error && <p className="vd-err">{error}</p>}

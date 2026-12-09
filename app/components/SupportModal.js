@@ -111,7 +111,7 @@ export default function SupportModal({ kind, label, className = "", loggedIn, pr
             <input type="hidden" name="kind" value={kind} />
             {isTip && <input type="hidden" name="writer_id" value={writer.id} />}
             {isTip && postId && <input type="hidden" name="post_id" value={postId} />}
-            {shown?.error && <p className="tm-err">{shown.error}{shown.to && <> · <Link href={shown.to}>Үзэх →</Link></>}</p>}
+            {shown?.error && <p className="tm-err">{shown.error}{shown.to && <>, <Link href={shown.to}>Үзэх →</Link></>}</p>}
             {isPrem ? (
               <>
                 <div className="sm-perks">

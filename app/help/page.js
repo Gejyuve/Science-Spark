@@ -13,7 +13,7 @@ import PageHero from "../components/PageHero";
 import { sendHelp } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тусламж · Science Spark" };
+export const metadata = { title: "Тусламж | Science Spark" };
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
 const lv = (k) => `Түвшин ${k} (${LEVELS[k]?.name}, ${n(LEVELS[k]?.min)} оч)`;

@@ -62,14 +62,14 @@ export default async function UserDetail({ params, searchParams }) {
             </div>
           </div>
           <dl className="adm-dl">
-            <dt>Түвшин</dt><dd>{lv.n} · {lv.name}</dd>
+            <dt>Түвшин</dt><dd>{lv.n}. {lv.name}</dd>
             <dt>Оч</dt><dd>{u.points.toLocaleString("en-US")}</dd>
             <dt>Дагагч</dt><dd>{u.followers}</dd>
             <dt>Хянасан</dt><dd>{u.reviewed}</dd>
             <dt>Бүртгүүлсэн</dt><dd>{fmtDate(u.created_at)}</dd>
             {ref && (<><dt>Хаанаас сонссон</dt><dd>
               <Link href={ref.kind === "person" ? `/u/${ref.target_id}` : `/${ref.kind}/${ref.target_id}`}>{ref.name || "Устгагдсан"}</Link>
-              {" · "}{REFERRAL_KINDS[ref.kind]}{ref.reward ? ` · +${ref.reward} оч` : " · оч олгоогүй"}
+              {", "}{REFERRAL_KINDS[ref.kind]}{ref.reward ? `, +${ref.reward} оч` : ", оч олгоогүй"}
             </dd></>)}
             {u.restricted_at && (<><dt>Хязгаарласан</dt><dd>{fmtDate(u.restricted_at)} — {u.restrict_note}</dd></>)}
           </dl>
@@ -104,7 +104,7 @@ export default async function UserDetail({ params, searchParams }) {
             {warnings.length > 0 && (
               <ul className="adm-feed">
                 {warnings.map((w, i) => (
-                  <li key={i}><span><b>{i + 1}.</b> {w.note} <small className="adm-muted">· {who(w)}</small></span><small>{fmtDate(w.created_at)}</small></li>
+                  <li key={i}><span><b>{i + 1}.</b> {w.note} <small className="adm-muted">{who(w)}</small></span><small>{fmtDate(w.created_at)}</small></li>
                 ))}
               </ul>
             )}
@@ -217,7 +217,7 @@ export default async function UserDetail({ params, searchParams }) {
           <div className="adm-card-head"><b>Энэ хэрэглэгч дээрх үйлдлүүд</b></div>
           <ul className="adm-feed">
             {log.map((a, i) => (
-              <li key={i}><span><b>{who(a)}</b> · {a.action}</span><small>{ago(a.created_at)}</small></li>
+              <li key={i}><span><b>{who(a)}</b>, {a.action}</span><small>{ago(a.created_at)}</small></li>
             ))}
           </ul>
         </section>

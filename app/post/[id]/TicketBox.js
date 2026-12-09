@@ -62,7 +62,7 @@ export default async function TicketBox({ post, user, error }) {
                   <b>{t.name}</b>
                   {t.note && <small>{t.note}</small>}
                   <small className="tk-left">
-                    {cancelled ? "Цуцлагдсан" : t.status !== "on" ? "Борлуулалт зогссон" : left <= 0 ? "Дууссан" : !open ? "Борлуулалт хаагдсан" : `${left} үлдсэн${end ? ` · ${fmtEventDate(end)} хүртэл` : ""}`}
+                    {cancelled ? "Цуцлагдсан" : t.status !== "on" ? "Борлуулалт зогссон" : left <= 0 ? "Дууссан" : !open ? "Борлуулалт хаагдсан" : `${left} үлдсэн${end ? `, ${fmtEventDate(end)} хүртэл` : ""}`}
                   </small>
                 </div>
                 <div className="tk-buy">

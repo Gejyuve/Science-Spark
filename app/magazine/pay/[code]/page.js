@@ -11,7 +11,7 @@ import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Сэтгүүлийн төлбөр · Science Spark", robots: { index: false } };
+export const metadata = { title: "Сэтгүүлийн төлбөр | Science Spark", robots: { index: false } };
 
 // Сэтгүүлийн шууд (QPay) төлбөр. Төлөгдсөний дараа энэ хуудас захиалгын явцыг харуулна:
 // бүртгэлгүй зочин энэ холбоосоор л захиалгаа хянана.
@@ -58,17 +58,17 @@ export default async function MagazinePay({ params, searchParams }) {
               <button className="mz-btn">{fmtMnt(c.amount)} хэтэвчнээс төлөх</button>
               <small className="mz-fine">Хэтэвчинд: {fmtMnt(wallet)}</small>
             </form>
-          ) : !c.qpay && <Link href="/wallet?topup=1" className="mz-btn">Хэтэвч цэнэглэх · {fmtMnt(c.amount - wallet)} дутуу</Link>
+          ) : !c.qpay && <Link href="/wallet?topup=1" className="mz-btn">Хэтэвч цэнэглэх, {fmtMnt(c.amount - wallet)} дутуу</Link>
         )}
         <div className="san-pay">
-          <div><small>Захиалга</small><b>{d.issueIds?.length > 1 ? `${d.issueIds.length} дугаар багц` : `№${c.number} ${c.title}`} · {d.qty} хувь</b></div>
+          <div><small>Захиалга</small><b>{d.issueIds?.length > 1 ? `${d.issueIds.length} дугаар багц` : `№${c.number} ${c.title}`}, {d.qty} хувь</b></div>
           <div><small>Дүн</small><b>{fmtMnt(c.amount)}</b></div>
           {d.giftTo && <div><small>Бэлэг</small><b>🎁 {d.giftTo}</b></div>}
-          <div><small>Хүлээн авагч</small><b>{d.wishId ? `Хүсэлтэд бүртгэсэн хаягаар · ${d.city}` : `${[d.lastName, d.name].filter(Boolean).join(" ")} · ${d.city}`}</b></div>
+          <div><small>Хүлээн авагч</small><b>{d.wishId ? `Хүсэлтэд бүртгэсэн хаягаар, ${d.city}` : `${[d.lastName, d.name].filter(Boolean).join(" ")}, ${d.city}`}</b></div>
           <div className="san-code"><small>Захиалгын код</small><b>{c.code}</b></div>
-          {paid && <div><small>Төлөв</small><b>{os ? os[0] : "Төлсөн"}{(c.order_status === "sent" || c.order_status === "failed") && c.ship_status ? ` · ${shipLabel(c.ship_status, c.ship_desc)}` : ""}</b></div>}
+          {paid && <div><small>Төлөв</small><b>{os ? os[0] : "Төлсөн"}{(c.order_status === "sent" || c.order_status === "failed") && c.ship_status ? `, ${shipLabel(c.ship_status, c.ship_desc)}` : ""}</b></div>}
           {paid && c.order_status === "sent" && (c.driver?.name || c.driver?.phone) && (
-            <div><small>Хүргэгч</small><b>{c.driver.name}{c.driver.phone ? <> · <a href={`tel:${c.driver.phone}`}>{c.driver.phone}</a></> : null}</b></div>
+            <div><small>Хүргэгч</small><b>{c.driver.name}{c.driver.phone ? <>, <a href={`tel:${c.driver.phone}`}>{c.driver.phone}</a></> : null}</b></div>
           )}
           {paid && c.staff_note && <div><small>Редакц</small><b>{c.staff_note}</b></div>}
         </div>

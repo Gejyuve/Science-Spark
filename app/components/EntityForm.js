@@ -79,7 +79,7 @@ function Board({ initial = [] }) {
       {picked.map((u) => (
         <div key={u.id} className="cf-member">
           <Av u={u} />
-          <div><b>{u.name}</b><small>{u.job || "Удирдах зөвлөлийн гишүүн"} · {u.keep ? (u.invited ? "Урилга хүлээгдэж байна" : "Зөвлөлийн гишүүн") : "Урилга илгээгдэнэ"}</small></div>
+          <div><b>{u.name}</b><small>{u.job || "Удирдах зөвлөлийн гишүүн"}, {u.keep ? (u.invited ? "Урилга хүлээгдэж байна" : "Зөвлөлийн гишүүн") : "Урилга илгээгдэнэ"}</small></div>
           <button type="button" className="cf-ghost" onClick={() => setPicked(picked.filter((p) => p.id !== u.id))}>Хасах</button>
         </div>
       ))}
@@ -161,7 +161,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
             <button type="button" onClick={dr.clear}>Ноорог устгах</button></p>
         )}
         {state?.error && <p className="error">{state.error}</p>}
-        {dr.savedAt && <small className="cf-saved">✓ Ноорог энэ төхөөрөмж дээр хадгалагдсан · {hhmm(dr.savedAt)}</small>}
+        {dr.savedAt && <small className="cf-saved">✓ Ноорог энэ төхөөрөмж дээр хадгалагдсан, {hhmm(dr.savedAt)}</small>}
       </section>
 
       <section className="pf-card">
@@ -169,7 +169,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
           <ImageInput name="cover" aspect={2.5} maxW={1920} variant="cover" adjust initial={e.cover_id || null} initialSrc={e.cover_src || null} initialPos={e.cover_pos || null}>
             <img src="/icons/camera18.svg" width={18} height={18} alt="" />
             <b>Ковер зураг нэмэх</b>
-            <small>Өргөн зураг · 1920×768 px (5:2) · JPG, PNG, WEBP</small>
+            <small>Өргөн зураг, 1920×768 px (5:2), JPG, PNG, WEBP</small>
           </ImageInput>
         </div>
         <div className="pf-photo">
@@ -274,7 +274,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
         {org && (
           <>
             <Label>Үйл ажиллагааны чиглэл</Label>
-            <div className="pf-input"><input name="field" maxLength={120} defaultValue={e.field || ""} placeholder="Жишээ: Физик · Сансар судлал" /></div>
+            <div className="pf-input"><input name="field" maxLength={120} defaultValue={e.field || ""} placeholder="Жишээ: Физик, Сансар судлал" /></div>
           </>
         )}
         <Label>Вэбсайт</Label>
@@ -301,7 +301,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
         <p className="pf-sub">{org ? "Таны хувь хүний профайлаас автоматаар татагдсан тул эндээс өөрчлөх боломжгүй. Та байгууллагын админ болно." : "Та клубийн удирдагч болж бүртгүүлнэ. Зөвхөн удирдагч админ эрхтэй."}</p>
         <div className="cf-member lead">
           <Av u={leader} size={40} />
-          <div><b>{leader.name} <em className="cf-you">{org ? "Админ" : "Удирдагч"}</em></b><small>{[leader.job, leader.email].filter(Boolean).join(" · ")}</small></div>
+          <div><b>{leader.name} <em className="cf-you">{org ? "Админ" : "Удирдагч"}</em></b><small>{[leader.job, leader.email].filter(Boolean).join(", ")}</small></div>
           <Link href="/profile/edit" className="cf-ghost">Профайл засах</Link>
         </div>
         {[["Овог, нэр", leader.full], ["Одоо хийж буй ажил", leader.job || "—"], ["Имэйл", leader.email]].map(([k, v]) => (

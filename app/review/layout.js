@@ -9,7 +9,7 @@ import AdminNav from "../admin/_c/AdminNav";
 import { visibleSections, homeFor } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Хяналт · Science Spark" };
+export const metadata = { title: "Хяналт | Science Spark" };
 
 // Figma: Хяналт · Нийтлэл хянагчийн боард (бараан цэстэй, админ боардтай ижил загвар)
 export default async function ReviewLayout({ children }) {
@@ -35,7 +35,7 @@ export default async function ReviewLayout({ children }) {
         { key: "words", label: "Шинэ үг зөвшөөрөх", icon: "a_content", href: "/review", exact: true, match: "^/review/word" },
       ];
   const chip = staff
-    ? (user.role === "superadmin" ? "СУПЕР АДМИН · РЕДАКЦ" : "АДМИН · РЕДАКЦ")
+    ? (user.role === "superadmin" ? "СУПЕР АДМИН, РЕДАКЦ" : "АДМИН, РЕДАКЦ")
     : `ТҮВШИН ${lv}`;
   return (
     <div className="adm">

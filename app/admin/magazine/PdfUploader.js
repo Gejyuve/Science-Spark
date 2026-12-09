@@ -93,7 +93,7 @@ export function PdfDrop({ file, has, busy, onFile }) {
 
 export function PdfProgress({ done, total }) {
   const pct = total ? Math.round((done / total) * 100) : 0;
-  return <div className="vd-bar"><i style={{ width: `${pct}%` }} /><span>{total ? `${done}/${total} хуудас · ${pct}%` : "PDF уншиж байна…"}</span></div>;
+  return <div className="vd-bar"><i style={{ width: `${pct}%` }} /><span>{total ? `${done}/${total} хуудас, ${pct}%` : "PDF уншиж байна…"}</span></div>;
 }
 
 export default function PdfUploader({ issueId, maxPages, has }) {

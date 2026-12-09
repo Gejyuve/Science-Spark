@@ -11,7 +11,7 @@ import EntityGate from "../../../components/EntityGate";
 import JoinForm from "./JoinForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клубт нэгдэх · Science Spark" };
+export const metadata = { title: "Клубт нэгдэх | Science Spark" };
 
 const SOC = { facebook: "s_fb", instagram: "s_ig", x: "s_x", linkedin: "s_li", youtube: "s_yt" };
 

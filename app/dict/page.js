@@ -9,7 +9,7 @@ import { TermCard } from "../components/Terms";
 import { followingSet } from "../components/Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Толь · Science Spark" };
+export const metadata = { title: "Толь | Science Spark" };
 
 const PAGE = 10;
 
@@ -89,7 +89,7 @@ export default async function DictPage({ searchParams }) {
         <div className="tl-stat">
           <small>Толь дахь нэр томьёо</small>
           <span className="tl-stat-n"><img src="/icons/dict.svg" width={26} height={26} alt="" />{stats.total.toLocaleString("en-US")}</span>
-          <small className="tl-stat-g">Энэ сард +{stats.month} · Хэлэлцэж буй {stats.discussing}</small>
+          <small className="tl-stat-g">Энэ сард +{stats.month}, Хэлэлцэж буй {stats.discussing}</small>
         </div>
         <i className="tl-star a" aria-hidden="true" /><i className="tl-star b" aria-hidden="true" /><i className="tl-star c" aria-hidden="true" /><i className="tl-star d" aria-hidden="true" />
       </section>
@@ -113,7 +113,7 @@ export default async function DictPage({ searchParams }) {
             <span className="tl-sq">{letter || <img src="/icons/search.svg" width={16} height={16} alt="" />}</span>
             <span>
               <b>{letter ? `«${letter}» үсгээр эхэлсэн нэр томьёо` : `"${term}" хайлтын үр дүн`}</b>
-              <small>{list.length} нэр томьёо · үсгийн дарааллаар</small>
+              <small>{list.length} нэр томьёо, үсгийн дарааллаар</small>
             </span>
           </div>
           {list.length === 0 && (
@@ -135,7 +135,7 @@ export default async function DictPage({ searchParams }) {
           <div className="tl-sechead">
             {disc ? (
               <>
-                <b className="tl-orange"><img src="/icons/f_clock.svg" width={15} height={15} alt="" />Хэлэлцэж буй үгс · саналаа өгч, сэтгэгдлээ үлдээнэ үү</b>
+                <b className="tl-orange"><img src="/icons/f_clock.svg" width={15} height={15} alt="" />Хэлэлцэж буй үгс, саналаа өгч, сэтгэгдлээ үлдээнэ үү</b>
                 <small>{rows.length} үг</small>
               </>
             ) : (

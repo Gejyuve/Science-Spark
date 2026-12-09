@@ -10,7 +10,7 @@ import { IssueMock } from "../../Bits";
 import OrderSection from "../../OrderSection";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Биет хувь захиалах · Сэтгүүл · Science Spark" };
+export const metadata = { title: "Биет хувь захиалах, Сэтгүүл | Science Spark" };
 
 // Захиалга маркетын бүтээгдэхүүний хуудсанд хийгдэнэ. Дугаар маркетад гараагүй үед л энд захиална.
 export default async function OrderPage({ params, searchParams }) {
@@ -31,7 +31,7 @@ export default async function OrderPage({ params, searchParams }) {
           <div className="mz-info">
             <Link href={`/magazine/${issue.id}`} className="mz-crumb">№{issue.number} дугаар</Link>
             <h1>Биет хувь захиалах</h1>
-            <p className="mz-meta">{issue.title} · нэг хувь {user ? <><s>{fmtMnt(issue.print_price)}</s> {fmtMnt(unit)}</> : fmtMnt(issue.print_price)} · UBCab Express хүргэлт</p>
+            <p className="mz-meta">{issue.title}, нэг хувь {user ? <><s>{fmtMnt(issue.print_price)}</s> {fmtMnt(unit)}</> : fmtMnt(issue.print_price)}, UBCab Express хүргэлт</p>
           </div>
         </section>
         <OrderSection user={user} issue={issue} error={sp.error} />

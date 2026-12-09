@@ -66,7 +66,7 @@ export default async function Content({ searchParams }) {
       <section className="adm-card flush">
         {rows.length === 0 ? <p className="adm-empty">Контент олдсонгүй.</p> : (
           <table className="adm-table">
-            <thead><tr><th>Агуулга</th><th>Төрөл</th><th>Зохиогч</th><th>Төлөв</th><th>Оч · Сэтг. · Үзэлт</th><th>Огноо</th><th></th></tr></thead>
+            <thead><tr><th>Агуулга</th><th>Төрөл</th><th>Зохиогч</th><th>Төлөв</th><th>Оч, Сэтг., Үзэлт</th><th>Огноо</th><th></th></tr></thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id}>
@@ -77,13 +77,13 @@ export default async function Content({ searchParams }) {
                   <td><Chip>{p.kind}</Chip></td>
                   <td>{who(p)}</td>
                   <td><Chip tone={STATUS_TONE[p.status]}>{STATUS_LABELS[p.status]}</Chip></td>
-                  <td>{p.sparks} · {p.comments} · {p.views || 0}</td>
+                  <td>{p.sparks}, {p.comments}, {p.views || 0}</td>
                   <td>{ago(p.created_at)}</td>
                   <td className="adm-right">
                     <span className="adm-acts">
                       <Link href={`/post/${p.id}`} className="adm-btn">Харах</Link>
                       {p.status === "pending" && (p.author_id === user.id
-                        ? <Chip tone="gray">Өөрийн · өөр админ</Chip>
+                        ? <Chip tone="gray">Өөрийн, өөр админ</Chip>
                         : <Link href={`/review/${p.id}`} className="adm-btn teal">Засах</Link>)}
                       {p.status === "published" && <Link href={`/post/${p.id}/edit`} className="adm-btn teal">Засах</Link>}
                       {p.status === "published" && p.kind === "Нийтлэл" && <Link href={`/admin/content/merge?a=${p.id}`} className="adm-btn">Нэгтгэх</Link>}

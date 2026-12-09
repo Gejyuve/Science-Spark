@@ -116,7 +116,7 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
           <span className="wr-ring"><img src="/icons/imgadd.svg" width={26} height={26} alt="" /></span>
           <b>Ковер зураг нэмэх</b>
           <span className="wr-pick"><img src="/icons/plus16.svg" width={16} height={16} alt="" />Зураг сонгох</span>
-          <small>JPG, PNG, WEBP · 1600×605 px (740:280 харьцаа)</small>
+          <small>JPG, PNG, WEBP, 1600×605 px (740:280 харьцаа)</small>
         </ImageInput>
         <div className="wr-coversrc">
           <label><span>Ковер зургийн эх сурвалж <i className="wr-star">*</i></span>
@@ -133,12 +133,12 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
         </div>
         <label className="wr-label">Үндсэн гарчиг <em>Заавал</em></label>
         <input className="wr-title" name="title" required maxLength={200} defaultValue={init.title} placeholder="Үндсэн гарчиг" />
-        <label className="wr-label">Дэд гарчиг <span className="wr-hint">заавал биш · 250 хүртэл</span></label>
+        <label className="wr-label">Дэд гарчиг <span className="wr-hint">заавал биш, 250 хүртэл</span></label>
         <textarea className="wr-sub" name="subtitle" maxLength={250} rows={2} defaultValue={init.subtitle} placeholder="Дэд гарчиг" />
         <label className="wr-label">Төрөл сонгох <em>Заавал</em></label>
         <div className="wr-select">
           <select name="kind" defaultValue={init.kind} aria-label="Төрөл">
-            {KINDS.map((k) => <option key={k} value={k} disabled={!kinds.includes(k)}>{k}{kinds.includes(k) ? "" : ` · Түвшин ${locked[k] || ""}-өөс`}</option>)}
+            {KINDS.map((k) => <option key={k} value={k} disabled={!kinds.includes(k)}>{k}{kinds.includes(k) ? "" : `, Түвшин ${locked[k] || ""}-өөс`}</option>)}
           </select>
           <img src="/icons/chevdown.svg" width={20} height={20} alt="" />
         </div>
@@ -174,7 +174,7 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
       <WritingRules articleLevel={locked.Нийтлэл} newsLevel={locked.Мэдээ} open={rulesOpen} onClose={closeRules} onAgree={agree} />
     </form>
     <aside className="wr-side right">
-      {savedAt && <p className="wo-saved">✓ Ноорог хадгалагдсан · {t(savedAt)}</p>}
+      {savedAt && <p className="wo-saved">✓ Ноорог хадгалагдсан, {t(savedAt)}</p>}
     </aside>
     </div>
   );

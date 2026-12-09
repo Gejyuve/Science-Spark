@@ -8,7 +8,7 @@ import Shell from "../components/Shell";
 import { NotifList } from "../components/Notif";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мэдэгдэл · Science Spark" };
+export const metadata = { title: "Мэдэгдэл | Science Spark" };
 
 const PAGE = 30;
 

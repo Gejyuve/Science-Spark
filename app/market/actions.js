@@ -122,7 +122,7 @@ export async function saveProduct(prev, f) {
       const was = [p.price, p.stock].join("/"), now = [r.price, r.stock].join("/");
       const onl = r.online !== null && r.online !== p.onlinePrice ? `, онлайн ${r.online.toLocaleString("en-US")}₮` : "";
       await notifyProduct({ to: "super", kind: "product_edit", actorId: user.id, productId: pid,
-        note: `${r.title}${was !== now ? ` · үнэ ${(r.price ?? 0).toLocaleString("en-US")}₮${r.stock != null ? `, үлдэгдэл ${r.stock}` : ""}` : ""}${onl}` });
+        note: `${r.title}${was !== now ? `, үнэ ${(r.price ?? 0).toLocaleString("en-US")}₮${r.stock != null ? `, үлдэгдэл ${r.stock}` : ""}` : ""}${onl}` });
     }
     revalidatePath("/market", "layout");
     if (submit) redirect(`/market/${pid}?ok=${encodeURIComponent("Маркетад нийтэллээ")}`);

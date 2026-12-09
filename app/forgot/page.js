@@ -2,7 +2,7 @@ import Link from "next/link";
 import { forgotPassword } from "../auth/actions";
 import AuthCard, { Field } from "../components/AuthCard";
 
-export const metadata = { title: "Нууц үг сэргээх · Science Spark" };
+export const metadata = { title: "Нууц үг сэргээх | Science Spark" };
 
 export default async function ForgotPage({ searchParams }) {
   const { error, sent } = await searchParams;

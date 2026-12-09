@@ -13,7 +13,7 @@ import { shipLabel } from "@/lib/ubcab";
 import { IssueMock, phoneFmt } from "../Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Миний захиалгууд · Science Spark" };
+export const metadata = { title: "Миний захиалгууд | Science Spark" };
 
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 
@@ -60,15 +60,15 @@ export default async function MyMagazine({ searchParams }) {
                     </span>
                     <span className="mz-ord-body">
                       <span className={"adm-pill " + (ORDER_STATUS[o.status]?.[1] || "")}>{ORDER_STATUS[o.status]?.[0] || o.status}</span>
-                      <b>{o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `#${o.number} ${o.title}`} · {o.qty} хувь · {fmtMnt(o.total)}</b>
-                      {o.gift_to && <small className="mz-ord-gift">🎁 Бэлэг · {o.gift_to}</small>}
-                      <small>Захиалга №{o.id} · {when(o.created_at)}</small>
-                      <small>{[o.last_name, o.name].filter(Boolean).join(" ")}, {phoneFmt(o.phone)}{o.phone2 ? `, ${phoneFmt(o.phone2)}` : ""} · {[o.city, o.district, o.khoroo, o.address].filter(Boolean).join(", ")}</small>
+                      <b>{o.issue_ids?.length > 1 ? `${o.issue_ids.length} дугаар багц` : `#${o.number} ${o.title}`}, {o.qty} хувь, {fmtMnt(o.total)}</b>
+                      {o.gift_to && <small className="mz-ord-gift">🎁 Бэлэг: {o.gift_to}</small>}
+                      <small>Захиалга №{o.id}, {when(o.created_at)}</small>
+                      <small>{[o.last_name, o.name].filter(Boolean).join(" ")}, {phoneFmt(o.phone)}{o.phone2 ? `, ${phoneFmt(o.phone2)}` : ""}, {[o.city, o.district, o.khoroo, o.address].filter(Boolean).join(", ")}</small>
                       {o.status === "preorder" && <small className="mz-ord-eta">📦 {PREORDER_NOTE}</small>}
                       {(o.status === "paid" || o.status === "sent") && <small className="mz-ord-eta">🚚 {ub ? "Улаанбаатарт" : "Орон нутагт"} {hrs} цагийн дотор хүргэгдэнэ</small>}
-                      {o.courier_ref ? <small className="mz-ord-track">Хүргэлтийн дугаар: <b>{o.courier_ref}</b>{o.ship_status ? ` · ${shipLabel(o.ship_status, o.ship_desc)}` : ""}</small>
+                      {o.courier_ref ? <small className="mz-ord-track">Хүргэлтийн дугаар: <b>{o.courier_ref}</b>{o.ship_status ? `, ${shipLabel(o.ship_status, o.ship_desc)}` : ""}</small>
                         : o.status === "paid" && <small className="mz-ord-track">Хүргэлтийн дугаар удахгүй гарна</small>}
-                      {o.status === "sent" && (o.driver?.name || o.driver?.phone) && <small>Хүргэгч: {o.driver.name}{o.driver.phone ? <> · <a href={`tel:${o.driver.phone}`}>{o.driver.phone}</a></> : null}</small>}
+                      {o.status === "sent" && (o.driver?.name || o.driver?.phone) && <small>Хүргэгч: {o.driver.name}{o.driver.phone ? <>, <a href={`tel:${o.driver.phone}`}>{o.driver.phone}</a></> : null}</small>}
                       {o.staff_note && <small className="mz-reply">Редакц: {o.staff_note}</small>}
                     </span>
                   </div>
@@ -85,7 +85,7 @@ export default async function MyMagazine({ searchParams }) {
               {issues.map((i) => (
                 <Link key={i.id} href={`/magazine/${i.id}#read`} className="mz-tile">
                   <IssueMock issue={i} />
-                  <b>№{i.number} · {i.title}</b>
+                  <b>№{i.number}, {i.title}</b>
                   <small>{i.last_page > 1 ? `${i.last_page}/${i.pages} хуудас уншсан` : "Уншиж эхлээгүй"}</small>
                 </Link>
               ))}

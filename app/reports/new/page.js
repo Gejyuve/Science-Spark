@@ -10,7 +10,7 @@ import TopNav from "../../components/TopNav";
 import { ClubAv } from "../../components/ClubBits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тайлан нэмэх · Science Spark" };
+export const metadata = { title: "Тайлан нэмэх | Science Spark" };
 
 export default async function NewReport({ searchParams }) {
   const user = await getUser();

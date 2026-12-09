@@ -12,7 +12,7 @@ import GiftForm from "./GiftForm";
 import GiftMap from "./GiftMap";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Сэтгүүл бэлэглэх · Science Spark" };
+export const metadata = { title: "Сэтгүүл бэлэглэх | Science Spark" };
 
 // Хүргэгдсэн газрууд: бэлэг бол газрын нэр (~100 м), энгийн захиалга бол зөвхөн дүүрэг/аймаг (~1 км, хувийн хаяг ил гаргахгүй)
 async function deliveredPoints() {
@@ -70,7 +70,7 @@ export default async function GiftPage({ searchParams }) {
         <section className="pf-card mg-gift-map" id="map">
           <div className="mg-gift-map-head">
             <b>Сэтгүүл хүрсэн газрууд</b>
-            <small>{points.length ? `${points.length} хүргэлт · ${gifts} бэлэг` : "Анхны бэлгийг та илгээгээрэй"}</small>
+            <small>{points.length ? `${points.length} хүргэлт, ${gifts} бэлэг` : "Анхны бэлгийг та илгээгээрэй"}</small>
           </div>
           <GiftMap points={points} issues={mapIssues} />
         </section>
@@ -85,7 +85,7 @@ export default async function GiftPage({ searchParams }) {
         ) : (
           <section className="mz-order-sec" id="order">
             {sp.error && <p className="adm-flash bad">{sp.error}</p>}
-            {wish && <p className="mg-wish-sel">🎁 «{wish.place}»-ийн хүсэлтэд бэлэглэж байна · <Link href="/market/gift#order" className="mc-link">Өөр газарт бэлэглэх</Link></p>}
+            {wish && <p className="mg-wish-sel">🎁 «{wish.place}»-ийн хүсэлтэд бэлэглэж байна, <Link href="/market/gift#order" className="mc-link">Өөр газарт бэлэглэх</Link></p>}
             <GiftForm
               issues={issues}
               bundle={bundle}

@@ -12,7 +12,7 @@ import { supportModalProps } from "@/lib/supportModal";
 import { merchantOpenFor } from "@/lib/merchant";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Миний хэтэвч · Science Spark" };
+export const metadata = { title: "Миний хэтэвч | Science Spark" };
 
 const W_STATUS = { pending: "Шалгаж байна", paid: "Шилжүүлсэн", rejected: "Буцаасан" };
 const day = (d) => new Date(d).toLocaleDateString("sv-SE");
@@ -55,7 +55,7 @@ export default async function Wallet({ searchParams }) {
           <Link href="/och" className="san-pool wl-level" title="Түвшин ба очны дүрэм">
             <small>Түвшин {lv.n}</small>
             <b>{lv.n ? <img src={`/icons/lv${lv.n}.svg`} width={30} height={30} alt="" /> : null}{lv.name}</b>
-            <small>✦ {Number(user.points || 0).toLocaleString("en-US")} оч{nx ? ` · ${nx.name} хүртэл ${(nx.min - user.points).toLocaleString("en-US")}` : ""}</small>
+            <small>✦ {Number(user.points || 0).toLocaleString("en-US")} оч{nx ? `, ${nx.name} хүртэл ${(nx.min - user.points).toLocaleString("en-US")}` : ""}</small>
           </Link>
           <div className="san-pool">
             <small>Үлдэгдэл</small>
@@ -99,7 +99,7 @@ export default async function Wallet({ searchParams }) {
           <div className="och-rules">
             {withdrawals.map((w, i) => (
               <div key={i} className="och-rule">
-                <span><b>{W_STATUS[w.status]}</b><small>{day(w.created_at)}{w.note ? ` · ${w.note}` : ""}</small></span>
+                <span><b>{W_STATUS[w.status]}</b><small>{day(w.created_at)}{w.note ? `, ${w.note}` : ""}</small></span>
                 <em>{fmtMnt(w.amount)}</em>
               </div>
             ))}
@@ -112,8 +112,8 @@ export default async function Wallet({ searchParams }) {
           {history.map((h, i) => (
             <div key={i} className="och-rule">
               <span>
-                <b>{KIND_LABEL[h.kind] || h.kind}{h.kind === "tip" ? ` · ${h.anonymous || !h.first_name ? "Нэрээ нууцалсан уншигч" : `${h.initial}.${h.first_name}`}` : ""}</b>
-                <small>{day(h.created_at)}{h.note ? ` · ${h.note}` : ""}</small>
+                <b>{KIND_LABEL[h.kind] || h.kind}{h.kind === "tip" ? `, ${h.anonymous || !h.first_name ? "Нэрээ нууцалсан уншигч" : `${h.initial}.${h.first_name}`}` : ""}</b>
+                <small>{day(h.created_at)}{h.note ? `, ${h.note}` : ""}</small>
               </span>
               <em className={h.delta < 0 ? "neg" : "pos"}>{h.delta > 0 ? "+" : "−"}{fmtMnt(Math.abs(h.delta))}</em>
             </div>
@@ -125,7 +125,7 @@ export default async function Wallet({ searchParams }) {
           {requests.length === 0 && <p className="och-hint">Та одоохондоо дэмжлэг өгөөгүй байна.</p>}
           {requests.map((r) => (
             <Link key={r.code} href={`/san/pay/${r.code}`} className="och-rule">
-              <span><b>{REQUEST_KIND[r.kind]}{r.months ? ` · ${r.months} сар` : ""}</b><small>{r.code} · {day(r.created_at)} · {REQUEST_STATUS[r.status]}</small></span>
+              <span><b>{REQUEST_KIND[r.kind]}{r.months ? `, ${r.months} сар` : ""}</b><small>{r.code}, {day(r.created_at)}, {REQUEST_STATUS[r.status]}</small></span>
               <em>{fmtMnt(r.amount)}</em>
             </Link>
           ))}

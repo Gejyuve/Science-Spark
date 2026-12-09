@@ -33,7 +33,7 @@ export function ClubPerson({ c, viewer, follows, size = 40, points, noPoints = f
           <span className="ss-stat">
             {!noPoints && <>
               <Link href="/och" className="ss-stat-och" title="Очны учир"><img src="/icons/spark.svg" width={16} height={16} alt="" /><span>{fmtK(points ?? c.points)}</span></Link>
-              <i>·</i>
+              
             </>}
             <span className={"ss-fol" + (followed ? " followed" : "")} title={followed ? "Та дагаж байна" : "Дагагч"}>
               <img src="/icons/followers.svg" width={13} height={13} alt="" /><span>{fmtK(c.followers)}</span>

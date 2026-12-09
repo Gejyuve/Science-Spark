@@ -23,9 +23,9 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   try {
     const p = await loadProduct(Number(id) || 0);
-    if (p?.status === "published") return { title: `${p.title} · Маркет · Science Spark` };
+    if (p?.status === "published") return { title: `${p.title}, Маркет | Science Spark` };
   } catch (e) {}
-  return { title: "Маркет · Science Spark" };
+  return { title: "Маркет | Science Spark" };
 }
 
 // Бүтээгдэхүүний хуудас: зураг, үнэ, борлуулагчийн мэдээлэл, UBCab хүргэлт
@@ -73,7 +73,7 @@ export default async function ProductPage({ params, searchParams }) {
       <div className="mk-page mk-view">
         {sp.ok && <p className="mc-flash ok">{sp.ok}</p>}
         {p.status !== "published" && (
-          <p className="mc-flash warn">Урьдчилж харах · {PRODUCT_STATUS[p.status]?.[0]}{owner ? <> · <Link href={`/market/${p.id}/edit`}>Засах</Link></> : null}</p>
+          <p className="mc-flash warn">Урьдчилж харах, {PRODUCT_STATUS[p.status]?.[0]}{owner ? <>, <Link href={`/market/${p.id}/edit`}>Засах</Link></> : null}</p>
         )}
         <div className="mk-top">
           {p.issues?.length ? <div className="mk-gal mock"><MagMock issues={p.issues} big /></div> : <Gallery srcs={p.images} title={p.title} label={p.kind === "membership" ? `${p.months || 12} сар` : null} />}
@@ -84,7 +84,7 @@ export default async function ProductPage({ params, searchParams }) {
               <b className="mk-price">{price ? fmtMnt(price) : "—"}</b>
               {off > 0 && <><s className="mk-was">{fmtMnt(full)}</s><span className="mk-off">−{off}% гишүүний хөнгөлөлт</span></>}
             </div>
-            <p className={"mk-stock" + (soldOut ? " out" : "")}>{pre ? "Дууссан · урьдчилсан захиалга авч байна" : soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
+            <p className={"mk-stock" + (soldOut ? " out" : "")}>{pre ? "Дууссан, урьдчилсан захиалга авч байна" : soldOut ? "Дууссан" : p.stockLeft === null ? "Үлдэгдэл хязгааргүй" : `${p.stockLeft} ${p.kind === "bundle" ? "багц" : "ширхэг"} үлдсэн`}</p>
             {pre && <p className="mk-pre">📦 {PREORDER_NOTE}</p>}
             {!canOrder && issue?.pages > 0 && <Link href={`/magazine/${issue.id}#read`} className="mc-btn mk-cta ghost mk-read">Онлайнаар унших</Link>}
             {!issue && !bundleIssue && <button className="mc-btn mk-cta" disabled>Захиалга удахгүй нээгдэнэ</button>}

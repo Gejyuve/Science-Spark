@@ -6,7 +6,7 @@ import Shell from "../../../components/Shell";
 import { Person, followingSet } from "../../../components/Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Дагагчид · Science Spark" };
+export const metadata = { title: "Дагагчид | Science Spark" };
 
 // Дагагчид, дагаж буй хүмүүсийн жагсаалт (хэн ч харна)
 export default async function Followers({ params, searchParams }) {

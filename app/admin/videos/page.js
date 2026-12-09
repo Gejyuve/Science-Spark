@@ -100,7 +100,7 @@ export default async function AdminVideos({ searchParams }) {
                       </span>
                     </td>
                     <td>{v.playlist || "—"}</td>
-                    <td>{!v.price && !v.price_mnt ? "Үнэгүй" : [v.price && `${v.price} оч`, v.price_mnt && `${v.price_mnt.toLocaleString("en-US")}₮`].filter(Boolean).join(" · ")}</td>
+                    <td>{!v.price && !v.price_mnt ? "Үнэгүй" : [v.price && `${v.price} оч`, v.price_mnt && `${v.price_mnt.toLocaleString("en-US")}₮`].filter(Boolean).join(", ")}</td>
                     <td>{v.page_views || 0} / {v.views}</td>
                     <td><Chip tone={STATE[v.status]?.[1]}>{STATE[v.status]?.[0] || v.status}</Chip>{v.featured && <Chip tone="warn">Онцлох</Chip>}</td>
                     <td className="adm-right">
@@ -170,12 +170,12 @@ function Overview({ s, top }) {
   return (
     <>
       <div className="adm-stats">
-        <Stat label="Нийтлэгдсэн видео" value={n(s.ready)} note={`${n(s.featured)} онцлох · ${n(s.archived)} архивт${s.processing ? ` · ${n(s.processing)} боловсруулж байна` : ""}`} />
-        <Stat label="Нээж орсон" value={n(s.page_views)} note={`${n(s.players)} хүн тоглуулсан · ${n(s.finished)} удаа дуустал үзсэн`} />
-        <Stat label="Сүүлийн 30 хоногт үзсэн" value={`${n(s.watchers30)} хүн`} note={`${n(s.likes)} оч · ${n(s.comments)} сэтгэгдэл`} />
-        <Stat label="Нээлт" value={n(s.unlocks)} note={`энэ сард ${n(s.unlocks_m)} · оч ${n(s.by_spark)} · төгрөг ${n(s.by_mnt)} · Дэмжигч ${n(s.by_support)}`} />
-        <Stat label="Төгрөгийн орлого" value={`${n(s.mnt)}₮`} note={`энэ сард ${n(s.mnt_m)}₮ · ${n(s.sparks)} оч зарцуулсан`} />
-        <Stat label="Cloudflare-д хадгалсан" value={hours(s.stored_sec)} note={`${n(storedMin)} мин · хадгалалт ≈ $${((Math.max(1, Math.ceil(storedMin / 1000)) * 5)).toFixed(0)}/сар`} />
+        <Stat label="Нийтлэгдсэн видео" value={n(s.ready)} note={`${n(s.featured)} онцлох, ${n(s.archived)} архивт${s.processing ? `, ${n(s.processing)} боловсруулж байна` : ""}`} />
+        <Stat label="Нээж орсон" value={n(s.page_views)} note={`${n(s.players)} хүн тоглуулсан, ${n(s.finished)} удаа дуустал үзсэн`} />
+        <Stat label="Сүүлийн 30 хоногт үзсэн" value={`${n(s.watchers30)} хүн`} note={`${n(s.likes)} оч, ${n(s.comments)} сэтгэгдэл`} />
+        <Stat label="Нээлт" value={n(s.unlocks)} note={`энэ сард ${n(s.unlocks_m)}, оч ${n(s.by_spark)}, төгрөг ${n(s.by_mnt)}, Дэмжигч ${n(s.by_support)}`} />
+        <Stat label="Төгрөгийн орлого" value={`${n(s.mnt)}₮`} note={`энэ сард ${n(s.mnt_m)}₮, ${n(s.sparks)} оч зарцуулсан`} />
+        <Stat label="Cloudflare-д хадгалсан" value={hours(s.stored_sec)} note={`${n(storedMin)} мин, хадгалалт ≈ $${((Math.max(1, Math.ceil(storedMin / 1000)) * 5)).toFixed(0)}/сар`} />
       </div>
       {top.length > 0 && (
         <section className="adm-card flush">

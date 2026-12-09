@@ -40,7 +40,7 @@ export default async function Bots({ searchParams }) {
                     </span>
                     {b.restricted_at && <Chip tone="bad">Хязгаарласан</Chip>}
                   </td>
-                  <td>{levelFor(b.points).n} · {levelFor(b.points).name}</td>
+                  <td>{levelFor(b.points).n}. {levelFor(b.points).name}</td>
                   <td>{b.points.toLocaleString("en-US")}</td>
                   <td>{b.followers}</td>
                   <td>{b.posts}</td>

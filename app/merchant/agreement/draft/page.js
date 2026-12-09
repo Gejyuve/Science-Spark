@@ -10,7 +10,7 @@ import AgreementDoc from "../AgreementDoc";
 import PrintButton from "../PrintButton";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мерчантын гэрээний төсөл · Science Spark" };
+export const metadata = { title: "Мерчантын гэрээний төсөл | Science Spark" };
 
 // Мерчантын гэрээний төсөл: бүртгэл, данс бүрдээгүй байсан ч гэрээний эхийг урьдчилж уншина.
 // Мерчантын мэдээлэл байвал түүгээр, байхгүй бол хоосон талтай харуулна. Баталгаажуулах боломжгүй, зөвхөн унших.

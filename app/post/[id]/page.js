@@ -53,7 +53,7 @@ export async function generateMetadata({ params }) {
   const description = shareDescription(p);
   const image = p.image_id ? { url: `/img/${p.image_id}` } : { url: `/og/${p.id}`, width: 1200, height: 630 };
   return {
-    title: `${title} · Science Spark`,
+    title: `${title} | Science Spark`,
     description,
     openGraph: { siteName: "Science Spark", title, description, type: "article", locale: "mn_MN", url: `/post/${p.id}`, images: [{ ...image, alt: title }] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
@@ -200,7 +200,7 @@ function AskerTools({ post, bounty, othersAnswered, wallet }) {
 
 // Figma 508:368 · Эвент · Дэлгэрэнгүй: дээд хэсэг (мэдээлэл + зураг) ба гарчиг
 function EventTop({ post, m }) {
-  const place = m.format === "Онлайн" ? "Онлайн" : [m.location, m.format && m.format !== "Танхим" ? m.format : null].filter(Boolean).join(" · ");
+  const place = m.format === "Онлайн" ? "Онлайн" : [m.location, m.format && m.format !== "Танхим" ? m.format : null].filter(Boolean).join(", ");
   const rows = [
     ["f_date", fmtEventRange(m)],
     place && ["f_pin", place],
@@ -531,7 +531,7 @@ export default async function PostPage({ params, searchParams }) {
         <article className="ar-card">
           <div className="ar-strip">
             {isTerm && post.status === "discussion" ? (
-              <span className="tl-strip orange"><img src="/icons/f_clock.svg" width={14} height={14} alt="" />Хэлэлцэж байна · {daysLeft(post.meta, post.created_at) ? `${daysLeft(post.meta, post.created_at)} хоног үлдсэн` : "хугацаа дууссан, зөвшөөрөгчийг хүлээж байна"}</span>
+              <span className="tl-strip orange"><img src="/icons/f_clock.svg" width={14} height={14} alt="" />Хэлэлцэж байна, {daysLeft(post.meta, post.created_at) ? `${daysLeft(post.meta, post.created_at)} хоног үлдсэн` : "хугацаа дууссан, зөвшөөрөгчийг хүлээж байна"}</span>
             ) : isTerm && published ? (
               <span className="tl-strip">✓ Батлагдсан {fmtDate(post.meta?.approved_at || post.reviewed_at || post.created_at)}</span>
             ) : (
@@ -589,7 +589,7 @@ export default async function PostPage({ params, searchParams }) {
                 <span className="rp-txt">
                   <small>✓ Биелүүлсэн даалгавар</small>
                   <b>{doneTask.title}</b>
-                  <em>{doneTask.club_name}{(doneTask.meta?.types || []).length ? ` · ${doneTask.meta.types.join(", ")}` : ""}{doneTask.meta?.reward ? ` · ${doneTask.meta.reward} оч` : ""}</em>
+                  <em>{doneTask.club_name}{(doneTask.meta?.types || []).length ? `, ${doneTask.meta.types.join(", ")}` : ""}{doneTask.meta?.reward ? `, ${doneTask.meta.reward} оч` : ""}</em>
                 </span>
                 <span className="rp-go">Даалгавар →</span>
               </Link>
@@ -680,7 +680,7 @@ export default async function PostPage({ params, searchParams }) {
 
             {(post.meta?.merge_notes || []).map((n, i) => (
               <aside key={i} className="ar-ednote">
-                <b>Редакцын тайлбар · {fmtDate(n.at)}-нд нэгтгэсэн</b>
+                <b>Редакцын тайлбар, {fmtDate(n.at)}-нд нэгтгэсэн</b>
                 <p>{n.text}</p>
               </aside>
             ))}
@@ -773,7 +773,7 @@ export default async function PostPage({ params, searchParams }) {
             {isTerm && (
               <div className="tl-dhead">
                 <h2>Хэлэлцүүлэг <em>{comments.length}</em>
-                  {published && <span className="tl-arch"><img className="ic" src="/icons/save18.svg" width={12} height={12} alt="" />Архив · Дэвшүүлсэн {fmtDate(post.created_at)}</span>}
+                  {published && <span className="tl-arch"><img className="ic" src="/icons/save18.svg" width={12} height={12} alt="" />Архив, Дэвшүүлсэн {fmtDate(post.created_at)}</span>}
                 </h2>
                 <small>Орчуулга, тайлбар, ижил утгатай үгийг хамтдаа сайжруулах орон зай.</small>
               </div>

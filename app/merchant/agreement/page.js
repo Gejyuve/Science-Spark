@@ -13,7 +13,7 @@ import PrintButton from "./PrintButton";
 import { Waiting } from "../../market/AgreementStep";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мерчантын гэрээ · Science Spark" };
+export const metadata = { title: "Мерчантын гэрээ | Science Spark" };
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 10).replaceAll("-", ".") : "—");
 
@@ -45,7 +45,7 @@ export default async function MerchantAgreementPage({ searchParams }) {
         <section className="pf-card mc-status ag-head">
           <div className="mc-status-top">
             <div>
-              <small><Link href="/merchant">Мерчант</Link>{a ? ` · ${a.number}` : ""}</small>
+              <small><Link href="/merchant">Мерчант</Link>{a ? `, ${a.number}` : ""}</small>
               <h1>Мерчантын гэрээ</h1>
             </div>
             {a && <span className={"mc-pill " + tone}>{label}</span>}
@@ -64,8 +64,8 @@ export default async function MerchantAgreementPage({ searchParams }) {
             <ul className="mc-hist">
               {list.map((r) => (
                 <li key={r.id}>
-                  <b>{r.id === a?.id ? r.number : <Link href={`/merchant/agreement?id=${r.id}`}>{r.number}</Link>} · хувилбар {r.version}</b>
-                  <small>{AGREEMENT_STATUS[r.status]?.[0]} · {when(r.platform_signed_at || r.merchant_signed_at || r.created_at)}</small>
+                  <b>{r.id === a?.id ? r.number : <Link href={`/merchant/agreement?id=${r.id}`}>{r.number}</Link>}, хувилбар {r.version}</b>
+                  <small>{AGREEMENT_STATUS[r.status]?.[0]}, {when(r.platform_signed_at || r.merchant_signed_at || r.created_at)}</small>
                 </li>
               ))}
             </ul>

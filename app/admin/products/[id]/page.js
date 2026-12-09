@@ -31,13 +31,13 @@ export default async function AdminProduct({ params, searchParams }) {
 
   return (
     <>
-      <Head user={user} title={p.title || "Нэргүй"} sub={`${p.type || "—"} · ${p.seller || "мерчант бүртгэлгүй"}`}
+      <Head user={user} title={p.title || "Нэргүй"} sub={`${p.type || "—"}, ${p.seller || "мерчант бүртгэлгүй"}`}
         tools={<><Link href="/admin/products" className="adm-btn">← Жагсаалт</Link><Link href={`/market/${p.id}`} className="adm-btn">Хуудсыг харах</Link></>} />
       <Flash ok={ok} error={error} />
 
       <section className="adm-card mca-top">
         <Chip tone={PRODUCT_STATUS[p.status]?.[1]}>{PRODUCT_STATUS[p.status]?.[0]}</Chip>
-        <small>Мерчант: {m ? <>{MERCHANT_STATUS[m.status]?.[0]} · гэрээ {m.agreement ? "хүчинтэй" : m.agreementOpen ? "платформ баталгаажуулаагүй" : "алга"}{sup ? <> · <Link href={`/admin/merchants/${m.id}`}>мерчант №{m.id}</Link></> : null}</> : "бүртгэлгүй"}</small>
+        <small>Мерчант: {m ? <>{MERCHANT_STATUS[m.status]?.[0]}, гэрээ {m.agreement ? "хүчинтэй" : m.agreementOpen ? "платформ баталгаажуулаагүй" : "алга"}{sup ? <>, <Link href={`/admin/merchants/${m.id}`}>мерчант №{m.id}</Link></> : null}</> : "бүртгэлгүй"}</small>
         {!sellable && p.status === "pending_review" && <p className="adm-muted">Нийтлэхийн өмнө супер админ мерчантыг баталж, гэрээг платформын нэрийн өмнөөс баталгаажуулна.</p>}
         {acts.length > 0 && (
           <form action={decideProduct} className="mca-acts">
@@ -66,7 +66,7 @@ export default async function AdminProduct({ params, searchParams }) {
               <Delivery tariff={s.ubcab || {}} weight={d.weight} />
               <dl className="mca-dl">
                 <div><dt>Жин</dt><dd>{d.weight ? `${d.weight} кг` : "—"}</dd></div>
-                <div><dt>Хайрцаг</dt><dd>{PARCEL_SIZES.find(([k]) => k === d.size)?.slice(1).join(" · ") || "—"}</dd></div>
+                <div><dt>Хайрцаг</dt><dd>{PARCEL_SIZES.find(([k]) => k === d.size)?.slice(1).join(", ") || "—"}</dd></div>
                 <div><dt>Илгээх газар</dt><dd>{d.from || "—"}</dd></div>
               </dl>
             </>

@@ -9,7 +9,7 @@ import Shell from "../../../../components/Shell";
 import SeatEditor from "./SeatEditor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Суудлын зураглал · Science Spark", robots: { index: false } };
+export const metadata = { title: "Суудлын зураглал | Science Spark", robots: { index: false } };
 
 // Суперадмин: танхимын ширээ, суудлын зураглал (зохион байгуулагчийн хүсэлтээр засна)
 export default async function SeatMapPage({ params, searchParams }) {
@@ -27,7 +27,7 @@ export default async function SeatMapPage({ params, searchParams }) {
     <Shell user={user} active="/events" header="nav">
       <div className="ss-card tk-man">
         <Link href={`/post/${ev.id}/tickets`} className="tk-back">← Тасалбар удирдах</Link>
-        <h1>Суудлын зураглал · {ev.title}</h1>
+        <h1>Суудлын зураглал: {ev.title}</h1>
         {sp.ok && <p className="tk-flash ok">{sp.ok}</p>}
         {sp.error && <p className="tk-flash bad">{sp.error}</p>}
         {!types.length ? (

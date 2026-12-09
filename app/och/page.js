@@ -13,14 +13,14 @@ import SupportModal from "../components/SupportModal";
 import Shell from "../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Очны учир · Science Spark" };
+export const metadata = { title: "Очны учир | Science Spark" };
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
 
 // Одоо ажиллаж буй дүрэм. Тохиргоогоор өөрчлөгдөх утгуудыг хүсэлт бүрт уншина.
 const active = () => [
-  ["Нийтлэл, мэдээндээ оч авах", "Нэг хүнээс 1 л удаа · дэмжигчийн оч ×" + PREMIUM_SPARK_WEIGHT, `+${SPARK_GET_WRITING}`],
-  ["Асуулт, бодрол, хариултдаа оч авах", "Нэг хүнээс 1 л удаа · дэмжигчийн оч ×" + PREMIUM_SPARK_WEIGHT, `+${SPARK_GET_OTHER}`],
+  ["Нийтлэл, мэдээндээ оч авах", "Нэг хүнээс 1 л удаа, дэмжигчийн оч ×" + PREMIUM_SPARK_WEIGHT, `+${SPARK_GET_WRITING}`],
+  ["Асуулт, бодрол, хариултдаа оч авах", "Нэг хүнээс 1 л удаа, дэмжигчийн оч ×" + PREMIUM_SPARK_WEIGHT, `+${SPARK_GET_OTHER}`],
   ["Нийтлэл редакцаар батлагдах", "Нийтлэгдэхэд 1 л удаа", `+${APPROVE_REWARD["Нийтлэл"]}`],
   ["Мэдээ редакцаар батлагдах", "Нийтлэгдэхэд 1 л удаа", `+${APPROVE_REWARD["Мэдээ"]}`],
   ["Асуултад хариулах", "Бусдын асуултад, нэг асуултад 1 л удаа", `+${ACT_REWARD.answer}`],
@@ -36,8 +36,8 @@ const active = () => [
 ];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 function LevelIcon({ l, size = 36 }) {
-  if (!l.n) return <span className="och-lv" style={{ "--c": l.color, width: size, height: size }}>·</span>;
-  return <img className="och-lvi" src={`/icons/lv${l.n}.svg`} width={size} height={size} alt={`Түвшин ${l.n} · ${l.name}`} style={{ "--c": l.color }} />;
+  if (!l.n) return <span className="och-lv" style={{ "--c": l.color, width: size, height: size }}>0</span>;
+  return <img className="och-lvi" src={`/icons/lv${l.n}.svg`} width={size} height={size} alt={`Түвшин ${l.n}, ${l.name}`} style={{ "--c": l.color }} />;
 }
 
 export default async function Och({ searchParams }) {
@@ -72,9 +72,9 @@ export default async function Och({ searchParams }) {
               <div className="och-me-main">
                 <LevelIcon l={lv} size={48} />
                 <div>
-                  <b>Түвшин {lv.n} · {lv.name} <i style={{ color: lv.color }}>· {lv.tagline}</i></b>
+                  <b>Түвшин {lv.n}, {lv.name} <i style={{ color: lv.color }}>{lv.tagline}</i></b>
                   <span className="och-bar"><span style={{ width: `${pct}%`, background: lv.color }} /></span>
-                  <small>{nx ? `${n(user.points)} / ${n(nx.min)} оч · ${nx.name} хүртэл ${n(nx.min - user.points)} оч дутуу` : `${n(user.points)} оч · хамгийн дээд түвшин`}</small>
+                  <small>{nx ? `${n(user.points)} / ${n(nx.min)} оч, ${nx.name} хүртэл ${n(nx.min - user.points)} оч дутуу` : `${n(user.points)} оч, хамгийн дээд түвшин`}</small>
                 </div>
               </div>
               <div className="och-wallet">
@@ -100,14 +100,14 @@ export default async function Och({ searchParams }) {
         ) : <p className="och-hint">Өдөрт түвшнээсээ хамаарч 5–20 оч өгнө. Дэмжигч +{PREMIUM_DAILY_BONUS}.</p>}
         <p className="och-note info">Сар бүр хамгийн их оч авсан 10 бичээч шагналын сангаас мөнгөн шагнал хүртэнэ. <Link href="/san">Шагналын сан, шилэн данс →</Link></p>
 
-        <h2>Түвшин · очоос хамаарна</h2>
-        <p className="och-hint">0 – {n(LEVELS[1].min - 1)} оч · Түвшин байхгүй (шинэ хэрэглэгч)</p>
+        <h2>Түвшин, очоос хамаарна</h2>
+        <p className="och-hint">0 – {n(LEVELS[1].min - 1)} оч, Түвшин байхгүй (шинэ хэрэглэгч)</p>
         <div className="och-levels">
           {LEVELS.filter((l) => l.n > 0).map((l) => (
             <div key={l.n} className={"och-lrow" + (l.perkLocked ? " dim" : "") + (lv && lv.n === l.n ? " me" : "")}>
               <span className="och-num">{l.n}</span>
               <LevelIcon l={l} />
-              <span className="och-lname"><b>{l.name}</b><small>{l.tagline} · өдөрт {l.daily} оч · шагнал ×{l.mult}</small></span>
+              <span className="och-lname"><b>{l.name}</b><small>{l.tagline}, өдөрт {l.daily} оч, шагнал ×{l.mult}</small></span>
               <span className="och-min">✦ {n(l.min)}+</span>
               <span className="och-perk">
                 {l.perkLocked ? <small>🔒 Эрх түгжээтэй</small> : <b>✓ {l.perk}</b>}
@@ -142,7 +142,7 @@ export default async function Och({ searchParams }) {
           {LIMIT_KEYS.map((k) => (
             <div key={k} className="och-rule">
               <span><b>{cap(LIMIT_LABEL[k])}</b><small>{user && !isStaff(user) ? `Өнөөдөр ${posted[k] ?? 0} / ${postLimit(user, k)}` : user ? "Редакцад хязгааргүй" : "Өдөрт"}</small></span>
-              <em>{prem ? <><img className="och-bolt" src="/icons/bolt.svg" width={11} height={11} alt="Дэмжигч" /> {DAILY_POST[k][1]}</> : <>{DAILY_POST[k][0]} · <img className="och-bolt" src="/icons/bolt.svg" width={11} height={11} alt="Дэмжигч" /> {DAILY_POST[k][1]}</>}</em>
+              <em>{prem ? <><img className="och-bolt" src="/icons/bolt.svg" width={11} height={11} alt="Дэмжигч" /> {DAILY_POST[k][1]}</> : <>{DAILY_POST[k][0]}, <img className="och-bolt" src="/icons/bolt.svg" width={11} height={11} alt="Дэмжигч" /> {DAILY_POST[k][1]}</>}</em>
             </div>
           ))}
         </div>

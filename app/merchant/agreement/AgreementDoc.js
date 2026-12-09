@@ -26,9 +26,9 @@ export default function AgreementDoc({ a }) {
   const biz = me.type === "business";
   return (
     <article className="tm-doc ag-doc ag-print">
-      {c.draft && <p className="ag-draft">DRAFT · Хуульч, нягтлан бодогч батлах хүртэл төсөл</p>}
+      {c.draft && <p className="ag-draft">DRAFT, Хуульч, нягтлан бодогч батлах хүртэл төсөл</p>}
       <h1>{c.title}</h1>
-      <p className="tm-meta">Гэрээний дугаар {c.number} · Хувилбар {c.version}</p>
+      <p className="tm-meta">Гэрээний дугаар {c.number}, Хувилбар {c.version}</p>
 
       <h2>Гэрээний талууд</h2>
       <p>Нэг талаас <b>{pl.name}</b> (цаашид «Платформ» гэх), нөгөө талаас <b>{me.name}</b> (цаашид «Мерчант» гэх) нар Монгол Улсын Иргэний хууль болон холбогдох хууль тогтоомжийг үндэслэн энэхүү гэрээг байгуулав.</p>
@@ -46,7 +46,7 @@ export default function AgreementDoc({ a }) {
           </tbody>
         </table>
         <table>
-          <caption>Мерчант · {MERCHANT_TYPES[me.type]}</caption>
+          <caption>Мерчант, {MERCHANT_TYPES[me.type]}</caption>
           <tbody>
             <Row k={biz ? "Нэр" : "Овог, нэр"} v={me.name} />
             <Row k="Регистр" v={me.register_no} />

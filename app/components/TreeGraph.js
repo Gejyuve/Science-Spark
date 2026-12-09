@@ -216,7 +216,7 @@ export default function TreeGraph({ tree, initialOpen = [""], focus = null, logg
               : <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>}
           </button>
         </div>
-        <p className="tg-hint">Тойрог дээр дарж задлах · нэр дээр дарж салбарын нийтлэлүүдийг үзэх · чирж хөдөлгөх</p>
+        <p className="tg-hint">Тойрог дээр дарж задлах, нэр дээр дарж салбарын нийтлэлүүдийг үзэх, чирж хөдөлгөх</p>
       </div>
     </section>
   );

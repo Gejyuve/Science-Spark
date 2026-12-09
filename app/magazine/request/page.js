@@ -10,7 +10,7 @@ import RequestForm from "./RequestForm";
 import { JOIN_SECTION } from "@/lib/magazine-join";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Нийтлэл, зар байршуулах · Сэтгүүл · Science Spark" };
+export const metadata = { title: "Нийтлэл, зар байршуулах, Сэтгүүл | Science Spark" };
 
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 
@@ -42,7 +42,7 @@ export default async function RequestPage({ searchParams }) {
               {mine.map((r) => (
                 <div key={r.id} className="ss-card mz-row">
                   <span className={"adm-pill " + (REQUEST_STATUS[r.status]?.[1] || "")}>{REQUEST_STATUS[r.status]?.[0] || r.status}</span>
-                  <b>{r.kind === "join" ? `${JOIN_SECTION[r.section]?.name || REQUEST_KIND.join}${r.rubric ? ` · ${r.rubric}` : ""}` : REQUEST_KIND[r.kind]}{r.size ? ` · ${r.size}` : ""}{r.number ? ` · №${r.number} дугаар` : ""}</b>
+                  <b>{r.kind === "join" ? `${JOIN_SECTION[r.section]?.name || REQUEST_KIND.join}${r.rubric ? `, ${r.rubric}` : ""}` : REQUEST_KIND[r.kind]}{r.size ? `, ${r.size}` : ""}{r.number ? `, №${r.number} дугаар` : ""}</b>
                   <small>{when(r.created_at)}</small>
                   {r.title && <p><b>{r.title}</b></p>}
                   <p>{r.message}</p>

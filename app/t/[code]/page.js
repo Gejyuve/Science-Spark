@@ -12,7 +12,7 @@ import { checkInForm } from "../../tickets/actions";
 import Shell from "../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тасалбар · Science Spark", robots: { index: false } };
+export const metadata = { title: "Тасалбар | Science Spark", robots: { index: false } };
 
 const time = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 
@@ -50,7 +50,7 @@ export default async function TicketPage({ params, searchParams }) {
         {sp.ok && <p className="tk-flash ok big">{sp.ok}</p>}
         {sp.error && <p className="tk-flash bad big">{sp.error}</p>}
         <Link href={`/post/${t.post_id}`} className="tk-ev">{t.title}</Link>
-        <p className="tk-when">{fmtEventRange(t.meta || {})}{t.meta?.location ? ` · ${t.meta.format === "Онлайн" ? "Онлайн" : t.meta.location}` : ""}</p>
+        <p className="tk-when">{fmtEventRange(t.meta || {})}{t.meta?.location ? `, ${t.meta.format === "Онлайн" ? "Онлайн" : t.meta.location}` : ""}</p>
         {qr ? (
           <div className="tk-bigqr"><img src={qr} width={260} height={260} alt="Тасалбарын QR код" /></div>
         ) : (

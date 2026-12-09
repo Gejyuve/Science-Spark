@@ -45,7 +45,7 @@ export default function Pickup({ points = [], className = "mc-btn ghost mk-cta" 
                       <b>{p.name}</b>
                       {p.address && <span>{p.address}</span>}
                       {(p.hours || p.phone) && (
-                        <small>{p.hours}{p.hours && p.phone ? " · " : ""}{p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a>}</small>
+                        <small>{p.hours}{p.hours && p.phone ? ", " : ""}{p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a>}</small>
                       )}
                       {href && <a href={href} target="_blank" rel="noopener" className="mk-pick-map" onClick={(e) => e.stopPropagation()}>Google Maps-д нээх</a>}
                     </li>

@@ -7,7 +7,7 @@ import EntityForm from "../../components/EntityForm";
 import EntityGate, { leaderInfo } from "../../components/EntityGate";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Байгууллага бүртгүүлэх · Science Spark" };
+export const metadata = { title: "Байгууллага бүртгүүлэх | Science Spark" };
 
 // Figma 349:528 «Байгууллагаар бүртгүүлэх»
 export default async function NewOrg() {

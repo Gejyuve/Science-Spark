@@ -9,7 +9,7 @@ import { Avatar } from "../../../components/Bits";
 import WishForm from "./WishForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Сэтгүүл бэлгэнд авах хүсэлт · Science Spark" };
+export const metadata = { title: "Сэтгүүл бэлгэнд авах хүсэлт | Science Spark" };
 
 // Сургууль, номын сан, клуб зэрэг газар сэтгүүл бэлгэнд авах хүсэлтээ бүртгэнэ (бүртгэлтэй гишүүн)
 export default async function WishPage({ searchParams }) {

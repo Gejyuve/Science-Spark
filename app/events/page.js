@@ -9,7 +9,7 @@ import { followingSet } from "../components/Bits";
 import Cover, { TONE } from "../components/EventCover";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Эвент · Science Spark" };
+export const metadata = { title: "Эвент | Science Spark" };
 
 const MONTHS_AHEAD = 7;
 
@@ -117,7 +117,7 @@ export default async function Events({ searchParams }) {
                   return (
                     <Link key={L} href={`/post/${e.id}`} style={{ "--h": e.hue }}
                       className={"ev-chip" + (head ? " head" : " cont") + (tail ? " tail" : " more")}
-                      title={`${e.title} · ${fmtEventRange(e.meta)}`}>
+                      title={`${e.title}, ${fmtEventRange(e.meta)}`}>
                       {head ? e.title : "\u00a0"}
                     </Link>
                   );
