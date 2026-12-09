@@ -4,7 +4,8 @@ import { notify, notifyStaff } from "@/lib/notify";
 import { WORLD_DAILY, WORLD_MAX_WORDS, WORLD_BAD_CHARS } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
-import { storeImageOptions } from "@/lib/world-image";
+import { storeImageOptions, storeInfographic } from "@/lib/world-image";
+import { cleanInfographic } from "@/lib/infographic";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,10 @@ export async function GET(req) {
 // «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-300 үг), category, sources[] (эх мэдээний холбоостой),
 //   images: [{ url? (https зураг), page? (url-гүй бол энэ хуудасны og:image), source (зохиогч, лиценз) }] 1-3 ширхэг }
 //   (хуучин хэлбэр image: {...} ч болно). Эхний амжилттай татагдсан нь ковер, бүгд редакторт санал болгоно.
-// Хянуулж буй мэдээний зургийн саналыг солих: { post_id, images: [...] }
+//   infographic (заавал биш): { type: "steps" (3-5 алхам) | "stats" (2-4 тоо), title, items: [{ value?, label }], note? }
+//   сайтын өнгөөр зурагдаж, зургийн саналуудын сүүлд нэмэгдэнэ.
+// Хянуулж буй мэдээний зургийн саналыг солих: { post_id, images: [...], infographic? }
+// Хянуулж буй мэдээнд инфографик нэмэх/солих: { post_id, infographic }
 // Хянуулж буй мэдээг устгах: { post_id, delete: true }
 export async function POST(req) {
   if (!authorized(req)) return fail("unauthorized", 401);
@@ -113,8 +117,17 @@ async function worldPost(d) {
   if (dup) return fail(`Энэ мэдээг аль хэдийн илгээсэн байна (#${dup.id})`, 409);
   const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM posts WHERE club_id = ${org.id} AND meta->>'world' = 'true' AND created_at > now() - interval '24 hours'`;
   if (n >= WORLD_DAILY) return fail(`Нэг байгууллагаас өдөрт ${WORLD_DAILY}-өөс илүү мэдээ илгээхгүй`, 429);
-  // Мэдээ бүр зурагтай: 1-3 санал, эхнийх нь ковер. Эх сурвалж (зохиогч, лиценз) нь ковер зургийн эх сурвалж болно
+  if (d.infographic != null) {
+    const bad = cleanInfographic(d.infographic).error;
+    if (bad) return fail(bad);
+  }
+  // Мэдээ бүр зурагтай: 1-3 санал, эхнийх нь ковер. Эх сурвалж (зохиогч, лиценз) нь ковер зургийн эх сурвалж болно.
+  // Инфографик (заавал биш) нь сүүлийн санал болж нэмэгдэнэ.
   const { options, error } = await storeImageOptions(org.author_id, imageList(d));
+  if (d.infographic != null) {
+    const ig = await storeInfographic(org.author_id, d.infographic);
+    if (ig.option) options.push(ig.option);
+  }
   if (!options.length) return fail(error, 422);
   const got = options[0];
   const meta = { sources, cover: { source: got.source, url: got.url }, image_options: options, via: "bot_api", world: true };
@@ -129,15 +142,28 @@ async function worldPost(d) {
 
 const imageList = (d) => (Array.isArray(d.images) ? d.images : d.image ? [d.image] : []);
 
-// Хянуулж буй «Дэлхий хаана» мэдээ: зургийн саналыг солих эсвэл устгах (редакц нийтлэхээс өмнө)
+// Хянуулж буй «Дэлхий хаана» мэдээ: зургийн саналыг солих, инфографик нэмэх эсвэл устгах (редакц нийтлэхээс өмнө)
 async function worldImage(d) {
-  const [p] = await sql`SELECT id, author_id FROM posts WHERE id = ${Number(d.post_id) || 0} AND meta->>'world' = 'true' AND status IN ('pending', 'rejected')`;
+  const [p] = await sql`SELECT id, author_id, image_id, meta FROM posts WHERE id = ${Number(d.post_id) || 0} AND meta->>'world' = 'true' AND status IN ('pending', 'rejected', 'ready')`;
   if (!p) return fail("Хянуулж буй «Дэлхий хаана» мэдээ олдсонгүй", 404);
+  if (d.infographic != null && !imageList(d).length) {
+    // Зөвхөн инфографик: одоогийн зургийн саналуудыг хэвээр үлдээж, хуучин инфографикийг шинээр солино. Ковер өөрчлөгдөхгүй.
+    const ig = await storeInfographic(p.author_id, d.infographic);
+    if (ig.error) return fail(ig.error);
+    const opts = (Array.isArray(p.meta?.image_options) ? p.meta.image_options : []).filter((o) => !o.info || o.id === p.image_id);
+    opts.push(ig.option);
+    await sql`UPDATE posts SET meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('image_options', ${JSON.stringify(opts)}::jsonb) WHERE id = ${p.id}`;
+    return Response.json({ id: p.id, infographic_id: ig.option.id, options: opts.length }, { headers: { "Cache-Control": "no-store" } });
+  }
   if (d.delete === true) {
     await sql`UPDATE posts SET status = 'removed', reviewed_at = now() WHERE id = ${p.id}`;
     return Response.json({ id: p.id, removed: true }, { headers: { "Cache-Control": "no-store" } });
   }
   const { options, error } = await storeImageOptions(p.author_id, imageList(d));
+  if (d.infographic != null) {
+    const ig = await storeInfographic(p.author_id, d.infographic);
+    if (ig.option) options.push(ig.option);
+  }
   if (!options.length) return fail(error, 422);
   await sql`UPDATE posts SET image_id = ${options[0].id},
             meta = COALESCE(meta, '{}'::jsonb) || jsonb_build_object('cover', ${JSON.stringify({ source: options[0].source, url: options[0].url })}::jsonb,

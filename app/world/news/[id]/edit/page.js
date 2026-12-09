@@ -25,10 +25,10 @@ export default async function WorldNewsEdit({ params, searchParams }) {
   if (!post || !isWorldPost(post) || post.status === "removed") notFound();
   const open = post.status !== "published";
   const opts = Array.isArray(post.meta?.image_options) ? post.meta.image_options : [];
-  // Ботын санал болгосон 3 зураг: аль нэгийг ковер болгоно
-  const picks = opts.length > 1 && (
+  // Ботын санал болгосон зургууд (3 зураг + инфографик): аль нэгийг ковер болгоно
+  const picks = opts.some((o) => o.id !== post.image_id) && (
     <section className="wr-card">
-      <div className="wr-sec-head"><div><h2>Санал болгосон зургууд</h2><p>Аль нэгийг нь сонговол ковер болно. Өөр зураг оруулах бол дээрх ковер хэсгээс солино.</p></div></div>
+      <div className="wr-sec-head"><div><h2>Санал болгосон зургууд</h2><p>Аль нэгийг нь сонговол ковер болно. Инфографикийг ковер болгох эсвэл татаж аваад агуулга дотор оруулж болно. Өөр зураг оруулах бол дээрх ковер хэсгээс солино.</p></div></div>
       <div className="wn-picks">
         {opts.map((o) => (
           <div key={o.id} className={"wn-pick" + (o.id === post.image_id ? " on" : "")}>
@@ -37,6 +37,7 @@ export default async function WorldNewsEdit({ params, searchParams }) {
             {o.id === post.image_id
               ? <span className="wn-pick-on">Ковер</span>
               : <button type="submit" name="pick" value={o.id} className="wr-cancel" formNoValidate>Ковер болгох</button>}
+            {o.info && <a href={`/img/${o.id}`} download={`infographic-${post.id}.webp`} className="wn-dl">Татах</a>}
           </div>
         ))}
       </div>
