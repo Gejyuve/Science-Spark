@@ -12,6 +12,7 @@ import { validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
 import { recordRevision } from "@/lib/revisions";
 import { notifyClubFollowers } from "@/lib/notify";
+import { fromUbInput } from "@/lib/world-shared";
 
 const COOKIE_OPTS = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: true };
 
@@ -70,7 +71,8 @@ export async function createWorldOrg(fd) {
   redirect(`/org/${c.id}/edit`);
 }
 
-// «Дэлхий хаана» мэдээ хянах (редакц): засвар хадгалах, нийтлэх (decision=approve), буцаах (decision=reject).
+// «Дэлхий хаана» мэдээ хянах (редакц): засвар хадгалах, хянаж дуусгах (decision=ready -> «Бэлэн»),
+// бэлэн мэдээг цаг товлох (schedule), товлолт цуцлах (unschedule), одоо нийтлэх (approve), буцаах (reject).
 // «Хадгалах» төлөвийг өөрчлөхгүй; нийтлэгдсэн мэдээний засвар түүхэнд үлдэнэ.
 export async function saveWorldNews(formData) {
   const acting = await getUser();
@@ -95,6 +97,21 @@ export async function saveWorldNews(formData) {
   }
   const decision = String(formData.get("decision") || "");
   const note = String(formData.get("note") || "").trim().slice(0, 1000) || null;
+  let when = null;
+  if (decision === "schedule") {
+    // Улаанбаатарын цагаар; хамгийн багадаа 2 минутын дараа, 60 хоногоос хэтрэхгүй
+    when = fromUbInput(formData.get("publish_at"));
+    if (!when) fail("Нийтлэх огноо, цагаа сонгоно уу");
+    if (when.getTime() < Date.now() + 60000) fail("Нийтлэх цаг одооноос хойш байна");
+    if (when.getTime() > Date.now() + 60 * 86400000) fail("60 хоногоос хол цаг товлох боломжгүй");
+    if (p.status !== "ready") fail("Эхлээд мэдээгээ хянаж «Бэлэн» болгоно уу");
+  }
+  if (decision === "unschedule") {
+    await sql`UPDATE posts SET meta = meta - 'publish_at' WHERE id = ${p.id} AND status = 'ready'`;
+    await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээний товлолт цуцалсан", targetType: "post", targetId: p.id, targetLabel: p.title });
+    revalidatePath("/admin/bots");
+    redirect("/admin/bots?wn=ready&ok=" + encodeURIComponent("Товлолт цуцлагдлаа") + "#news");
+  }
   if (decision === "delete") {
     // Устгах: сайтаас хасна (status removed). Бүрмөсөн устгах нь Контент хэсгээс супер админд
     await sql`UPDATE posts SET status = 'removed', reviewer_id = ${me.id}, reviewed_at = now() WHERE id = ${p.id} AND status <> 'removed'`;
@@ -109,7 +126,8 @@ export async function saveWorldNews(formData) {
   if (decision === "reject") {
     // Буцаах: засварыг хадгалахгүй, зөвхөн шалтгаантайгаар буцаана
     if (!note) fail("Буцаахдаа шалтгаанаа бичнэ үү");
-    const d = await sql`UPDATE posts SET status = 'rejected', reviewer_id = ${me.id}, reviewed_at = now(), review_note = ${note} WHERE id = ${p.id} AND status = 'pending' RETURNING id`;
+    const d = await sql`UPDATE posts SET status = 'rejected', reviewer_id = ${me.id}, reviewed_at = now(), review_note = ${note}, meta = meta - 'publish_at'
+                        WHERE id = ${p.id} AND status IN ('pending', 'ready') RETURNING id`;
     if (d.length) await audit({ actorId: me.id, category: "content", action: `Мэдээ буцаасан («Дэлхий хаана», ${note})`, targetType: "post", targetId: p.id, targetLabel: p.title });
     revalidatePath("/admin/bots");
     revalidatePath("/review", "layout");
@@ -137,16 +155,30 @@ export async function saveWorldNews(formData) {
   }
   await sql`UPDATE posts SET title = ${title}, subtitle = ${subtitle}, body = ${body}, category = ${category}, image_id = ${imageId},
             meta = COALESCE(meta, '{}'::jsonb) || ${JSON.stringify(meta)}::jsonb WHERE id = ${p.id}`;
-  let ok = "Мэдээ хадгалагдлаа";
-  if (decision === "approve" && p.status !== "published") {
-    // Нийтлэх: бичээч нь техникийн (супер админ) тул оч, мэдэгдэл өгөхгүй; байгууллагын дагагчдад мэдэгдэнэ
-    const d = await sql`UPDATE posts SET status = 'published', reviewer_id = ${me.id}, reviewed_at = now(), review_note = ${note}, created_at = now()
+  let ok = "Мэдээ хадгалагдлаа", tab = p.status === "ready" ? "ready" : "";
+  if (decision === "ready" && ["pending", "rejected"].includes(p.status)) {
+    // Хянаж дууссан: «Бэлэн» хэсэг рүү шилжинэ, тэндээс нийтлэх цагийг товлоно
+    const d = await sql`UPDATE posts SET status = 'ready', reviewer_id = ${me.id}, reviewed_at = now(), review_note = ${note}
                         WHERE id = ${p.id} AND status IN ('pending', 'rejected') RETURNING id`;
+    if (d.length) await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээг хянаж бэлэн болгосон", targetType: "post", targetId: p.id, targetLabel: title });
+    ok = "Хянаж дууслаа. Мэдээ «Бэлэн» хэсэгт орлоо";
+    tab = "";
+  } else if (decision === "schedule") {
+    await sql`UPDATE posts SET meta = meta || jsonb_build_object('publish_at', ${when.toISOString()}::text) WHERE id = ${p.id} AND status = 'ready'`;
+    await audit({ actorId: me.id, category: "content", action: `«Дэлхий хаана» мэдээ нийтлэх цаг товлосон (${when.toISOString()})`, targetType: "post", targetId: p.id, targetLabel: title });
+    ok = "Нийтлэх цаг товлогдлоо";
+    tab = "ready";
+  } else if (decision === "approve" && p.status !== "published") {
+    // Одоо нийтлэх: бичээч нь техникийн (супер админ) тул оч өгөхгүй; байгууллагын дагагчдад мэдэгдэнэ
+    const d = await sql`UPDATE posts SET status = 'published', reviewer_id = COALESCE(reviewer_id, ${me.id}), reviewed_at = COALESCE(reviewed_at, now()),
+                        review_note = COALESCE(${note}, review_note), created_at = now(), meta = meta - 'publish_at'
+                        WHERE id = ${p.id} AND status IN ('pending', 'rejected', 'ready') RETURNING id`;
     if (d.length) {
-      await audit({ actorId: me.id, category: "content", action: "Мэдээ зөвшөөрсөн («Дэлхий хаана»)", targetType: "post", targetId: p.id, targetLabel: title });
+      await audit({ actorId: me.id, category: "content", action: "Мэдээ нийтэлсэн («Дэлхий хаана»)", targetType: "post", targetId: p.id, targetLabel: title });
       if (p.club_id) await notifyClubFollowers({ clubId: p.club_id, kind: "world_post", postId: p.id });
     }
     ok = "Нийтлэгдлээ";
+    tab = "ready";
   } else {
     await audit({ actorId: me.id, category: "content", action: "«Дэлхий хаана» мэдээ засварласан", targetType: "post", targetId: p.id, targetLabel: title });
   }
@@ -155,5 +187,5 @@ export async function saveWorldNews(formData) {
   revalidatePath("/world");
   revalidatePath("/");
   revalidatePath("/review", "layout");
-  redirect("/admin/bots?ok=" + encodeURIComponent(ok) + "#news");
+  redirect(`/admin/bots?${tab ? `wn=${tab}&` : ""}ok=` + encodeURIComponent(ok) + "#news");
 }

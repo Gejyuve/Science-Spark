@@ -3,19 +3,21 @@ import { requireSection } from "@/lib/admin";
 import { listBots } from "@/lib/bots";
 import { levelFor } from "@/lib/levels";
 import { fmtDate, relTime } from "@/lib/format";
-import Head, { Chip, Flash, who } from "../_c/Head";
+import Head, { Chip, Flash, who, Tabs } from "../_c/Head";
 import { Avatar } from "../../components/Bits";
 import { createBot, switchBot, createWorldOrg } from "./actions";
-import { listWorldOrgs, listWorldNews, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
+import { listWorldOrgs, listWorldNews, worldNewsCounts, publishDueWorld, ubWhen, WORLD_TAG, UNOFFICIAL, WORLD_DAILY } from "@/lib/world";
 import { ClubAv } from "../../components/ClubBits";
 
 // Бот хаягууд: редакцын админ жагсаалтыг харна; бот үүсгэх, ботоор ажиллах нь зөвхөн супер админд. Ботоор ажиллахдаа сайтад тэр хүн болж нийтэлнэ, оч цуглуулна.
 export default async function Bots({ searchParams }) {
   const user = await requireSection("bots");
   const sup = user.role === "superadmin";
-  const { ok, error } = await searchParams;
-  // Зөвхөн хянуулж буй мэдээ. Нийтлэгдсэн нь Контент хэсэг, архив руу явна.
-  const [bots, world, news] = await Promise.all([listBots(), listWorldOrgs(), listWorldNews({ status: "pending" })]);
+  const { ok, error, wn } = await searchParams;
+  // Хоёр шүүлтүүр: ботын бэлдсэн хянагдаагүй мэдээ, хянагдсан «Бэлэн» мэдээ (цаг товлоно). Нийтлэгдсэн нь Контент хэсэг, архив руу явна.
+  const tab = wn === "ready" ? "ready" : "pending";
+  await publishDueWorld({ force: true });
+  const [bots, world, news, counts] = await Promise.all([listBots(), listWorldOrgs(), listWorldNews({ status: tab }), worldNewsCounts()]);
   return (
     <>
       <Head user={user} title="Ботууд" sub="Имэйлгүй, супер админ удирддаг хувь хүний хаягууд. Сайтад энгийн хэрэглэгч шиг харагдана." />
@@ -113,8 +115,9 @@ export default async function Bots({ searchParams }) {
       </section>
       {/* «Дэлхий хаана» мэдээ: зураг + гарчиг бүхий карт. Мэдээ бүр нэг зурагтай; зураггүй бол энд нэмнэ */}
       <h2 className="adm-h2 ww-h" id="news">{WORLD_TAG} мэдээ</h2>
+      <Tabs tabs={[["", "Хянагдаагүй", counts.pending], ["ready", "Бэлэн", counts.ready]]} cur={tab === "ready" ? "ready" : ""} href={(k) => (k ? `/admin/bots?wn=${k}#news` : "/admin/bots#news")} />
       {news.length === 0 ? (
-        <section className="adm-card"><p className="adm-empty">Хянуулах мэдээ алга.</p></section>
+        <section className="adm-card"><p className="adm-empty">{tab === "ready" ? "Бэлэн мэдээ алга. Хянаж дууссан мэдээ энд орж ирнэ." : "Хянуулах мэдээ алга."}</p></section>
       ) : (
         <div className="wn-grid">
           {news.map((n) => {
@@ -123,12 +126,14 @@ export default async function Bots({ searchParams }) {
                 <Link href={`/world/news/${n.id}/edit`} className="wn-img">
                   {n.image_id ? <img src={`/img/${n.image_id}`} alt="" loading="lazy" /> : <span className="wn-noimg">Зураггүй</span>}
                 </Link>
-                <Link href={`/world/news/${n.id}/edit`} className="adm-btn teal wn-go">Хянах</Link>
+                <Link href={`/world/news/${n.id}/edit`} className="adm-btn teal wn-go">{tab === "ready" ? (n.publish_at ? "Засах" : "Товлох") : "Хянах"}</Link>
                 <div className="wn-body">
                   <Link href={`/world/news/${n.id}/edit`} className="wn-title">{n.title}</Link>
                   <span className="wn-foot">
                     <span className="wn-org"><ClubAv c={{ id: n.org_id, name: n.org_name, logo: n.org_logo }} size={22} /><b>{n.org_name}</b></span>
-                    <time>{relTime(n.created_at).text}</time>
+                    {tab === "ready"
+                      ? <time className={n.publish_at ? "wn-at" : "wn-at none"}>{n.publish_at ? ubWhen(n.publish_at) : "Товлоогүй"}</time>
+                      : <time>{relTime(n.created_at).text}</time>}
                   </span>
                 </div>
               </article>
