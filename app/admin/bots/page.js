@@ -132,7 +132,6 @@ export default async function Bots({ searchParams }) {
         <div className="wn-grid">
           {news.map((n) => {
             const [label, tone] = STATUS[n.status] || [n.status, ""];
-            const href = n.status === "pending" ? `/review/${n.id}` : `/post/${n.id}`;
             return (
               <form key={n.id} action={setWorldImage} className={"adm-card wn-card" + (n.image_id ? "" : " noimg")}>
                 <input type="hidden" name="post_id" value={n.id} />
@@ -142,8 +141,13 @@ export default async function Bots({ searchParams }) {
                   <small>Мэдээ бүр нэг зурагтай байна</small>
                 </ImageInput>
                 <div className="wn-body">
-                  <span className="wn-meta"><b>{n.org_name}</b>, <Chip tone={tone}>{label}</Chip>, {fmtDate(n.created_at)}</span>
-                  <Link href={href} className="wn-title">{n.title}</Link>
+                  <span className="wn-meta"><b>{n.org_name}</b><Chip tone={tone}>{label}</Chip><span>{fmtDate(n.created_at)}</span></span>
+                  <Link href={`/post/${n.id}`} className="wn-title">{n.title}</Link>
+                  <span className="wn-acts">
+                    <Link href={`/post/${n.id}`} className="adm-btn">Унших</Link>
+                    <Link href={`/world/news/${n.id}/edit`} className="adm-btn">Засах</Link>
+                    {n.status === "pending" && <Link href={`/review/${n.id}`} className="adm-btn teal">Хянах</Link>}
+                  </span>
                   <span className="wn-src">
                     <input name="cover_source" required maxLength={150} defaultValue={n.cover?.source || ""} placeholder="Зургийн эх сурвалж (NASA г.м)" />
                     <button className="adm-btn teal">Хадгалах</button>
