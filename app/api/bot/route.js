@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 import { sql, ensureSchema } from "@/lib/db";
-import { notify, notifyStaff } from "@/lib/notify";
 import { WORLD_DAILY, WORLD_QUEUE, WORLD_MAX_WORDS, WORLD_BAD_CHARS } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
@@ -102,8 +101,7 @@ export async function POST(req) {
     INSERT INTO posts (author_id, kind, title, subtitle, body, status, category, meta)
     VALUES (${bot.id}, 'Нийтлэл', ${title}, ${subtitle}, ${body}, 'pending', ${category}, ${JSON.stringify(meta)}::jsonb)
     RETURNING id`;
-  // Ботыг үүсгэсэн супер админд мэдэгдэнэ (дарахад нийтлэл рүү очно). Админууд бот гэдгийг мэдэхгүй.
-  await notify({ userId: bot.bot_by, kind: "bot_post", actorId: bot.id, postId: p.id });
+  // Автомат тул мэдэгдэл явуулахгүй: редакц хянах дарааллаас (Админ > Контент) хардаг.
   return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -158,8 +156,7 @@ async function worldPost(d) {
     INSERT INTO posts (author_id, kind, title, subtitle, body, status, image_id, category, club_id, meta)
     VALUES (${org.author_id}, 'Мэдээ', ${title}, ${subtitle}, ${body}, 'pending', ${got.id}, ${category}, ${org.id}, ${JSON.stringify(meta)}::jsonb)
     RETURNING id`;
-  // Редакцын бүх гишүүнд: дарахад хянах хуудас нээгдэнэ
-  await notifyStaff({ kind: "world_new", clubId: org.id, postId: p.id });
+  // Автомат тул редакцад мэдэгдэл явуулахгүй: хянах дарааллаас (Админ > Контент) хардаг.
   return Response.json({ id: p.id, url: `/post/${p.id}` }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
