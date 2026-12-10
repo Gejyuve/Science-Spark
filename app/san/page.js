@@ -3,12 +3,13 @@ import { sql, ensureSchema } from "@/lib/db";
 import { getUser, isPremium } from "@/lib/auth";
 import { levelFor } from "@/lib/levels";
 import { monthBoard, splitPrizes, currentPeriod, prevPeriod, periodLabel, periodEnd, TOP_N, STAR_SHARE, PAIR_CAP, GIVER_MIN_DAYS } from "@/lib/spark";
-import { poolBalance, periodSummary, fmtMnt, KIND_LABEL, ACCOUNT_LABEL, POOL_SHARE, WITHDRAW_MIN, INCOME_TAX } from "@/lib/money";
+import { poolBalance, periodSummary, fmtMnt, KIND_LABEL, POOL_SHARE, WITHDRAW_MIN, INCOME_TAX } from "@/lib/money";
 import Shell from "../components/Shell";
 import { Avatar } from "../components/Bits";
 import Countdown from "../components/Countdown";
 import SupportModal from "../components/SupportModal";
 import { supportModalProps } from "@/lib/supportModal";
+import { fmtDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Шагналын сан | Science Spark" };
@@ -40,11 +41,10 @@ export default async function San({ searchParams }) {
           WHERE r.status = 'confirmed' AND r.kind IN ('pool', 'tip') AND NOT r.anonymous
           GROUP BY u.id ORDER BY total DESC LIMIT 10`,
       periodSummary(12),
-      sql`SELECT m.account, m.kind, m.delta, m.period, m.anonymous, m.note, m.created_at, u.initial, u.first_name
+      // Зөвхөн шагналын сан руу орсон орлого (Дэмжигчийн 30%, хандив); сэтгүүл, хэтэвч зэрэг бусад гүйлгээ харагдахгүй
+      sql`SELECT m.kind, m.delta, m.anonymous, m.created_at, u.initial, u.first_name
           FROM money_ledger m LEFT JOIN users u ON u.id = m.user_id
-          WHERE (m.account <> 'out' OR m.kind IN ('fee', 'tax_withheld'))
-            -- Асуултын шагнал түгжих, буцаах нь хэрэглэгчийн дотоод хөдөлгөөн тул нийтэд харуулахгүй
-            AND m.account <> 'escrow' AND m.kind NOT IN ('bounty_lock', 'bounty_refund', 'topup')
+          WHERE m.account = 'pool' AND m.delta > 0
           ORDER BY m.id DESC LIMIT 30`,
       sql`SELECT (SELECT COUNT(*) FROM users WHERE premium_until > now())::int AS supporters,
                  (SELECT COUNT(DISTINCT user_id) FROM payment_requests WHERE status = 'confirmed')::int AS donors`,
@@ -198,9 +198,9 @@ export default async function San({ searchParams }) {
             <div key={i} className="och-rule">
               <span>
                 <b>{KIND_LABEL[m.kind] || m.kind}</b>
-                <small>{ACCOUNT_LABEL[m.account]}, {m.period}{m.first_name && ["donation", "tip", "prize", "withdrawal"].includes(m.kind) ? `, ${who(m)}` : ""}{m.note && m.account === "out" ? `, ${m.note}` : ""}</small>
+                <small>{fmtDateTime(m.created_at)}{m.first_name && m.kind === "donation" ? `, ${who(m)}` : ""}</small>
               </span>
-              <em className={m.account === "out" || m.delta < 0 ? "neg" : ""}>{m.account === "out" ? "−" : m.delta > 0 ? "+" : "−"}{fmtMnt(Math.abs(m.delta))}</em>
+              <em>+{fmtMnt(m.delta)}</em>
             </div>
           ))}
         </div>
