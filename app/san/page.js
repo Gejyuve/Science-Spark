@@ -3,7 +3,7 @@ import { sql, ensureSchema } from "@/lib/db";
 import { getUser, isPremium } from "@/lib/auth";
 import { levelFor } from "@/lib/levels";
 import { monthBoard, splitPrizes, currentPeriod, prevPeriod, periodLabel, periodEnd, TOP_N, STAR_SHARE, PAIR_CAP, GIVER_MIN_DAYS } from "@/lib/spark";
-import { poolBalance, periodSummary, fmtMnt, KIND_LABEL, POOL_SHARE, WITHDRAW_MIN, INCOME_TAX } from "@/lib/money";
+import { poolBalance, fmtMnt, KIND_LABEL, WITHDRAW_MIN, INCOME_TAX } from "@/lib/money";
 import Shell from "../components/Shell";
 import { Avatar } from "../components/Bits";
 import Countdown from "../components/Countdown";
@@ -27,11 +27,11 @@ export default async function San({ searchParams }) {
   const period = currentPeriod();
   // Жагсаалт: анхдагч нь энэ сарын шилдэг 10 (шагналын байр), сонголтоор бүх цаг үеийн хөдөлмөрийн оч
   const allTime = sp.b === "all";
-  let user = null, pool = 0, board = [], last = [], donors = [], summary = [], recent = [], stats = { supporters: 0, donors: 0 }, ever = [];
+  let user = null, pool = 0, board = [], last = [], donors = [], recent = [], stats = { supporters: 0, donors: 0 }, ever = [];
   try {
     user = await getUser();
     await ensureSchema();
-    [pool, board, last, donors, summary, recent, [stats]] = await Promise.all([
+    [pool, board, last, donors, recent, [stats]] = await Promise.all([
       poolBalance(),
       monthBoard(period, 40),
       sql`SELECT z.*, u.initial, u.first_name, u.avatar_id AS avatar FROM prizes z JOIN users u ON u.id = z.user_id
@@ -40,7 +40,6 @@ export default async function San({ searchParams }) {
           FROM payment_requests r JOIN users u ON u.id = r.user_id
           WHERE r.status = 'confirmed' AND r.kind IN ('pool', 'tip') AND NOT r.anonymous
           GROUP BY u.id ORDER BY total DESC LIMIT 10`,
-      periodSummary(12),
       // Зөвхөн шагналын сан руу орсон орлого (Дэмжигчийн 30%, хандив); сэтгүүл, хэтэвч зэрэг бусад гүйлгээ харагдахгүй
       sql`SELECT m.kind, m.delta, m.anonymous, m.created_at, u.initial, u.first_name
           FROM money_ledger m LEFT JOIN users u ON u.id = m.user_id
@@ -171,27 +170,7 @@ export default async function San({ searchParams }) {
           </div>
         )}
 
-        <h2 id="glass">Шилэн данс, сар бүрээр</h2>
-        <div className="san-table-wrap">
-          <table className="san-table">
-            <thead>
-              <tr><th>Сар</th><th>Дэмжигчид</th><th>Шимтгэл</th><th>Санд {pct(POOL_SHARE)}</th><th>Санд хандив</th><th>Шагнал</th><th>Бичээчид хандив</th><th>Сервер</th><th>Редакц</th><th>Татвар</th><th>Бусад</th><th>Сайтын үлдэгдэл</th></tr>
-            </thead>
-            <tbody>
-              {summary.length === 0 && <tr><td colSpan={12} className="ss-empty">Одоохондоо гүйлгээ алга.</td></tr>}
-              {summary.map((r) => (
-                <tr key={r.period}>
-                  <td>{r.period}</td><td>{fmtMnt(r.premium_net)}</td><td>{fmtMnt(r.fees)}</td><td>{fmtMnt(r.pool_share)}</td>
-                  <td>{fmtMnt(r.donations)}</td><td>{fmtMnt(r.prizes)}</td><td>{fmtMnt(r.tips)}</td><td>{fmtMnt(r.server)}</td>
-                  <td>{fmtMnt(r.editorial)}</td><td>{fmtMnt(r.tax)}</td><td>{fmtMnt(r.other)}</td>
-                  <td className={Number(r.platform_net) < 0 ? "neg" : "pos"}>{fmtMnt(r.platform_net)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <h2>Сүүлийн гүйлгээ</h2>
+        <h2 id="glass">Сүүлийн гүйлгээ</h2>
         <div className="och-rules">
           {recent.length === 0 && <p className="och-hint">Одоохондоо гүйлгээ алга.</p>}
           {recent.map((m, i) => (
