@@ -1622,7 +1622,7 @@ a.ss-kind:hover { text-decoration: underline; }
 /* Зарлалын карт, дэлгэрэнгүй (Figma 496:368, 523:368) */
 .anc .evc-facts { justify-content: space-between; gap: 18px; }
 .evc-url, .evd-url { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; position: relative; z-index: 2; }
-.anc .evc-meta > span:first-child:empty { visibility: hidden; }
+.anc .evc-meta:has(> span:only-child:empty) { display: none; }
 .cp-dtf.half { grid-column: auto; }
 /* Figma 754:2821 · Spark · 24 цаг */
 .ss-topbar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px; border-radius: 12px; background: #e6f7f5; border: 1px solid #c9eeea; color: #00796f; font-size: 14px; font-weight: 600; }

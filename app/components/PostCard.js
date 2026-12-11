@@ -137,16 +137,10 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
         <div className="ss-card-top">
           <span className="evc-crumb"><Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link>{m.type && <><span>{m.type}</span></>}</span>
-          {isEv ? (
-            <span className="evc-right">
-              <span className="ss-date tip" data-tip={`Энэ контентыг ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={14} height={14} alt="" />{p.views || 0}</span>
-              <When d={p.created_at} />
-            </span>
-          ) : <When d={p.created_at} />}
+          <When d={p.created_at} />
         </div>
         {!isEv && <div className="evc-meta">
           <span>{place && <><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</>}</span>
-          <span className="tip" data-tip={`Энэ контентыг ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={16} height={16} alt="" />{p.views || 0}</span>
         </div>}
         <div className="evc-grid">
           <div className="evc-main">
@@ -179,7 +173,6 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
             {p.suggested && <span className="vc-sug">Танд санал болгож байна</span>}
           </span>
           <span className="vc-top">
-            <span className="ss-date tip" data-tip={`Энэ видеог ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={14} height={14} alt="" />{(p.views || 0).toLocaleString("en-US")}</span>
             <When d={p.created_at} />
           </span>
         </div>
