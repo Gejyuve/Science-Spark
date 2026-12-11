@@ -581,7 +581,7 @@ export default async function PostPage({ params, searchParams }) {
           {post.image_id && rich && (
             <figure className="ar-coverfig">
               <img className="ar-cover" src={`/img/${post.image_id}`} alt="" />
-              {chipTop && catChips.length > 0 && <div className="ar-overchips">{catChips}</div>}
+              {chipTop && catChips.length > 0 && <div className="ar-overchips">{catChips.flatMap((c, i) => i ? [<span key={"s" + i} className="ar-oversep" aria-hidden="true">›</span>, c] : [c])}</div>}
               {cover?.source && (
                 <figcaption>Зураг: {cover.url ? <a href={cover.url} target="_blank" rel="noopener noreferrer nofollow">{cover.source}</a> : cover.source}</figcaption>
               )}

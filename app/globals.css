@@ -2118,6 +2118,8 @@ button.wr-insert { font: inherit; cursor: pointer; background: none; width: 100%
 .ar-overchips { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .ar-overchips .ar-chip.cat { pointer-events: auto; background: rgba(0, 0, 0, .55); color: #fff; backdrop-filter: blur(4px); }
 .ar-overchips .ar-chip.cat:hover { background: rgba(0, 0, 0, .75); color: #fff; }
+.ar-overchips { align-items: center; }
+.ar-oversep { color: #fff; font-size: 20px; line-height: 1; font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
 /* Хамгийн нарийн (сүүлийн) ангилал: тунгалаг цагаан дээр хар бичиг */
 .ar-overchips .ar-chip.cat:last-child { background: rgba(255, 255, 255, .8); color: #0f1b22; }
 .ar-overchips .ar-chip.cat:last-child:hover { background: rgba(255, 255, 255, .95); color: #0f1b22; }
