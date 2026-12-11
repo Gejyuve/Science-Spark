@@ -1573,7 +1573,7 @@ a.ss-kind:hover { text-decoration: underline; }
 .evc-place { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 14px; color: var(--muted); }
 .evc-place .ic { opacity: .7; flex: none; }
 .evc .ss-card-top { position: relative; z-index: 3; }
-.evc:not(.anc) .evc-facts { gap: 8px; padding: 0; border-radius: 0; background: none; font-size: 14px; color: var(--muted); }
+.evc:not(.anc) .evc-facts { gap: 13px; padding: 0; border-radius: 0; background: none; font-size: 14px; color: var(--muted); }
 .evc:not(.anc) .evc-facts span { gap: 6px; }
 .evc:not(.anc) .evc-facts .ic { width: 16px; height: 16px; opacity: .7; flex: none; }
 .evc-text { margin: 0; font-size: 15px; line-height: 1.65; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
