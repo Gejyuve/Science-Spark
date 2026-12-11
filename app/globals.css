@@ -246,6 +246,8 @@ details.mod summary { cursor: pointer; }
 .ss-side .theme-toggle { margin-left: 32px; border: 0; background: var(--surface-3); }
 
 .ss-main { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+/* Картын урсгалтай хуудас (Фейсбүүк шиг): гол багана 720px-ээс өргөсөхгүй, цонх сунахад хоёр талын зай л томорно */
+.ss-shell:has(article.pc) > .ss-main { width: 100%; max-width: 720px; justify-self: center; }
 .ss-header {
   position: sticky; top: 10px; z-index: 5; background: var(--surface); border: 1px solid var(--border);
   border-radius: 28px; box-shadow: 0 8px 14px rgba(51, 89, 102, 0.12); padding: 6px 23px 0;
