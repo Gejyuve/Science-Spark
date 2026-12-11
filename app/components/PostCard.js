@@ -120,7 +120,9 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   if (p.kind === "Эвент" || p.kind === "Зарлал") {
     const isEv = p.kind === "Эвент";
     const link = m.link || m.source;
+    const place = isEv ? (m.format === "Онлайн" ? "Онлайн" : m.location || m.format) : m.location;
     const ev = (isEv ? [
+      place && ["f_pin", place],
       ["f_date", fmtEventRange(m)],
       validLocal(m.starts_at) && ["f_clock", `Үргэлжлэх хугацаа: ${validLocal(m.ends_at) ? spanText(m.starts_at, m.ends_at) : m.duration || "-"}`],
       m.price && ["f_ticket", m.price],
@@ -130,7 +132,6 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
       m.contact && ["f_phone", m.contact],
       link && ["f_link", <a key="l" href={link} target="_blank" rel="noopener noreferrer nofollow" className="evc-url">{link.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>],
     ]).filter(Boolean);
-    const place = isEv ? (m.format === "Онлайн" ? "Онлайн" : m.location || m.format) : m.location;
     return (
       <article className={"ss-card pc evc" + (isEv ? "" : " anc")}>
         <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
@@ -150,8 +151,6 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <div className="evc-grid">
           <div className="evc-main">
             <Link href={`/post/${p.id}`} className="evc-title">{p.title}</Link>
-            {isEv && place && <span className="evc-place"><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</span>}
-            {isEv && <div className="evc-by">{person}</div>}
             {!isEv && <p className="evc-text">{p.body.length > 220 ? p.body.slice(0, 220) + "…" : p.body}</p>}
             <div className="evc-facts">
               {ev.map(([ic, v]) => <span key={ic}><img className="ic" src={`/icons/${ic}.svg`} width={18} height={18} alt="" />{v}</span>)}
