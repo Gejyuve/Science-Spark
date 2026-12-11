@@ -13,6 +13,16 @@ import { toggleSave, sparkPost } from "../posts/actions";
 import { fmtDuration } from "@/lib/video-format";
 import { isWorldPost, WORLD_TAG, WORLD_HREF } from "@/lib/world-shared";
 
+// Зураг хүрээндээ бүтнээрээ багтана (тайрахгүй), хоосон хэсгийг ижил зургийн бүдгэрүүлсэн хувилбар дүүргэнэ
+function FitImg({ src }) {
+  return (
+    <>
+      <img className="fit-bg" src={src} alt="" aria-hidden="true" loading="lazy" />
+      <img className="fit-img" src={src} alt="" loading="lazy" />
+    </>
+  );
+}
+
 // Нүүрний урсгал дахь нийтлэлийн карт (Figma: Нүүр · Асуулт/Нийтлэл карт)
 export default function PostCard({ p, viewer, following, clubFollows }) {
   const isQuestion = p.kind === "Асуулт";
@@ -135,7 +145,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
             </div>
           </div>
           <Link href={`/post/${p.id}`} className="evc-cover" aria-hidden="true" tabIndex={-1}>
-            {p.image_id ? <img src={`/img/${p.image_id}`} alt="" loading="lazy" /> : <EventCover type={m.type || (isEv ? null : "Зарлал")} starts={isEv ? m.starts_at : null} />}
+            {p.image_id ? <FitImg src={`/img/${p.image_id}`} /> : <EventCover type={m.type || (isEv ? null : "Зарлал")} starts={isEv ? m.starts_at : null} />}
           </Link>
         </div>
         {actions}
@@ -194,9 +204,9 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
       <Link href={`/post/${p.id}`} className="ss-card-body">
         {!isShort && <h2>{p.title}</h2>}
         <p>{excerpt}</p>
-        {p.image_id && (
-          <img className={"ss-cardimg" + (["Эвент", "Зарлал"].includes(p.kind) ? " sq" : "")} src={`/img/${p.image_id}`} alt="" loading="lazy" />
-        )}
+        {p.image_id && (["Нийтлэл", "Мэдээ"].includes(p.kind) || world
+          ? <img className="ss-cardimg" src={`/img/${p.image_id}`} alt="" loading="lazy" />
+          : <span className="ss-cardimg fit"><FitImg src={`/img/${p.image_id}`} /></span>)}
         {facts.filter(Boolean).length > 0 && (
           <span className="ss-facts">
             {facts.filter(Boolean).map(([ic, v]) => (
