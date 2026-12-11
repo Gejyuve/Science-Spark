@@ -2387,8 +2387,9 @@ button.wr-insert { font: inherit; cursor: pointer; background: none; width: 100%
 :root[data-theme="dark"] .ss-sideslot .ar-toc a.on::before { background: #5fd3c6; }
 .ar-toc-m { display: none; }
 @media (max-width: 760px) {
-  .ss-sideslot { display: none; }
-  .ss-side.has-side > .ss-nav { display: flex; }
+  .ss-sideslot { flex: none; overflow: visible; margin: 0; padding: 14px 14px 14px 10px; border-radius: 22px; background: var(--surface); }
+  .ss-sideslot .ar-toc a { font-size: 15px; padding: 6px 0; }
+  .ss-sideslot .ar-toc .l3 a { font-size: 14px; }
   .ar-toc-m { display: block; position: static; margin-bottom: 14px; }
 }
 .ar-body [id^="sec-"] { scroll-margin-top: 24px; }

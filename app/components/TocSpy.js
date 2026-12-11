@@ -23,11 +23,14 @@ export default function TocSpy({ selector = ".ss-sideslot .ar-toc" }) {
         box.scrollTo({ top: Math.max(0, a.offsetTop - 40) });
       }
     };
+    // Утасны гулсдаг цэснээс гарчиг сонгоход цэсийг хаана
+    const close = (e) => { if (e.target.closest("a")) delete document.documentElement.dataset.drawer; };
+    box.addEventListener("click", close);
     let raf = 0;
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(pick); };
     pick();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+    return () => { box.removeEventListener("click", close); window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
   }, [selector]);
   return null;
 }
