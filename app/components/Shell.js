@@ -49,11 +49,11 @@ async function StaffAction({ user }) {
   );
 }
 
-function Sidebar({ user, active }) {
+function Sidebar({ user, active, side }) {
   // Идэвхгүй («Тун удахгүй») хуудсууд зөвхөн супер админд харагдана
   const soon = isSuperAdmin(user);
   return (
-    <aside className="ss-side">
+    <aside className={"ss-side" + (side ? " has-side" : "")}>
       <div className="ss-dhead"><Link href="/" className="ss-dlogo"><img src="/icons/logo.svg" width={40} height={40} alt="Science Spark" /></Link><span className="ss-grow" /><ThemeToggle /><DrawerClose /></div>
       <Link href="/" className="ss-brand" aria-label="Science Spark, Нүүр">
         <img className="ss-brand-logo light" src="/icons/lockup-light.png" width={600} height={110} alt="Science Spark" />
@@ -64,6 +64,8 @@ function Sidebar({ user, active }) {
         {I("search", 18)}
         <input name="q" placeholder="Хайх" aria-label="Хайх" />
       </form>
+      {/* Нийтлэл, мэдээний хуудас: цэсийн оронд гарчгийн жагсаалт (утасны хүрээнд цэс хэвээрээ) */}
+      {side && <div className="ss-sideslot">{side}</div>}
       <nav className="ss-nav">
         {NAV.filter((n) => (n.href && (!n.superOnly || ({ video: VIDEO_PUBLIC, magazine: MAGAZINE_PUBLIC, market: MERCHANT_OPEN })[n.superOnly])) || soon).map((n) =>
           n.href ? (
@@ -265,7 +267,7 @@ async function RightRail({ user, acting }) {
   );
 }
 
-export default async function Shell({ user, active, children, header = true, compose, composeError }) {
+export default async function Shell({ user, active, children, header = true, compose, composeError, side }) {
   if (needsName(user)) redirect("/profile/edit");
   // Цаг нь болсон товлосон «Дэлхий хаана» мэдээг нийтлэнэ (минутад нэг удаа, хариуг саатуулахгүй)
   after(() => publishDueWorld());
@@ -284,7 +286,7 @@ export default async function Shell({ user, active, children, header = true, com
   const acting = await actingAs(user);
   return (
     <div className="ss-shell">
-      <Sidebar user={user} active={active} />
+      <Sidebar user={user} active={active} side={side} />
       <main className="ss-main">
         {header === true ? (
           <Header user={user} compose={compose} composeError={composeError} active={active} acting={acting} />

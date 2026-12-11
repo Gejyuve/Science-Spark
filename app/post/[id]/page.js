@@ -38,6 +38,7 @@ import { VIDEO_KIND } from "@/lib/video-shared";
 import VideoGate from "../../video/VideoGate";
 import PostCard from "../../components/PostCard";
 import TicketBox from "./TicketBox";
+import TocSpy from "../../components/TocSpy";
 import { isWorldPost, WORLD_TAG, WORLD_HREF, UNOFFICIAL, PREPARED_BY } from "@/lib/world-shared";
 
 export const dynamic = "force-dynamic";
@@ -526,9 +527,18 @@ export default async function PostPage({ params, searchParams }) {
   const myClub = isTask && published && user ? await leaderClub(user.id) : null;
   const myReported = myClub ? taskReports.some((x) => x.club_id === myClub.id) || (await sql`SELECT 1 FROM posts WHERE task_id = ${post.id} AND club_id = ${myClub.id} AND kind = ${REPORT_KIND} AND status = 'pending'`).length > 0 : false;
   const reward = isTask ? Number(post.meta?.reward) || 0 : 0;
+  // Нийтлэл, мэдээ: гарчгийн жагсаалт зүүн цэсэнд гарч, үндсэн текст бүх өргөнөө эзэлнэ
+  const tocTitle = isTask ? "Энэ даалгаварт" : isReport ? "Энэ тайланд" : "Энэ нийтлэлд";
+  const sideToc = rich && heads.length >= 2 && ["Нийтлэл", "Мэдээ"].includes(post.kind);
+  const tocNav = (cls) => (
+    <nav className={cls} aria-label="Нийтлэлийн бүтэц">
+      <b>{tocTitle}</b>
+      <ol>{heads.map((x) => <li key={x.id} className={`l${x.level}`}><a href={`#${x.id}`}>{x.text}</a></li>)}</ol>
+    </nav>
+  );
 
   return (
-    <Shell user={user} header={false}>
+    <Shell user={user} header={false} side={sideToc ? <>{tocNav("ar-toc")}<TocSpy /></> : null}>
       <div className="ar-col">
         <article className="ar-card">
           <div className="ar-strip">
@@ -656,13 +666,8 @@ export default async function PostPage({ params, searchParams }) {
               </>
             ) : (
               rich ? (
-                <div className={"ar-tocwrap" + (heads.length >= 2 ? " has" : "")}>
-                  {heads.length >= 2 && (
-                    <nav className="ar-toc" aria-label="Нийтлэлийн бүтэц">
-                      <b>{isTask ? "Энэ даалгаварт" : isReport ? "Энэ тайланд" : "Энэ нийтлэлд"}</b>
-                      <ol>{heads.map((x) => <li key={x.id} className={`l${x.level}`}><a href={`#${x.id}`}>{x.text}</a></li>)}</ol>
-                    </nav>
-                  )}
+                <div className={"ar-tocwrap" + (heads.length >= 2 && !sideToc ? " has" : "")}>
+                  {heads.length >= 2 && tocNav(sideToc ? "ar-toc ar-toc-m" : "ar-toc")}
                   <div className="ar-body">
                     {render(post.body, { text: glossary.length ? (s) => withTerms(s, glossary, usedTerms) : undefined })}
                     {srcList.length > 0 && <Sources sources={srcList} />}
