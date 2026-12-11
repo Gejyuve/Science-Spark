@@ -2374,6 +2374,23 @@ button.wr-insert { font: inherit; cursor: pointer; background: none; width: 100%
 .ar-toc .l1 a { font-weight: 700; }
 .ar-toc .l2 a { padding-left: 10px; }
 .ar-toc .l3 a { padding-left: 20px; color: var(--muted); font-size: 12px; }
+/* Нийтлэл, мэдээ: гарчгийн жагсаалт зүүн цэсэнд, цэс нуугдана (утасны хүрээнд эсрэгээрээ) */
+.ss-side.has-side > .ss-nav, .ss-side.has-side > .theme-toggle, .ss-side.has-side > .ss-grow { display: none; }
+.ss-sideslot { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 22px 0 0; padding: 0 24px 8px; scrollbar-width: thin; }
+.ss-sideslot .ar-toc { position: relative; top: 0; padding: 2px 0 2px 14px; }
+.ss-sideslot .ar-toc ol { gap: 2px; }
+.ss-sideslot .ar-toc a { font-size: 13.5px; padding: 4px 0; }
+.ss-sideslot .ar-toc .l3 a { font-size: 12.5px; }
+.ss-sideslot .ar-toc a.on { color: #00897e; }
+.ss-sideslot .ar-toc a.on::before { content: ""; position: absolute; left: -3px; width: 3px; height: 1.4em; margin-top: 1px; border-radius: 2px; background: #00897e; }
+:root[data-theme="dark"] .ss-sideslot .ar-toc a.on { color: #5fd3c6; }
+:root[data-theme="dark"] .ss-sideslot .ar-toc a.on::before { background: #5fd3c6; }
+.ar-toc-m { display: none; }
+@media (max-width: 760px) {
+  .ss-sideslot { display: none; }
+  .ss-side.has-side > .ss-nav { display: flex; }
+  .ar-toc-m { display: block; position: static; margin-bottom: 14px; }
+}
 .ar-body [id^="sec-"] { scroll-margin-top: 24px; }
 .wr-restored { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; padding: 10px 14px; border-radius: 12px; background: #e3f6f3; color: #00796f; font-size: 13px; font-weight: 600; }
 .wr-restored button { margin-left: auto; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(0, 137, 126, .35); background: var(--surface); color: #00796f; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
