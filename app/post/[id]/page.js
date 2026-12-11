@@ -537,11 +537,24 @@ export default async function PostPage({ params, searchParams }) {
     </nav>
   );
 
+  // Ковертой нийтлэл: төрлийн шошго дээд мөрөнд зүүн талд, ангилал зурган дотор зүүн дээд буланд
+  const chipTop = !!(post.image_id && rich) && !isEvent && !isAnn && !isTerm;
+  const mainChip = world
+    ? <Link href={WORLD_HREF} className="ar-chip main link">{WORLD_TAG}</Link>
+    : KIND_HREF[post.kind]
+    ? <Link href={KIND_HREF[post.kind]} className="ar-chip main link">{post.kind}</Link>
+    : <span className="ar-chip main">{post.kind}</span>;
+  const catChips = [
+    ...(post.category ? crumbs(post.category).map((c) => <Link key={c.path} href={`/tree/${c.path}`} className="ar-chip cat">{c.name}</Link>) : []),
+    ...(isTask ? (post.meta?.types || []).map((t) => <Link key={t} href={`/tasks?t=${encodeURIComponent(t)}`} className="ar-chip cat">{t}</Link>) : []),
+  ];
   return (
     <Shell user={user} header={false} side={sideToc ? <>{tocNav("ar-toc")}<TocSpy /></> : null}>
       <div className="ar-col">
         <article className="ar-card">
           <div className="ar-strip">
+            {chipTop && mainChip}
+            {chipTop && <span className="ss-grow" />}
             {isTerm && post.status === "discussion" ? (
               <span className="tl-strip orange"><img src="/icons/f_clock.svg" width={14} height={14} alt="" />Хэлэлцэж байна, {daysLeft(post.meta, post.created_at) ? `${daysLeft(post.meta, post.created_at)} хоног үлдсэн` : "хугацаа дууссан, зөвшөөрөгчийг хүлээж байна"}</span>
             ) : isTerm && published ? (
@@ -549,7 +562,7 @@ export default async function PostPage({ params, searchParams }) {
             ) : (
               <When d={post.created_at} size={16} className="ar-when" align="left" />
             )}
-            <span className="ss-grow" />
+            {chipTop ? <span style={{ width: 16 }} /> : <span className="ss-grow" />}
             <span className="ar-views tip" data-tip={`Энэ контентыг ${views.toLocaleString("en-US")} хүн нээж үзсэн`} tabIndex={0}>
               <img className="ic" src="/icons/eye.svg" width={16} height={16} alt="Үзсэн" />{views.toLocaleString("en-US")}
             </span>
@@ -568,6 +581,7 @@ export default async function PostPage({ params, searchParams }) {
           {post.image_id && rich && (
             <figure className="ar-coverfig">
               <img className="ar-cover" src={`/img/${post.image_id}`} alt="" />
+              {chipTop && catChips.length > 0 && <div className="ar-overchips">{catChips}</div>}
               {cover?.source && (
                 <figcaption>Зураг: {cover.url ? <a href={cover.url} target="_blank" rel="noopener noreferrer nofollow">{cover.source}</a> : cover.source}</figcaption>
               )}
@@ -580,19 +594,7 @@ export default async function PostPage({ params, searchParams }) {
             {isEvent && <EventTop post={post} m={post.meta || {}} />}
             {isAnn && <AnnTop post={post} m={post.meta || {}} />}
             {isTerm && <TermBody post={post} m={post.meta || {}} paras={paras} user={user} following={following} reviewer={reviewer} votes={votes} />}
-            {!isEvent && !isAnn && !isTerm && <div className="ar-chips">
-              {world
-                ? <Link href={WORLD_HREF} className="ar-chip main link">{WORLD_TAG}</Link>
-                : KIND_HREF[post.kind]
-                ? <Link href={KIND_HREF[post.kind]} className="ar-chip main link">{post.kind}</Link>
-                : <span className="ar-chip main">{post.kind}</span>}
-              {post.category && crumbs(post.category).map((c) => (
-                <Link key={c.path} href={`/tree/${c.path}`} className="ar-chip cat">{c.name}</Link>
-              ))}
-              {isTask && (post.meta?.types || []).map((t) => (
-                <Link key={t} href={`/tasks?t=${encodeURIComponent(t)}`} className="ar-chip cat">{t}</Link>
-              ))}
-            </div>}
+            {!isEvent && !isAnn && !isTerm && !chipTop && <div className="ar-chips">{mainChip}{catChips}</div>}
             {!["Асуулт", "Бодрол", "Эвент", "Зарлал", TERM_KIND].includes(post.kind) && <h1 className="ar-title">{post.title}</h1>}
             {isTask && reward > 0 && (
               <p className="tk-rewardline"><img src="/icons/spark.svg" width={16} height={16} alt="" />Биелүүлж тайлан бичсэн клуб <b>{reward} оч</b> авна. Даалгаврыг нэмсэн клубт {Math.round((reward * AUTHOR_SHARE) / 100)} оч очно.</p>
@@ -710,7 +712,7 @@ export default async function PostPage({ params, searchParams }) {
             {!isQ && !isTerm && <div className={"ar-credits" + (!club && chain.length > 2 ? " chain" : "")}>
               {club ? (
                 <div>
-                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : world ? "Эх байгууллага:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
+                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : world ? "Мэдээлсэн:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
                   <ClubPerson c={club} viewer={user} follows={clubFollows} />
                 </div>
               ) : null}
@@ -721,7 +723,8 @@ export default async function PostPage({ params, searchParams }) {
                   <Person id={c.id} initial={c.initial} first_name={c.first_name} avatar={c.avatar} points={c.points} followers={c.followers} viewer={user} following={following} />
                 </div>
               )) : (<>
-              {(!club || isStaff(user)) && (
+              {/* «Дэлхий хаана»: бичсэн хүнийг хэнд ч харуулахгүй, зөвхөн хянасан */}
+              {!world && (!club || isStaff(user)) && (
                 <div>
                   <span className="ar-label">{isAnn ? "Зарласан:" : isVideo ? "Нийтэлсэн:" : club ? "Бичсэн (редакцад харагдана):" : "Бичсэн:"}</span>
                   <Person id={post.author_id} initial={post.initial} first_name={post.first_name} avatar={post.avatar} points={post.author_points} followers={post.author_followers} viewer={user} following={following} />
