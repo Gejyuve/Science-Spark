@@ -133,16 +133,22 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
         <div className="ss-card-top">
           <span className="evc-crumb"><Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link>{m.type && <><span>{m.type}</span></>}</span>
-          <When d={p.created_at} />
+          {isEv ? (
+            <span className="evc-right">
+              <span className="ss-date tip" data-tip={`Энэ контентыг ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={14} height={14} alt="" />{p.views || 0}</span>
+              <When d={p.created_at} />
+            </span>
+          ) : <When d={p.created_at} />}
         </div>
-        <div className="evc-meta">
+        {!isEv && <div className="evc-meta">
           <span>{place && <><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</>}</span>
           <span className="tip" data-tip={`Энэ контентыг ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={16} height={16} alt="" />{p.views || 0}</span>
-        </div>
+        </div>}
         <div className="evc-grid">
           <div className="evc-main">
             <Link href={`/post/${p.id}`} className="evc-title">{p.title}</Link>
-            <p className="evc-text">{p.body.length > 220 ? p.body.slice(0, 220) + "…" : p.body}</p>
+            {isEv ? (place && <span className="evc-place"><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</span>)
+              : <p className="evc-text">{p.body.length > 220 ? p.body.slice(0, 220) + "…" : p.body}</p>}
             <div className="evc-facts">
               {ev.map(([ic, v]) => <span key={ic}><img className="ic" src={`/icons/${ic}.svg`} width={18} height={18} alt="" />{v}</span>)}
             </div>
