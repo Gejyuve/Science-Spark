@@ -188,8 +188,13 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
       </article>
     );
   }
+  // Нийтлэл, мэдээ: ангилал, ковер (хурц өнцөгтэй), гарчиг, текст, доор нь зохиогч
+  const cover = isArticle || world;
+  const person = club
+    ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} />
+    : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />;
   return (
-    <article className="ss-card pc">
+    <article className={"ss-card pc" + (cover ? " pc-art" : "")}>
       <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
       <div className="ss-card-top">
         <span className="evc-crumb">
@@ -201,15 +206,16 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         {/* Шагналтай асуулт хариултаа хүлээж буй бол өнгөрсөн хугацаа өнгөөр тодорно */}
         <When d={p.created_at} className={p.bounty_status === "open" ? `ss-date bq-age ${waitTone(p.created_at)}` : undefined} />
       </div>
-      {club
-        ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} />
-        : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />}
+      {cover && p.image_id && (
+        <Link href={`/post/${p.id}`} className="pc-cover" tabIndex={-1} aria-hidden="true">
+          <img src={`/img/${p.image_id}`} alt="" loading="lazy" />
+        </Link>
+      )}
+      {!cover && person}
       <Link href={`/post/${p.id}`} className="ss-card-body">
         {!isShort && <h2 className={isArticle ? "pc-title" : undefined} title={isArticle ? p.title : undefined}>{p.title}</h2>}
         <p className={isArticle ? "pc-lead" : undefined}>{excerpt}</p>
-        {p.image_id && (["Нийтлэл", "Мэдээ"].includes(p.kind) || world
-          ? <img className="ss-cardimg" src={`/img/${p.image_id}`} alt="" loading="lazy" />
-          : <span className="ss-cardimg fit"><FitImg src={`/img/${p.image_id}`} /></span>)}
+        {!cover && p.image_id && <span className="ss-cardimg fit"><FitImg src={`/img/${p.image_id}`} /></span>}
         {facts.filter(Boolean).length > 0 && (
           <span className="ss-facts">
             {facts.filter(Boolean).map(([ic, v]) => (
@@ -218,6 +224,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
           </span>
         )}
       </Link>
+      {cover && person}
       {actions}
       {topComment}
     </article>
