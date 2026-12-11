@@ -39,7 +39,10 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   const club = p.club_id && p.club_name ? { id: p.club_id, kind: p.club_kind, name: p.club_name, logo: p.club_logo, followers: p.club_followers, points: p.club_points } : null;
   // «Дэлхий хаана»: олон улсын байгууллагын мэдээний товчлол (албан бус хаяг)
   const world = isWorldPost(p);
-  const excerpt = plainBody.length > 320 ? plainBody.slice(0, 320) + "…" : plainBody;
+  // Нийтлэл, мэдээ: дэд гарчиг байвал түүнийг, үгүй бол эхлэлийг 3 мөрөөр харуулна
+  const isArticle = p.kind === "Нийтлэл" || p.kind === "Мэдээ";
+  const lead = isArticle && p.subtitle?.trim() ? p.subtitle.trim() : plainBody;
+  const excerpt = lead.length > 320 ? lead.slice(0, 320) + "…" : lead;
   // Нийтлэгдээгүй контент: оч, сэтгэгдэлгүй - төлөв ба дараагийн алхам
   const ST = { pending: ["Редакцын хяналтад", "wait"], rejected: ["Засвар хийхээр буцаасан", "bad"], removed: ["Нуугдсан", "bad"], draft: ["Ноорог", "wait"], ready: ["Нийтлэхэд бэлэн", "wait"] };
   const st = p.status && ST[p.status];
@@ -203,7 +206,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />}
       <Link href={`/post/${p.id}`} className="ss-card-body">
         {!isShort && <h2>{p.title}</h2>}
-        <p>{excerpt}</p>
+        <p className={isArticle ? "pc-lead" : undefined}>{excerpt}</p>
         {p.image_id && (["Нийтлэл", "Мэдээ"].includes(p.kind) || world
           ? <img className="ss-cardimg" src={`/img/${p.image_id}`} alt="" loading="lazy" />
           : <span className="ss-cardimg fit"><FitImg src={`/img/${p.image_id}`} /></span>)}
