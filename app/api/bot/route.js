@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { sql, ensureSchema } from "@/lib/db";
-import { WORLD_DAILY, WORLD_QUEUE, WORLD_MAX_WORDS, WORLD_BAD_CHARS } from "@/lib/world-shared";
+import { WORLD_DAILY, WORLD_QUEUE, WORLD_MIN_WORDS, WORLD_BAD_CHARS, WORLD_BAD_LABELS } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
 import { cleanSources, bodyRule } from "@/lib/md";
 import { storeImageOptions, storeInfographic } from "@/lib/world-image";
@@ -64,7 +64,7 @@ export async function GET(req) {
 }
 
 // Ботын нэрээр нийтлэл редакц руу илгээнэ: { bot_id, title, subtitle?, body, category, sources[] }
-// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (200-300 үг), category, sources[] (эх мэдээний холбоостой),
+// «Дэлхий хаана» мэдээ: { org_id, title, subtitle?, body (300-500 үг, «Сэтгүүлчийн дүгнэлт:», «Эх сурвалж:» шошгогүй), category, sources[] (эх мэдээний холбоостой),
 //   images: [{ url? (https зураг), page? (url-гүй бол энэ хуудасны og:image), source (зохиогч, лиценз) }] 1-3 ширхэг }
 //   (хуучин хэлбэр image: {...} ч болно). Эхний амжилттай татагдсан нь ковер, бүгд редакторт санал болгоно.
 //   infographic (заавал биш): { type: "steps" (3-5 алхам) | "stats" (2-4 тоо), title, items: [{ value?, label }], note? }
@@ -122,7 +122,8 @@ async function worldPost(d) {
   if (!validCategory(category)) return fail("Ангилал буруу байна (дор хаяж салбар хүртэл)");
   const rule = bodyRule("Мэдээ", body);
   if (rule.error) return fail(rule.error);
-  if (rule.n > WORLD_MAX_WORDS) return fail(`Ботын мэдээ ${WORLD_MAX_WORDS} үгээс хэтрэхгүй. Одоо ${rule.n} үг.`);
+  if (rule.n < WORLD_MIN_WORDS) return fail(`Ботын мэдээ дор хаяж ${WORLD_MIN_WORDS} үгтэй байна. Одоо ${rule.n} үг.`);
+  if (WORLD_BAD_LABELS.test(body)) return fail("Текстэд «Сэтгүүлчийн дүгнэлт:», «Эх сурвалж:» шошго бичихгүй. Дүгнэлтийг шошгогүй догол мөрөөр бичиж, эх сурвалжийг sources[]-ээр өгнө.");
   if (WORLD_BAD_CHARS.test(title + (subtitle || "") + body)) return fail("Гарчиг, текстэд хашилт, «», <> тэмдэг хэрэглэхгүй");
   const sources = cleanSources(JSON.stringify(Array.isArray(d.sources) ? d.sources : []));
   const urls = sources.map((s) => s.url).filter(Boolean);
