@@ -37,6 +37,9 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   const plainBody = isClubKind && p.subtitle ? p.subtitle : ["Нийтлэл", "Мэдээ", "Даалгавар", "Тайлан"].includes(p.kind) ? strip(p.body).replace(/\s+/g, " ").trim() : p.body;
   // Клубийн нэрээр нийтэлсэн контент: клуб харагдана, өөрийн клубийн гишүүд оч өгөхгүй
   const club = p.club_id && p.club_name ? { id: p.club_id, kind: p.club_kind, name: p.club_name, logo: p.club_logo, followers: p.club_followers, points: p.club_points } : null;
+  const person = club
+    ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} />
+    : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />;
   // «Дэлхий хаана»: олон улсын байгууллагын мэдээний товчлол (албан бус хаяг)
   const world = isWorldPost(p);
   // Нийтлэл, мэдээ: дэд гарчиг байвал түүнийг, үгүй бол эхлэлийг 3 мөрөөр харуулна
@@ -133,16 +136,23 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />
         <div className="ss-card-top">
           <span className="evc-crumb"><Link href={KIND_HREF[p.kind]} className="ss-kind">{p.kind}</Link>{m.type && <><span>{m.type}</span></>}</span>
-          <When d={p.created_at} />
+          {isEv ? (
+            <span className="evc-right">
+              <span className="ss-date tip" data-tip={`Энэ контентыг ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={14} height={14} alt="" />{p.views || 0}</span>
+              <When d={p.created_at} />
+            </span>
+          ) : <When d={p.created_at} />}
         </div>
-        <div className="evc-meta">
+        {!isEv && <div className="evc-meta">
           <span>{place && <><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</>}</span>
           <span className="tip" data-tip={`Энэ контентыг ${p.views || 0} хүн нээж үзсэн`}><img className="ic" src="/icons/eye.svg" width={16} height={16} alt="" />{p.views || 0}</span>
-        </div>
+        </div>}
         <div className="evc-grid">
           <div className="evc-main">
             <Link href={`/post/${p.id}`} className="evc-title">{p.title}</Link>
-            <p className="evc-text">{p.body.length > 220 ? p.body.slice(0, 220) + "…" : p.body}</p>
+            {isEv && place && <span className="evc-place"><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</span>}
+            {isEv && <div className="evc-by">{person}</div>}
+            {!isEv && <p className="evc-text">{p.body.length > 220 ? p.body.slice(0, 220) + "…" : p.body}</p>}
             <div className="evc-facts">
               {ev.map(([ic, v]) => <span key={ic}><img className="ic" src={`/icons/${ic}.svg`} width={18} height={18} alt="" />{v}</span>)}
             </div>
@@ -190,9 +200,6 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
   }
   // Нийтлэл, мэдээ: ангилал, ковер (хурц өнцөгтэй), гарчиг, текст, доор нь зохиогч
   const cover = isArticle || world;
-  const person = club
-    ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} />
-    : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />;
   return (
     <article className={"ss-card pc" + (cover ? " pc-art" : "")}>
       <Link href={`/post/${p.id}`} className="pc-link" aria-hidden="true" tabIndex={-1} />

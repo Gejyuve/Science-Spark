@@ -1565,18 +1565,22 @@ a.ss-kind:hover { text-decoration: underline; }
 .evc-meta > span { display: inline-flex; align-items: center; gap: 6px; }
 /* Карт өөрийн өргөнөөр (цонхоор биш) зохицоно: зураг үргэлж 1:1, өргөн картад 240px баруунд, нарийн картад дээр нь бүтэн өргөнөөр */
 .evc { container-type: inline-size; }
-.evc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; align-items: stretch; }
-.evc-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.evc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 20px; align-items: stretch; }
+.evc-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .evc-title { font-size: 21px; font-weight: 700; line-height: 1.35; color: var(--ink); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .evc-title:hover { color: var(--teal); }
+.evc-right { display: inline-flex; align-items: center; gap: 16px; }
+.evc-place { display: flex; align-items: center; gap: 6px; margin-top: -2px; font-size: 14px; color: var(--muted); }
+.evc-place .ic { opacity: .7; flex: none; }
+.evc-by { margin-bottom: 4px; }
 .evc-text { margin: 0; font-size: 15px; line-height: 1.65; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.evc-facts { margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: var(--surface-2); font-size: 14.5px; color: var(--ink); }
+.evc-facts { margin-top: auto; display: flex; flex-direction: column; gap: 9px; padding: 13px 18px; border-radius: 16px; background: var(--surface-2); font-size: 14.5px; color: var(--ink); }
 .evc-facts span { display: flex; align-items: center; gap: 12px; }
-.evc-cover { position: relative; display: block; align-self: start; width: 240px; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--surface-2); }
+.evc-cover { position: relative; display: block; align-self: stretch; width: 272px; min-height: 272px; border-radius: 16px; overflow: hidden; background: var(--surface-2); }
 .evc-cover .ev-cover { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
 @container (max-width: 540px) {
   .evc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .evc-cover { order: -1; width: 100%; }
+  .evc-cover { order: -1; width: 100%; min-height: 0; aspect-ratio: 1; }
   .evc-title { font-size: 19px; }
 }
 /* Зураг бүтнээрээ, ард нь бүдгэрүүлсэн хувилбар (FitImg) */
