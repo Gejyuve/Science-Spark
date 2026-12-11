@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { publishDueWorld } from "@/lib/world";
+import { fixOldCovers } from "@/lib/cover-fix";
 import ThemeToggle from "./ThemeToggle";
 import ProfileAction from "./ProfileAction";
 import { DrawerHost, DrawerClose } from "./Drawer";
@@ -271,6 +272,7 @@ export default async function Shell({ user, active, children, header = true, com
   if (needsName(user)) redirect("/profile/edit");
   // Цаг нь болсон товлосон «Дэлхий хаана» мэдээг нийтлэнэ (минутад нэг удаа, хариуг саатуулахгүй)
   after(() => publishDueWorld());
+  after(() => fixOldCovers());
   const site = await loadSettings();
   // Засвар үйлчилгээний горим: редакцаас бусдад мэдэгдэл л харагдана
   if (site.maintenance && !isStaff(user)) {
