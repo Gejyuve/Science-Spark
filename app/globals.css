@@ -474,7 +474,7 @@ details.mod summary { cursor: pointer; }
 .ar-chips { display: flex; gap: 8px; }
 .ar-chip { padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; background: var(--surface-2); color: var(--text); }
 .ar-chip.main { background: #00a89b; color: #fff; font-weight: 600; font-size: 12.5px; }
-.ar-title { margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; color: var(--ink); }
+.ar-title { margin: 0; font-size: 26px; line-height: 34px; font-weight: 700; color: var(--ink); }
 .ar-lead { margin: 0; font-size: 19px; line-height: 29px; color: var(--muted); white-space: pre-wrap; }
 .ar-text { margin: 0; font-size: 17px; line-height: 30px; color: #293b47; white-space: pre-wrap; }
 .ar-divider { height: 1px; background: var(--border); }
@@ -516,7 +516,7 @@ details.mod summary { cursor: pointer; }
 @media (max-width: 760px) {
   .ar-content { padding: 16px 18px 28px; gap: 18px; }
   .ar-strip { padding: 14px 18px 0; }
-  .ar-title { font-size: 24px; line-height: 31px; }
+  .ar-title { font-size: 22px; line-height: 29px; }
   .ar-credits { flex-direction: column; gap: 14px; }
   /* Багана болоход flex-basis 220px өндөр болж хоосон зай үүсгэдэг байсан */
   .ar-credits > div { flex: none; }
