@@ -205,7 +205,7 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
         ? <ClubPerson c={club} viewer={viewer} follows={clubFollows} />
         : <Person id={p.author_id} initial={p.initial} first_name={p.first_name} avatar={p.avatar} points={p.author_points} followers={p.author_followers} viewer={viewer} following={following} />}
       <Link href={`/post/${p.id}`} className="ss-card-body">
-        {!isShort && <h2>{p.title}</h2>}
+        {!isShort && <h2 className={isArticle ? "pc-title" : undefined} title={isArticle ? p.title : undefined}>{p.title}</h2>}
         <p className={isArticle ? "pc-lead" : undefined}>{excerpt}</p>
         {p.image_id && (["Нийтлэл", "Мэдээ"].includes(p.kind) || world
           ? <img className="ss-cardimg" src={`/img/${p.image_id}`} alt="" loading="lazy" />

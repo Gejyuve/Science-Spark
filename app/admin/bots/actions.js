@@ -9,7 +9,7 @@ import { getUser, isSuperAdmin, isStaff, realUser, BOT_COOKIE } from "@/lib/auth
 import { ownImage, coverCrop } from "@/lib/images";
 import { audit } from "@/lib/admin";
 import { validCategory } from "@/lib/tree";
-import { cleanSources, bodyRule } from "@/lib/md";
+import { cleanSources, bodyRule, titleRule } from "@/lib/md";
 import { recordRevision } from "@/lib/revisions";
 import { notifyClubFollowers } from "@/lib/notify";
 import { fromUbInput } from "@/lib/world-shared";
@@ -140,7 +140,7 @@ export async function saveWorldNews(formData) {
   const category = String(formData.get("category") || "");
   if (!title || !body) fail("Гарчиг, агуулгаа бичнэ үү");
   if (!validCategory(category)) fail("Ангиллаа (дор хаяж салбар хүртэл) сонгоно уу");
-  const rule = bodyRule("Мэдээ", body);
+  const rule = titleRule("Мэдээ", title).error ? titleRule("Мэдээ", title) : bodyRule("Мэдээ", body);
   if (rule.error) fail(rule.error);
   const sources = cleanSources(formData.get("sources"));
   if (!sources.some((s) => s.url)) fail("Эх мэдээний холбоос бүхий эх сурвалж заавал байна");

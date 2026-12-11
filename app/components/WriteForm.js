@@ -5,6 +5,7 @@ import RichEditor from "./RichEditor";
 import WriteSteps from "./WriteSteps";
 import CatTools from "./CatTools";
 import ImageInput from "./ImageInput";
+import { TITLE_MAX } from "@/lib/md";
 import CategoryPicker from "./CategoryPicker";
 import WritingRules, { RulesButton } from "./WritingRules";
 
@@ -138,8 +139,8 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
         <div className="wr-sec-head">
           <div><h2>Гарчиг ба төрөл</h2><p>Уншигчийн анхаарлыг татах товч, тод гарчиг бичээрэй.</p></div>
         </div>
-        <label className="wr-label">Үндсэн гарчиг <em>Заавал</em></label>
-        <input className="wr-title" name="title" required maxLength={200} defaultValue={init.title} placeholder="Үндсэн гарчиг" />
+        <label className="wr-label">Үндсэн гарчиг <em>Заавал</em> <span className="wr-hint">{TITLE_MAX} тэмдэгт хүртэл</span></label>
+        <input className="wr-title" name="title" required maxLength={TITLE_MAX} defaultValue={init.title} placeholder="Үндсэн гарчиг" />
         <label className="wr-label">Дэд гарчиг <span className="wr-hint">заавал биш, 250 хүртэл</span></label>
         <textarea className="wr-sub" name="subtitle" maxLength={250} rows={2} defaultValue={init.subtitle} placeholder="Дэд гарчиг" />
         <label className="wr-label">Төрөл сонгох <em>Заавал</em></label>

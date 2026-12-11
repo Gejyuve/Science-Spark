@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { sql, ensureSchema } from "@/lib/db";
 import { WORLD_DAILY, WORLD_QUEUE, WORLD_MIN_WORDS, WORLD_BAD_CHARS, WORLD_BAD_LABELS } from "@/lib/world-shared";
 import { NODES, syncTree, validCategory } from "@/lib/tree";
-import { cleanSources, bodyRule } from "@/lib/md";
+import { cleanSources, bodyRule, titleRule } from "@/lib/md";
 import { storeImageOptions, storeInfographic } from "@/lib/world-image";
 import { cleanInfographic } from "@/lib/infographic";
 
@@ -88,7 +88,7 @@ export async function POST(req) {
   const category = String(d.category || "");
   if (!title || !body) return fail("Гарчиг болон агуулгаа бөглөнө үү");
   if (!validCategory(category)) return fail("Ангилал буруу байна (дор хаяж салбар хүртэл)");
-  const rule = bodyRule("Нийтлэл", body);
+  const rule = titleRule("Нийтлэл", title).error ? titleRule("Нийтлэл", title) : bodyRule("Нийтлэл", body);
   if (rule.error) return fail(rule.error);
   const sources = cleanSources(JSON.stringify(Array.isArray(d.sources) ? d.sources : []));
   if (!sources.length) return fail("Дор хаяж нэг эх сурвалж оруулна уу");
@@ -120,7 +120,7 @@ async function worldPost(d) {
   const category = String(d.category || "");
   if (!title || !body) return fail("Гарчиг болон агуулгаа бөглөнө үү");
   if (!validCategory(category)) return fail("Ангилал буруу байна (дор хаяж салбар хүртэл)");
-  const rule = bodyRule("Мэдээ", body);
+  const rule = titleRule("Мэдээ", title).error ? titleRule("Мэдээ", title) : bodyRule("Мэдээ", body);
   if (rule.error) return fail(rule.error);
   if (rule.n < WORLD_MIN_WORDS) return fail(`Ботын мэдээ дор хаяж ${WORLD_MIN_WORDS} үгтэй байна. Одоо ${rule.n} үг.`);
   if (WORLD_BAD_LABELS.test(body)) return fail("Текстэд «Сэтгүүлчийн дүгнэлт:», «Эх сурвалж:» шошго бичихгүй. Дүгнэлтийг шошгогүй догол мөрөөр бичиж, эх сурвалжийг sources[]-ээр өгнө.");

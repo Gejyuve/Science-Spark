@@ -11,7 +11,7 @@ import { SPARK_GET_WRITING, SPARK_GET_OTHER, WRITING_KINDS, APPROVE_REWARD, writ
 import { sparkWeight, dailyLimit, givenToday, rewardFirstSpark } from "@/lib/spark";
 import { ownImage, coverCrop } from "@/lib/images";
 import { validCategory } from "@/lib/tree";
-import { cleanSources, bodyRule } from "@/lib/md";
+import { cleanSources, bodyRule, titleRule } from "@/lib/md";
 import { walletBalance, fmtMnt } from "@/lib/money";
 import { BOUNTY_MIN, BOUNTY_MAX, REFUND_AFTER_ANSWERS, lockBounty, payBounty, refundStatement } from "@/lib/bounty";
 import { KINDS, QUICK_KINDS, INSTANT_KINDS, EVENT_TYPES, EVENT_FORMATS, latinShare, LATIN_LIMIT, LATIN_MSG, EVENT_BODY_MIN, ANNOUNCE_TYPES } from "@/lib/format";
@@ -46,7 +46,7 @@ export async function createPost(formData) {
     redirect(`/write?error=${encodeURIComponent("Гарчиг болон агуулгаа бөглөнө үү")}`);
   }
   if (!validCategory(category)) redirect(`/write?error=${encodeURIComponent("Ангиллаа (дор хаяж салбар хүртэл) сонгоно уу")}`);
-  const rule = bodyRule(kind, body);
+  const rule = titleRule(kind, title).error ? titleRule(kind, title) : bodyRule(kind, body);
   if (rule.error) redirect(`/write?error=${encodeURIComponent(rule.error)}`);
   if (!formData.get("image") || !String(formData.get("cover_source") || "").trim()) redirect(`/write?error=${encodeURIComponent("Ковер зураг болон түүний эх сурвалжийг заавал оруулна уу")}`);
   await ensureSchema();
@@ -163,7 +163,7 @@ export async function updatePost(formData) {
   if (cur.kind !== kind && !canWrite(user, kind)) redirect(`/post/${postId}/edit?error=${encodeURIComponent(`${kind} бичих эрх Түвшин ${writeLevel(kind)}-д хүрэхэд нээгдэнэ`)}`);
   const category = String(formData.get("category") || "");
   if (!validCategory(category)) redirect(`/post/${postId}/edit?error=${encodeURIComponent("Ангиллаа (дор хаяж салбар хүртэл) сонгоно уу")}`);
-  const rule = bodyRule(kind, body);
+  const rule = titleRule(kind, title).error ? titleRule(kind, title) : bodyRule(kind, body);
   if (rule.error) redirect(`/post/${postId}/edit?error=${encodeURIComponent(rule.error)}`);
   if (!formData.get("image") || !String(formData.get("cover_source") || "").trim()) redirect(`/post/${postId}/edit?error=${encodeURIComponent("Ковер зураг болон түүний эх сурвалжийг заавал оруулна уу")}`);
   await ensureSchema();
@@ -631,7 +631,7 @@ export async function mergePosts(formData) {
   if (!title || !body) fail("Гарчиг, агуулгаа бичнэ үү");
   if (!note) fail("Нэгтгэсэн тухай редакцын тайлбараа бичнэ үү");
   if (!validCategory(category)) fail("Ангиллаа (дор хаяж салбар хүртэл) сонгоно уу");
-  const rule = bodyRule("Нийтлэл", body);
+  const rule = titleRule("Нийтлэл", title).error ? titleRule("Нийтлэл", title) : bodyRule("Нийтлэл", body);
   if (rule.error) fail(rule.error);
   if (!formData.get("image") || !String(formData.get("cover_source") || "").trim()) fail("Ковер зураг болон түүний эх сурвалжийг заавал оруулна уу");
   await ensureSchema();
