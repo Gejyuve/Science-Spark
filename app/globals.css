@@ -1572,6 +1572,7 @@ a.ss-kind:hover { text-decoration: underline; }
 .evc-right { display: inline-flex; align-items: center; gap: 16px; }
 .evc-place { display: flex; align-items: center; gap: 6px; margin-top: -4px; font-size: 14px; color: var(--muted); }
 .evc-place .ic { opacity: .7; flex: none; }
+.evc-by { margin-top: 2px; }
 .evc-text { margin: 0; font-size: 15px; line-height: 1.65; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .evc-facts { margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-radius: 16px; background: var(--surface-2); font-size: 14.5px; color: var(--ink); }
 .evc-facts span { display: flex; align-items: center; gap: 12px; }
