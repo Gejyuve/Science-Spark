@@ -1484,7 +1484,7 @@ a.ss-kind:hover { text-decoration: underline; }
 /* Бусад зураг (бодрол, асуулт...): 16:9 хүрээ, зураг тайрагдахгүй */
 .ss-cardimg.fit { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-height: 420px; background: var(--surface-2); }
 .ar-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-top: 12px; }
-.ar-img { display: block; width: 100%; max-height: 520px; object-fit: cover; border-radius: 16px; margin: 12px 0; }
+.ar-img { display: block; width: 100%; max-height: 520px; object-fit: cover; border-radius: 0; margin: 12px 0; }
 .ar-img.sq { width: min(100%, 420px); aspect-ratio: 1; }
 .ar-program { margin: 12px 0; }
 .ar-program figcaption { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
@@ -2272,7 +2272,7 @@ button.wr-insert { font: inherit; cursor: pointer; background: none; width: 100%
 .md-list { margin: 0 0 16px; padding-left: 24px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.65; color: var(--ink); }
 .md-hr { width: 100%; margin: 22px 0; border: 0; border-top: 1px solid var(--border); }
 .md-fig { margin: 8px 0 22px; }
-.md-fig img { display: block; width: 100%; border-radius: 16px; }
+.md-fig img { display: block; width: 100%; border-radius: 0; }
 .md-fig figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; font-size: 13px; color: var(--ink); text-align: center; }
 .md-fig figcaption small { font-size: 11.5px; color: var(--muted); }
 .md-fig figcaption a { color: inherit; text-decoration: underline; }

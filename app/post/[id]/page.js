@@ -539,6 +539,11 @@ export default async function PostPage({ params, searchParams }) {
 
   // Ковертой нийтлэл: төрлийн шошго дээд мөрөнд зүүн талд, ангилал зурган дотор зүүн дээд буланд
   const chipTop = !!(post.image_id && rich) && !isEvent && !isAnn && !isTerm;
+  const views_el = (
+    <span className="ar-views tip" data-tip={`Энэ контентыг ${views.toLocaleString("en-US")} хүн нээж үзсэн`} tabIndex={0}>
+      <img className="ic" src="/icons/eye.svg" width={16} height={16} alt="Үзсэн" />{views.toLocaleString("en-US")}
+    </span>
+  );
   const mainChip = world
     ? <Link href={WORLD_HREF} className="ar-chip main link">{WORLD_TAG}</Link>
     : KIND_HREF[post.kind]
@@ -560,12 +565,13 @@ export default async function PostPage({ params, searchParams }) {
             ) : isTerm && published ? (
               <span className="tl-strip">✓ Батлагдсан {fmtDate(post.meta?.approved_at || post.reviewed_at || post.created_at)}</span>
             ) : (
-              <When d={post.created_at} size={16} className="ar-when" align="left" />
+              <>
+                {views_el}
+                {chipTop ? <span style={{ width: 16 }} /> : <span className="ss-grow" />}
+                <When d={post.created_at} size={16} className="ar-when" />
+              </>
             )}
-            {chipTop ? <span style={{ width: 16 }} /> : <span className="ss-grow" />}
-            <span className="ar-views tip" data-tip={`Энэ контентыг ${views.toLocaleString("en-US")} хүн нээж үзсэн`} tabIndex={0}>
-              <img className="ic" src="/icons/eye.svg" width={16} height={16} alt="Үзсэн" />{views.toLocaleString("en-US")}
-            </span>
+            {isTerm && (post.status === "discussion" || published) && <><span className="ss-grow" />{views_el}</>}
           </div>
 
           {video && (
