@@ -99,6 +99,13 @@ export async function orderPrint(formData) {
   if (gift && giftTo.length < 2) go(path, "error", "Бэлэглэх газрын нэрийг бичнэ үү (жишээ: 5-р сургуулийн номын сан)");
   if (!fromProfile && (name.length < 2 || lastName.length < 1)) go(path, "error", "Хүлээн авах хүний овог, нэрийг бичнэ үү (жишээ: Батын Болд)");
   if (!phone || !phone2) go(path, "error", "Хоёр утасны дугаараа 8 оронтойгоор бичнэ үү");
+  // Бүртгэлгүй захиалагч: захиалгын явцыг мэдэгдэхийн тулд өөрийн утас, имэйлийг авна.
+  // Бэлэг бол утас (хүлээн авагчийнхаас тусдаа) эсвэл имэйлийн ядаж нэгийг заавал, энгийн захиалгад имэйл заавал биш.
+  const buyerEmail = user ? "" : emailOf(formData.get("buyer_email"));
+  const buyerPhone = user ? null : gift ? (String(formData.get("buyer_phone") || "").trim() ? phoneOf(formData.get("buyer_phone")) : "") : phone;
+  if (buyerEmail === null) go(path, "error", "Таны имэйл хаяг буруу байна");
+  if (buyerPhone === null) go(path, "error", "Таны утасны дугаарыг 8 оронтойгоор бичнэ үү");
+  if (!user && gift && !buyerPhone && !buyerEmail) go(path, "error", "Бэлгийн явцыг танд мэдэгдэхийн тулд өөрийн утас эсвэл имэйлээ бичнэ үү");
   if (phone === phone2) go(path, "error", "Хоёр өөр утасны дугаар бичнэ үү");
   if (!MN_CITIES.includes(city)) go(path, "error", "Хот, аймгаа сонгоно уу");
   if (city === "Улаанбаатар" && !UB_DISTRICTS.includes(district)) go(path, "error", "Дүүргээ сонгоно уу");
@@ -120,6 +127,7 @@ export async function orderPrint(formData) {
   const o = {
     qty, unit, fee, name, lastName, phone, phone2, city, district: district || null, khoroo, address, note: note || null,
     giftTo: giftTo || null, giftNote: giftNote || null, wishId: wish?.id || null,
+    buyerPhone: buyerPhone || null, buyerEmail: buyerEmail || null,
     issueIds: bundle ? bundle.issueIds : null, bundleId: bundle?.id || null,
     pre: pre || undefined,
     lat: pt.lat, lng: pt.lng, addrId: ua?.id || null, addrLabel: ua?.label || null, zip: ua?.zip || null,

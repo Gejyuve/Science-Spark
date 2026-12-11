@@ -1,7 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { ensureSchema } from "@/lib/db";
-import { notify } from "@/lib/notify";
-import { notifySupers, awardOrderSpark, notifyWishDone } from "@/lib/magazine";
+import { notifySupers, awardOrderSpark, notifyWishDone, tellBuyer } from "@/lib/magazine";
 import { applyStatus, readEvent, shipLabel, WEBHOOK_HEADER } from "@/lib/ubcab";
 
 export const dynamic = "force-dynamic";
@@ -35,14 +34,14 @@ export async function POST(req) {
     const st = ev.status;
     const who = driver ? [driver.name, driver.phone].filter(Boolean).join(", ") : "";
     if (st === "OUT_FOR_DELIVERY") {
-      await notify({ userId: o.user_id, kind: "mag_order_sent", note: who ? `${label}, хүргэгч ${who}` : label, magId: o.issue_id });
+      await tellBuyer({ orderId: o.id, userId: o.user_id, kind: "mag_order_sent", note: who ? `${label}, хүргэгч ${who}` : label, magId: o.issue_id });
     } else if (st === "DELIVERED" || st === "PICKED_UP") {
-      await notify({ userId: o.user_id, kind: o.gift_to ? "mag_gift_done" : "mag_order_done", note: o.gift_to ? `${label}, ${o.gift_to}` : label, magId: o.issue_id });
+      await tellBuyer({ orderId: o.id, userId: o.user_id, kind: o.gift_to ? "mag_gift_done" : "mag_order_done", note: o.gift_to ? `${label}, ${o.gift_to}` : label, magId: o.issue_id });
       await awardOrderSpark(o.id);
       await notifyWishDone(o);
     } else if (st === "DELIVERY_FAILED" || st === "DELIVERY_FAILED_RETURN") {
       const why = shipLabel(st, ev.description);
-      await notify({ userId: o.user_id, kind: "mag_order_fail", note: `${label}, ${why}`, magId: o.issue_id });
+      await tellBuyer({ orderId: o.id, userId: o.user_id, kind: "mag_order_fail", note: `${label}, ${why}`, magId: o.issue_id });
       await notifySupers({ kind: "mag_ship_fail", note: `${label}, ${why}`, magId: o.issue_id });
     }
   }
