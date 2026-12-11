@@ -1471,11 +1471,11 @@ a.ss-kind:hover { text-decoration: underline; }
 :root[data-theme="dark"] .ii-cover .ii-box { background: var(--teal-bg); border-color: #2a6a62; }
 :root[data-theme="dark"] .ii-avatar .ii-box { background: var(--surface-2); }
 /* Харуулах */
-/* Нийтлэл, мэдээний ковер засварлагч дээр 740:280-аар тайрагдсан тул карт ч яг тэр хэмжээтэй */
-.ss-cardimg { display: block; width: 100%; aspect-ratio: 740 / 280; object-fit: cover; border-radius: 14px; margin-top: 10px; }
+/* Нийтлэл, мэдээний ковер засварлагч дээр 16:9-өөр тайрагдсан тул карт ч яг тэр хэмжээтэй */
+.ss-cardimg { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-top: 10px; }
 /* Бусад зураг (бодрол, асуулт...): 16:9 хүрээ, зураг тайрагдахгүй */
 .ss-cardimg.fit { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-height: 420px; background: var(--surface-2); }
-.ar-cover { display: block; width: 100%; aspect-ratio: 740 / 280; object-fit: cover; margin-top: 12px; }
+.ar-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-top: 12px; }
 .ar-img { display: block; width: 100%; max-height: 520px; object-fit: cover; border-radius: 16px; margin: 12px 0; }
 .ar-img.sq { width: min(100%, 420px); aspect-ratio: 1; }
 .ar-program { margin: 12px 0; }
@@ -1555,7 +1555,7 @@ a.ss-kind:hover { text-decoration: underline; }
 .evc-crumb > span { color: var(--ink); font-weight: 500; }
 .evc-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--text); }
 .evc-meta > span { display: inline-flex; align-items: center; gap: 6px; }
-/* Карт өөрийн өргөнөөр (цонхоор биш) зохицоно: зураг үргэлж 240px дөрвөлжин, нарийн картад дээр нь 16:9 */
+/* Карт өөрийн өргөнөөр (цонхоор биш) зохицоно: зураг үргэлж 1:1, өргөн картад 240px баруунд, нарийн картад дээр нь бүтэн өргөнөөр */
 .evc { container-type: inline-size; }
 .evc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; align-items: stretch; }
 .evc-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -1568,8 +1568,7 @@ a.ss-kind:hover { text-decoration: underline; }
 .evc-cover .ev-cover { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
 @container (max-width: 540px) {
   .evc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .evc-cover { order: -1; width: 100%; aspect-ratio: 16 / 9; }
-  .evc-cover .ev-cover svg { inset: 6% 30%; width: 40%; }
+  .evc-cover { order: -1; width: 100%; }
   .evc-title { font-size: 19px; }
 }
 /* Зураг бүтнээрээ, ард нь бүдгэрүүлсэн хувилбар (FitImg) */

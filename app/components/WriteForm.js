@@ -119,11 +119,11 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
         <div className="wr-sec-head">
           <div><h2>Нийтлэлийн ковер <em className="wr-req">Заавал</em></h2></div>
         </div>
-        <ImageInput name="image" aspect={740 / 280} maxW={1600} variant="drop" adjust initial={init.image || null} initialSrc={init.image_src || null} initialPos={init.image_pos || null} required>
+        <ImageInput name="image" aspect={16 / 9} maxW={1600} variant="drop" adjust initial={init.image || null} initialSrc={init.image_src || null} initialPos={init.image_pos || null} required>
           <span className="wr-ring"><img src="/icons/imgadd.svg" width={26} height={26} alt="" /></span>
           <b>Ковер зураг нэмэх</b>
           <span className="wr-pick"><img src="/icons/plus16.svg" width={16} height={16} alt="" />Зураг сонгох</span>
-          <small>JPG, PNG, WEBP, 1600×605 px (740:280 харьцаа)</small>
+          <small>JPG, PNG, WEBP, 1600×900 px (16:9 харьцаа)</small>
         </ImageInput>
         <div className="wr-coversrc">
           <label><span>Ковер зургийн эх сурвалж <i className="wr-star">*</i></span>
