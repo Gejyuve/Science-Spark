@@ -143,6 +143,9 @@ async function Orders({ st }) {
                 <span><small>{o.gift_to ? "🎁 Бэлэг" : "Хүлээн авагч"}</small>{o.gift_to && <b>{o.gift_to}</b>}<b>{[o.last_name, o.name].filter(Boolean).join(" ")}</b>{o.gift_note && <i>«{o.gift_note}»</i>}<a href={`tel:${o.phone}`}>{phoneFmt(o.phone)}</a>{o.phone2 && <a href={`tel:${o.phone2}`}>{phoneFmt(o.phone2)}</a>}</span>
                 <span><small>Хаяг</small><b>{[o.city, o.district, o.khoroo].filter(Boolean).join(", ")}</b>{o.address}{o.addr_label ? `, ${o.addr_label}` : ""}
                   {o.lat != null && <a href={`https://www.google.com/maps?q=${o.lat},${o.lng}`} target="_blank" rel="noopener">Газрын зураг</a>}</span>
+                {!o.user_id && (o.buyer_email || (o.buyer_phone && o.buyer_phone !== o.phone)) && (
+                  <span><small>Захиалагч (зочин)</small>{o.buyer_phone && o.buyer_phone !== o.phone && <a href={`tel:${o.buyer_phone}`}>{phoneFmt(o.buyer_phone)}</a>}{o.buyer_email && <a href={`mailto:${o.buyer_email}`}>{o.buyer_email}</a>}</span>
+                )}
                 {o.note && <span><small>Тайлбар</small>{o.note}</span>}
                 {(o.courier_status || o.courier_ref) && <span><small>UBCab Express</small>{o.ship_status ? shipLabel(o.ship_status, o.ship_desc) : o.courier_status === "sent" ? "Бүртгэсэн" : `Илгээж чадаагүй (${o.courier_status.replace(/^failed: ?/, "")})`}{o.courier_ref ? `, ${o.courier_ref}` : ""}{o.driver?.name || o.driver?.phone ? `, хүргэгч ${[o.driver.name, o.driver.phone].filter(Boolean).join(", ")}` : ""}{o.ship_log?.length > 1 && <small className="mz-shiplog">{o.ship_log.map((e) => `${when(e.at)} ${shipLabel(e.s, e.d)}`).join(" → ")}</small>}</span>}
               </div>
