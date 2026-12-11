@@ -151,7 +151,6 @@ export default function PostCard({ p, viewer, following, clubFollows }) {
           <div className="evc-main">
             <Link href={`/post/${p.id}`} className="evc-title">{p.title}</Link>
             {isEv && place && <span className="evc-place"><img className="ic" src="/icons/f_pin.svg" width={16} height={16} alt="" />{place}</span>}
-            {isEv && <div className="evc-by">{person}</div>}
             {!isEv && <p className="evc-text">{p.body.length > 220 ? p.body.slice(0, 220) + "…" : p.body}</p>}
             <div className="evc-facts">
               {ev.map(([ic, v]) => <span key={ic}><img className="ic" src={`/icons/${ic}.svg`} width={18} height={18} alt="" />{v}</span>)}
