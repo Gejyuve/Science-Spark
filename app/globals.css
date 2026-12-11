@@ -1377,6 +1377,7 @@ details.mod summary { cursor: pointer; }
 :root[data-theme="dark"] .och-perk b { color: #6fd7a3; }
 .och-tabs { margin-top: 4px; }
 .och-board { display: flex; flex-direction: column; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+.och-board > .ss-empty { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 1.5; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
 .och-brow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 110px 110px 90px; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--ink); text-decoration: none; }
 .och-brow.head { border-top: 0; background: var(--surface-2); font-size: 11px; font-weight: 600; color: #708c9e; text-transform: uppercase; }
 .och-brow > span:last-child { text-align: right; font-weight: 700; }
