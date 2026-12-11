@@ -712,7 +712,7 @@ export default async function PostPage({ params, searchParams }) {
             {!isQ && !isTerm && <div className={"ar-credits" + (!club && chain.length > 2 ? " chain" : "")}>
               {club ? (
                 <div>
-                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : world ? "Эх байгууллага:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
+                  <span className="ar-label">{isTask ? "Нэмсэн клуб:" : world ? "Мэдээлсэн:" : club.kind === "org" ? "Байгууллага:" : "Клуб:"}</span>
                   <ClubPerson c={club} viewer={user} follows={clubFollows} />
                 </div>
               ) : null}
@@ -723,7 +723,8 @@ export default async function PostPage({ params, searchParams }) {
                   <Person id={c.id} initial={c.initial} first_name={c.first_name} avatar={c.avatar} points={c.points} followers={c.followers} viewer={user} following={following} />
                 </div>
               )) : (<>
-              {(!club || isStaff(user)) && (
+              {/* «Дэлхий хаана»: бичсэн хүнийг хэнд ч харуулахгүй, зөвхөн хянасан */}
+              {!world && (!club || isStaff(user)) && (
                 <div>
                   <span className="ar-label">{isAnn ? "Зарласан:" : isVideo ? "Нийтэлсэн:" : club ? "Бичсэн (редакцад харагдана):" : "Бичсэн:"}</span>
                   <Person id={post.author_id} initial={post.initial} first_name={post.first_name} avatar={post.avatar} points={post.author_points} followers={post.author_followers} viewer={user} following={following} />
