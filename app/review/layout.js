@@ -8,6 +8,7 @@ import { canApproveWords } from "@/lib/terms";
 import AdminNav from "../admin/_c/AdminNav";
 import { visibleSections, homeFor } from "@/lib/admin";
 import { SITE_NAME } from "@/lib/brand";
+import BrandMark from "@/app/components/BrandMark";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Хяналт" };
@@ -49,7 +50,7 @@ export default async function ReviewLayout({ children }) {
         <AdminNav items={items} />
         <span className="ss-grow" />
         <Link href="/" className="adm-back">
-          <img src="/icons/logo.svg" width={36} height={36} alt="" />
+          <BrandMark size={36} />
           <span>← Буцах</span>
         </Link>
       </aside>

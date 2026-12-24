@@ -8,6 +8,7 @@ import { TASK_CLUB_TYPE } from "@/lib/clubs-shared";
 import ReportForm from "../../components/ReportForm";
 import TopNav from "../../components/TopNav";
 import { ClubAv } from "../../components/ClubBits";
+import BrandMark from "@/app/components/BrandMark";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Тайлан нэмэх" };
@@ -26,7 +27,7 @@ export default async function NewReport({ searchParams }) {
       <TopNav className="wr-nav" />
       {club && club.club_type !== TASK_CLUB_TYPE ? (
         <section className="wr-lock">
-          <img src="/icons/logo.svg" width={64} height={64} alt="" />
+          <BrandMark size={64} />
           <h1>Даалгаврыг ЕБС-ийн клубүүд биелүүлнэ</h1>
           <p>Клубүүдийн кодын дагуу даалгавар биелүүлж, тайлан илгээж, оч авах эрх зөвхөн ерөнхий боловсролын сургуулийн клубт байна. Та даалгавар нэмж, сурагчдын клубүүдэд санаа, туршлагаараа тусалж болно.</p>
           <div className="wr-lock-acts">
@@ -39,7 +40,7 @@ export default async function NewReport({ searchParams }) {
           <ReportForm action={createReport} club={club} avatar={<ClubAv c={club} size={28} />} tasks={tasks}
             initial={Number(task) || 0} error={error} share={AUTHOR_SHARE} />
           <div className="wr-mobile">
-            <img src="/icons/logo.svg" width={56} height={56} alt="" />
+            <BrandMark size={56} />
             <b>Тайлан бичих самбар зөвхөн компьютерээс ажиллана</b>
             <p>Зураг, алхам, ажиглалтаа оруулахад том дэлгэц хэрэгтэй. Компьютерээсээ нэвтэрч бичээрэй.</p>
             <Link href="/reports" className="wr-go">Тайлангууд руу</Link>
@@ -47,7 +48,7 @@ export default async function NewReport({ searchParams }) {
         </>
       ) : (
         <section className="wr-lock">
-          <img src="/icons/logo.svg" width={64} height={64} alt="" />
+          <BrandMark size={64} />
           <h1>Тайланг клубийн удирдагч нэмнэ</h1>
           <p>Клуб тань даалгаврыг биелүүлсний дараа удирдагч нь клубийн нэрээр тайлан бичнэ. Редакц баталмагц клуб даалгаврын очийг авна.</p>
           <div className="wr-lock-acts">

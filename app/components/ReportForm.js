@@ -3,6 +3,7 @@
 import { useState } from "react";
 import RichEditor from "./RichEditor";
 import ImageInput from "./ImageInput";
+import BrandMark from "@/app/components/BrandMark";
 
 // Даалгавар сонгох: хайж олоод нэгийг сонгоно
 function TaskPicker({ tasks, initial }) {
@@ -43,7 +44,7 @@ export default function ReportForm({ action, club, avatar, tasks, initial, error
         <input type="hidden" name="kind" value="Тайлан" />
         <section className="wr-card wr-head">
           <div className="wr-head-top">
-            <img src="/icons/logo.svg" width={56} height={56} alt="" />
+            <BrandMark size={56} />
             <b>Клубийнхаа хийсэн ажлыг хуваалцаж, бусад клубт урам өгье.</b>
           </div>
           <p className="tk-as">{avatar}<span><b>{club.name}</b> клубийн нэрээр нийтлэгдэнэ</span></p>

@@ -6,6 +6,7 @@ import { getUser } from "@/lib/auth";
 import { visibleSections, isAdminRole, homeFor } from "@/lib/admin";
 import AdminNav from "./_c/AdminNav";
 import { SITE_NAME } from "@/lib/brand";
+import BrandMark from "@/app/components/BrandMark";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Редакц, Админ" };
@@ -59,7 +60,7 @@ export default async function AdminLayout({ children }) {
         <AdminNav items={items} />
         <span className="ss-grow" />
         <Link href="/" className="adm-back">
-          <img src="/icons/logo.svg" width={36} height={36} alt="" />
+          <BrandMark size={36} />
           <span>← Буцах</span>
         </Link>
       </aside>

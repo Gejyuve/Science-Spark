@@ -5370,3 +5370,6 @@ a.ce-opt:hover { border-color: #37c3b3; background: var(--teal-bg); }
 .wn-pick-on { font-size: 12.5px; font-weight: 600; color: var(--teal); }
 .wn-dl { font-size: 12.5px; font-weight: 600; color: var(--teal); text-decoration: none; }
 .wn-pick .wn-dl:hover { text-decoration: underline; }
+
+/* Брэндийн тэмдэг: цайвар горимд өнгөт, бараан горимд цагаан (BrandMark) */
+:root:not([data-theme="dark"]) .bm-d, :root[data-theme="dark"] .bm-l { display: none !important; }

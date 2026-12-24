@@ -9,6 +9,7 @@ import { POINTS, POINTS_TOTAL, OPTIONS, COUNTRIES, MN_CITIES, SCHOOLS, SOCIALS, 
 import { AGREEMENT_SUMMARY } from "@/lib/agreement";
 import { useDraft, hhmm } from "@/lib/useDraft";
 import { SITE_ACC } from "@/lib/brand";
+import BrandMark from "@/app/components/BrandMark";
 
 const MONTHS = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"];
 const THIS_YEAR = new Date().getFullYear();
@@ -109,7 +110,7 @@ function Inner({ user, profile, error, isNew, formRef, dr }) {
     <form ref={formRef} action={saveProfile} className="pf-col" onChange={() => setEarned(earnedFrom(formRef.current))} onSubmit={dr.drop}>
       <section className="pf-card pf-head">
         <div className="pf-head-top">
-          <img src="/icons/logo.svg" width={56} height={56} alt="" />
+          <BrandMark size={56} />
           <b>{isNew ? "Өөрийгөө танилцуулж улам тод гэрэлтээрэй!" : "Профайлаа засварлах"}</b>
           <span className="pf-total"><strong>{total}</strong> / {POINTS_TOTAL} оч</span>
         </div>

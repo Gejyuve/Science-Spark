@@ -31,6 +31,7 @@ import { VIDEO_PUBLIC } from "@/lib/video-shared";
 import { MAGAZINE_PUBLIC } from "@/lib/magazine-shared";
 import { MERCHANT_OPEN } from "@/lib/merchant-shared";
 import { SITE_NAME } from "@/lib/brand";
+import BrandMark from "@/app/components/BrandMark";
 
 const I = (name, size = 22, alt = "") => (
   <img className={/^(flame|chev|logo)$/.test(name) ? "" : "ic"} src={`/icons/${name}.svg`} width={size} height={size} alt={alt} />
@@ -56,7 +57,7 @@ function Sidebar({ user, active, side }) {
   const soon = isSuperAdmin(user);
   return (
     <aside className={"ss-side" + (side ? " has-side" : "")}>
-      <div className="ss-dhead"><Link href="/" className="ss-dlogo"><img src="/icons/logo.svg" width={40} height={40} alt={SITE_NAME} /></Link><span className="ss-grow" /><ThemeToggle /><DrawerClose /></div>
+      <div className="ss-dhead"><Link href="/" className="ss-dlogo"><BrandMark size={40} alt={SITE_NAME} /></Link><span className="ss-grow" /><ThemeToggle /><DrawerClose /></div>
       <Link href="/" className="ss-brand" aria-label={`${SITE_NAME}, Нүүр`}>
         <img className="ss-brand-logo light" src="/icons/lockup-light.svg" width={600} height={120} alt={SITE_NAME} />
         <img className="ss-brand-logo dark" src="/icons/lockup-dark.svg" width={600} height={120} alt="" />
@@ -278,7 +279,7 @@ export default async function Shell({ user, active, children, header = true, com
   if (site.maintenance && !isStaff(user)) {
     children = (
       <section className="ss-maint">
-        <img src="/icons/logo.svg" width={64} height={64} alt="" />
+        <BrandMark size={64} />
         <h1>Сайт түр засвартай байна</h1>
         <p>Бид сайтыг илүү сайжруулж байна. Удахгүй эргэн уулзъя ✦</p>
         {!user && <a href="/login" className="ss-maint-login">Редакц нэвтрэх</a>}

@@ -8,6 +8,7 @@ import ImageInput from "./ImageInput";
 import { TITLE_MAX } from "@/lib/md";
 import CategoryPicker from "./CategoryPicker";
 import WritingRules, { RulesButton } from "./WritingRules";
+import BrandMark from "@/app/components/BrandMark";
 
 const KINDS = ["Нийтлэл", "Мэдээ"];
 const FIELDS = ["title", "subtitle", "kind", "category", "body", "sources", "image", "image_src", "image_pos", "cover_source", "cover_url"];
@@ -103,7 +104,7 @@ export default function WriteForm({ action, post = {}, tree, error, extra, headi
 
       <section className="wr-card wr-head">
         <div className="wr-head-top">
-          <img src="/icons/logo.svg" width={56} height={56} alt="" />
+          <BrandMark size={56} />
           <b>{heading}</b>
         </div>
         <WriteSteps />
