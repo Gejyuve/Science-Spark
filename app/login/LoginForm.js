@@ -53,8 +53,6 @@ export default function LoginForm({ notice = null, open = true }) {
             <b>{state.email}</b> хаяг руу баталгаажуулах холбоос илгээлээ.<br />
             И-мэйлээ нээгээд «И-мэйлээ баталгаажуулах» товч дээр дарвал бүртгэл тань идэвхжинэ.
           </p>
-          <p className="au-hint">Захидал ирээгүй бол «Spam», «Promotions» хавтсаа шалгаарай. Холбоос 24 цаг хүчинтэй.</p>
-          {state.sent && <p className="au-check ok">✓ Илгээгдлээ</p>}
           <input type="hidden" name="email" value={state.email} />
           <input type="hidden" name="password" value={password} />
         </div>
