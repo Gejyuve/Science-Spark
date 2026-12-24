@@ -3,6 +3,7 @@ import { sql, ensureSchema } from "@/lib/db";
 import { canSeeMagazine, visibleStatuses, hasIssueAccess, freePages, readPage } from "@/lib/magazine";
 import { stampPage, blurPage } from "@/lib/magazine-stamp";
 import sharp from "sharp";
+import { SITE_DOMAIN } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,7 @@ export async function GET(req) {
     try {
       const out = blur
         ? await blurPage(r.body)
-        : await stampPage(r.body, { name: me ? `${displayName(me)} #${me.id}` : "sciencespark.mn", issue: issue.number, date: day });
+        : await stampPage(r.body, { name: me ? `${displayName(me)} #${me.id}` : SITE_DOMAIN, issue: issue.number, date: day });
       r = { body: out.body, mime: out.mime || r.mime };
     } catch (e) {
       console.error("magazine page stamp failed", issueId, page, e);

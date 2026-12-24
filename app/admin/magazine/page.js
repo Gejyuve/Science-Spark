@@ -12,6 +12,7 @@ import { orderAction, requestAction, savePickup, updateUbcab } from "./actions";
 import { loadSettings } from "@/lib/settings";
 import NewIssue from "./NewIssue";
 import JoinCard from "../../magazine/join/Card";
+import { siteUrl } from "@/lib/mail";
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
@@ -243,7 +244,7 @@ async function Delivery() {
         <div><dt>Захиалга илгээх</dt><dd>{ubcabOn() ? <>Холбогдсон{ubcabTest() ? ", туршилтын сервер" : ""}</> : <>Холбогдоогүй. Vercel-д <code>UBCAB_CLIENT_ID</code>, <code>UBCAB_CLIENT_SECRET</code> оруулна уу</>}</dd></div>
         <div><dt>Сервер</dt><dd><code>{apiUrl()}</code></dd></div>
         <div><dt>Төлөв хүлээн авах</dt><dd>{webhookOn() ? "Тохируулсан" : <>Тохируулаагүй. Vercel-д <code>UBCAB_WEBHOOK_SECRET</code> оруулна уу</>}</dd></div>
-        <div><dt>UBCab Express-т өгөх хаяг</dt><dd><code>{(process.env.SITE_URL || "https://sciencespark.mn").replace(/\/+$/, "")}/api/ubcab/webhook</code>, толгой <code>{WEBHOOK_HEADER}</code></dd></div>
+        <div><dt>UBCab Express-т өгөх хаяг</dt><dd><code>{siteUrl()}/api/ubcab/webhook</code>, толгой <code>{WEBHOOK_HEADER}</code></dd></div>
         <div><dt>Хаягийн API</dt><dd>{addressOn() ? "Холбогдсон" : "Холбогдоогүй (заавал биш)"}</dd></div>
       </dl>
       <div className="adm-co-grid">

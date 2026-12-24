@@ -12,7 +12,7 @@ import { supportModalProps } from "@/lib/supportModal";
 import { fmtDateTime } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Шагналын сан | Science Spark" };
+export const metadata = { title: "Шагналын сан" };
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const who = (r) => (r.anonymous || !r.first_name ? "Нэрээ нууцалсан" : `${r.initial}.${r.first_name}`);

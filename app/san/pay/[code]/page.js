@@ -9,7 +9,7 @@ import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Шилжүүлэг | Science Spark" };
+export const metadata = { title: "Шилжүүлэг" };
 
 // QPay-ээр (QR, банкны апп) төлөхөд автоматаар баталгаажна. Эсвэл код бичиж данс руу шилжүүлбэл редакц баталгаажуулна.
 export default async function Pay({ params }) {

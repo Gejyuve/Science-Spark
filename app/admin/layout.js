@@ -5,9 +5,11 @@ import { sql, ensureSchema } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { visibleSections, isAdminRole, homeFor } from "@/lib/admin";
 import AdminNav from "./_c/AdminNav";
+import { SITE_NAME } from "@/lib/brand";
+import BrandMark from "@/app/components/BrandMark";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Редакц, Админ | Science Spark" };
+export const metadata = { title: "Редакц, Админ" };
 
 // Figma: Админ боард. Нэг боард - супер админд бүх хэсэг, админд зөвшөөрөгдсөн хэсгүүд.
 export default async function AdminLayout({ children }) {
@@ -52,13 +54,13 @@ export default async function AdminLayout({ children }) {
       <aside className="adm-side">
         <Link href={homeFor(user)} className="adm-brand">
           <img src="/icons/a_brand.svg" width={22} height={22} alt="" />
-          <b>Science Spark</b>
+          <b>{SITE_NAME}</b>
         </Link>
         <span className="adm-chip">{user.role === "superadmin" ? "СУПЕР АДМИН, РЕДАКЦ" : "АДМИН, РЕДАКЦ"}</span>
         <AdminNav items={items} />
         <span className="ss-grow" />
         <Link href="/" className="adm-back">
-          <img src="/icons/logo.svg" width={36} height={36} alt="" />
+          <BrandMark size={36} />
           <span>← Буцах</span>
         </Link>
       </aside>

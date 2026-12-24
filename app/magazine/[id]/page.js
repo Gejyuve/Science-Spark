@@ -10,13 +10,14 @@ import { IssueMock } from "../Bits";
 import { unlockIssue } from "../actions";
 import Spark from "../../components/Spark";
 import Join from "../Join";
+import { SITE_OF } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const [i] = await sql`SELECT number, title FROM magazine_issues WHERE id = ${Number(id) || 0}`.catch(() => []);
-  return { title: i ? `Сэтгүүл №${i.number}: ${i.title} | Science Spark` : "Сэтгүүл | Science Spark", robots: { index: false } };
+  return { title: i ? `Сэтгүүл №${i.number}: ${i.title}` : "Сэтгүүл", robots: { index: false } };
 }
 
 const day = (d) => (d ? new Date(d).toLocaleDateString("sv-SE").replaceAll("-", ".") : null);
@@ -125,7 +126,7 @@ export default async function IssuePage({ params, searchParams }) {
           ) : (
             <p className="ss-card vd-empty">Энэ дугаарын хуудсууд хараахан ороогүй байна.</p>
           )}
-          {issue.pages > 0 && <p className="mz-fine">Сэтгүүлийг зөвхөн сайт дээр уншина. {me ? "Хуудас бүрт таны нэр усан тэмдгээр шингэсэн" : "Хуудас бүрт Science Spark-ийн усан тэмдэг шингэсэн"}, хуулж тараахыг хориглоно.</p>}
+          {issue.pages > 0 && <p className="mz-fine">Сэтгүүлийг зөвхөн сайт дээр уншина. {me ? "Хуудас бүрт таны нэр усан тэмдгээр шингэсэн" : `Хуудас бүрт ${SITE_OF} усан тэмдэг шингэсэн`}, хуулж тараахыг хориглоно.</p>}
         </section>
       </div>
     </Shell>

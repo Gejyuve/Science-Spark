@@ -12,7 +12,7 @@ import MagMock from "./MagMock";
 import { memberPrice, MEMBER_DISCOUNT } from "@/lib/magazine-shared";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Маркет | Science Spark" };
+export const metadata = { title: "Маркет" };
 
 // Маркет: нийтлэгдсэн бүтээгдэхүүн, «Миний бүтээгдэхүүн»
 export default async function MarketPage({ searchParams }) {

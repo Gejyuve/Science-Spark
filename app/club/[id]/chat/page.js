@@ -9,7 +9,7 @@ import { ClubAv } from "../../../components/ClubBits";
 import ClubChat from "../../../components/ClubChat";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клубийн чат | Science Spark" };
+export const metadata = { title: "Клубийн чат" };
 
 // Клубийн чат - тусдаа хуудас (зөвхөн гишүүд)
 export default async function ClubChatPage({ params }) {

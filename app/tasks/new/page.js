@@ -7,9 +7,10 @@ import { createTask } from "../actions";
 import TaskForm from "../../components/TaskForm";
 import TopNav from "../../components/TopNav";
 import { ClubAv } from "../../components/ClubBits";
+import BrandMark from "@/app/components/BrandMark";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Даалгавар нэмэх | Science Spark" };
+export const metadata = { title: "Даалгавар нэмэх" };
 
 export default async function NewTask({ searchParams }) {
   const user = await getUser();
@@ -26,7 +27,7 @@ export default async function NewTask({ searchParams }) {
         <>
           <TaskForm action={createTask} club={club} avatar={<ClubAv c={club} size={28} />} types={await taskTypes()} error={error} />
           <div className="wr-mobile">
-            <img src="/icons/logo.svg" width={56} height={56} alt="" />
+            <BrandMark size={56} />
             <b>Даалгавар нэмэх самбар зөвхөн компьютерээс ажиллана</b>
             <p>Алхам, зураг, эх сурвалж оруулахад том дэлгэц хэрэгтэй. Компьютерээсээ нэвтэрч нэмээрэй.</p>
             <Link href="/tasks" className="wr-go">Даалгаврууд руу</Link>
@@ -34,7 +35,7 @@ export default async function NewTask({ searchParams }) {
         </>
       ) : (
         <section className="wr-lock">
-          <img src="/icons/logo.svg" width={64} height={64} alt="" />
+          <BrandMark size={64} />
           <h1>Даалгаврыг клубийн гишүүд нэмнэ</h1>
           <p>Даалгавар бол клубүүдийн бие биетэйгээ хуваалцдаг туршилт, эвент, воркшопын санаа. Клубийн гишүүн бүр клубийнхээ нэрээр нэмж, удирдагч зөвшөөрсний дараа редакц руу илгээгдэнэ. Бусад клуб ашиглах тусам клубт оч нэмэгдэнэ.</p>
           <div className="wr-lock-acts">

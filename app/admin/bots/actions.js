@@ -13,6 +13,7 @@ import { cleanSources, bodyRule, titleRule } from "@/lib/md";
 import { recordRevision } from "@/lib/revisions";
 import { notifyClubFollowers } from "@/lib/notify";
 import { fromUbInput } from "@/lib/world-shared";
+import { SITE_NAME } from "@/lib/brand";
 
 const COOKIE_OPTS = { path: "/", maxAge: 60 * 60 * 24 * 30, sameSite: "lax", httpOnly: true, secure: true };
 
@@ -62,7 +63,7 @@ export async function createWorldOrg(fd) {
   if (name.length < 2) redirect("/admin/bots?error=" + encodeURIComponent("Байгууллагын нэрээ бичнэ үү"));
   const [taken] = await sql`SELECT id FROM clubs WHERE lower(name) = lower(${name})`;
   if (taken) redirect("/admin/bots?error=" + encodeURIComponent("Ийм нэртэй клуб, байгууллага бүртгэлтэй байна"));
-  const about = "Тус байгууллагын нээлттэй мэдээг Science Spark редакц монгол хэлээр товчлон хүргэдэг албан бус хаяг. Энэ нь байгууллагын албан ёсны хаяг биш.";
+  const about = `Тус байгууллагын нээлттэй мэдээг ${SITE_NAME} редакц монгол хэлээр товчлон хүргэдэг албан бус хаяг. Энэ нь байгууллагын албан ёсны хаяг биш.`;
   const [c] = await sql`
     INSERT INTO clubs (kind, name, about, website, field, leader_id, world)
     VALUES ('org', ${name}, ${about}, ${website || null}, 'Шинжлэх ухааны сэтгүүл зүй', NULL, true)

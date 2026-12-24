@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { frontSrc, backSrc, thick, useSpineColor } from "./Mock";
+import { SITE_NAME } from "@/lib/brand";
 
 
 // Арын анивчих одод: байрлал нь тогтмол (сервер, хөтөч ижил зурна)
@@ -30,7 +31,7 @@ function Book({ issue }) {
         <span className="mzs-f back img" aria-hidden="true"><img src={back} alt="" draggable={false} /></span>
       ) : (
         <span className="mzs-f back" aria-hidden="true">
-          <b>Science Spark</b>
+          <b>{SITE_NAME}</b>
           <small>№{issue.number}, {issue.title}</small>
           <em>Сонирхлын очыг хамтдаа асаая!</em>
         </span>

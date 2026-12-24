@@ -9,9 +9,10 @@ import ProductForm from "../ProductForm";
 import TypeRequest from "../TypeRequest";
 import { typesOf } from "@/lib/market-shared";
 import Link from "next/link";
+import { SITE_WITH } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Бүтээгдэхүүн байршуулах | Science Spark" };
+export const metadata = { title: "Бүтээгдэхүүн байршуулах" };
 
 export default async function NewProduct({ searchParams }) {
   const sp = await searchParams;
@@ -32,7 +33,7 @@ export default async function NewProduct({ searchParams }) {
         {!["ready", "blocked"].includes(stage) && (
           <section className="pf-card" id="agreement">
             <h2>Мерчантын гэрээ</h2>
-            <p className="mc-note">Маркетад борлуулахын тулд байгууллага тань Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%. Ноорог хадгалсны дараа энэ хуудсанд гэрээний алхам гарна.</p>
+            <p className="mc-note">Маркетад борлуулахын тулд байгууллага тань {SITE_WITH} зуучлалын гэрээ байгуулна. Шимтгэл 4%. Ноорог хадгалсны дараа энэ хуудсанд гэрээний алхам гарна.</p>
             <p className="mc-note"><Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link>, <Link href="/merchant" className="mc-link">Мерчантын бүртгэл</Link></p>
           </section>
         )}

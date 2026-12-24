@@ -9,7 +9,7 @@ import { followingSet } from "../components/Bits";
 import Cover, { TONE } from "../components/EventCover";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Эвент | Science Spark" };
+export const metadata = { title: "Эвент" };
 
 const MONTHS_AHEAD = 7;
 

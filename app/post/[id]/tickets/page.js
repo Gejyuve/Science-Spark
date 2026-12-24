@@ -11,9 +11,10 @@ import { saveType, toggleType, deleteType, cancelEvent } from "../../../tickets/
 import Shell from "../../../components/Shell";
 import TypeForm from "./TypeForm";
 import Door from "./Door";
+import { SITE_OF } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тасалбар удирдах | Science Spark", robots: { index: false } };
+export const metadata = { title: "Тасалбар удирдах", robots: { index: false } };
 
 const time = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 
@@ -54,7 +55,7 @@ export default async function ManageTickets({ params, searchParams }) {
           ? <Link href={`/post/${ev.id}/tickets/map`} className="tk-manage">🪑 {map ? "Суудлын зураглал засах" : "Ширээ, суудлын зураглал нэмэх"} →</Link>
           : map && <Link href={`/post/${ev.id}/seats`} className="tk-manage">🪑 Суудлын зураглал харах →</Link>)}</div>
         {!cancelled && user.role !== "superadmin" && (
-          <p className="tk-fine">{map ? "Зураглалд өөрчлөлт хэрэгтэй бол" : "Ширээ, суудал сонгуулж тасалбар зарах бол"} <Link href="/help">Тусламж</Link> хэсгээр бидэнд хүсэлт илгээнэ үү. Science Spark-ийн баг танхимын зургийн дагуу зураглалыг тань бэлдэж өгнө.</p>
+          <p className="tk-fine">{map ? "Зураглалд өөрчлөлт хэрэгтэй бол" : "Ширээ, суудал сонгуулж тасалбар зарах бол"} <Link href="/help">Тусламж</Link> хэсгээр бидэнд хүсэлт илгээнэ үү. {SITE_OF} баг танхимын зургийн дагуу зураглалыг тань бэлдэж өгнө.</p>
         )}
         {map && <p className="tk-muted">Суудлын зураглалтай: төрөл бүрийн тоо нь зураглалд оноосон суудлын тоо байна.</p>}
         {types.length === 0 && <p className="tk-muted">Одоогоор тасалбар нээгээгүй байна.</p>}

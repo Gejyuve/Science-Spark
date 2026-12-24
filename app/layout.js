@@ -7,21 +7,22 @@ import SelectMenu from "./components/SelectMenu";
 import { siteUrl } from "@/lib/mail";
 import NavLoader from "./components/NavLoader";
 import { Suspense } from "react";
+import { SITE_NAME } from "@/lib/brand";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], display: "swap", variable: "--font-inter" });
 
 // Хуваалцах үеийн зураг: өөрийн зураггүй бүх хуудас /og-ийн брэнд зургийг авна (Facebook хуудаснаас санамсаргүй зураг сонгохоос сэргийлнэ)
 export const metadata = {
   metadataBase: new URL(siteUrl()),
-  title: "Science Spark",
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: "Сонирхлын очыг хамтдаа асаая!",
   openGraph: {
-    siteName: "Science Spark",
-    title: "Science Spark",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
     description: "Сонирхлын очыг хамтдаа асаая!",
     type: "website",
     locale: "mn_MN",
-    images: [{ url: "/og", width: 1200, height: 630, alt: "Science Spark" }],
+    images: [{ url: "/og", width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: { card: "summary_large_image", images: ["/og"] },
 };

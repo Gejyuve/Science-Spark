@@ -14,11 +14,11 @@ import { changeBank, withdrawMerchant } from "./actions";
 import OrgStart from "./OrgStart";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мерчант | Science Spark" };
+export const metadata = { title: "Мерчант" };
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".") : "-");
 
-// Мерчант: Science Spark-аар дамжуулан бараа, тасалбар борлуулах эрх авах бүртгэл
+// Мерчант: сайтаар дамжуулан бараа, тасалбар борлуулах эрх авах бүртгэл
 export default async function MerchantPage({ searchParams }) {
   const sp = await searchParams;
   const user = await getUser();

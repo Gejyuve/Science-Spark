@@ -23,9 +23,9 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   try {
     const p = await loadProduct(Number(id) || 0);
-    if (p?.status === "published") return { title: `${p.title}, Маркет | Science Spark` };
+    if (p?.status === "published") return { title: `${p.title}, Маркет` };
   } catch (e) {}
-  return { title: "Маркет | Science Spark" };
+  return { title: "Маркет" };
 }
 
 // Бүтээгдэхүүний хуудас: зураг, үнэ, борлуулагчийн мэдээлэл, UBCab хүргэлт

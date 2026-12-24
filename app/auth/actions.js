@@ -7,6 +7,7 @@ import { hashPassword, verifyPassword, createSession, destroySession, getUser, r
 import { sendMail, mailReady, siteUrl } from "@/lib/mail";
 import { loadSettings } from "@/lib/settings";
 import { notify } from "@/lib/notify";
+import { SITE_NAME, SITE_TO } from "@/lib/brand";
 
 // «Асаая өө» цонх: эхлээд нэвтрэхийг оролдоно. Имэйл бүртгэлгүй бол нууц үгээ дахин бичүүлж
 // баталгаажуулаад шинэ бүртгэл үүсгэж, профайл үүсгэх хуудас (/profile/edit) руу шилжүүлнэ.
@@ -83,14 +84,14 @@ async function sendVerify(email, passwordHash) {
   try {
     await sendMail({
       to: email,
-      subject: "Science Spark: и-мэйлээ баталгаажуулна уу",
-      text: `Сайн байна уу!\n\nScience Spark-д бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх холбоосоор орно уу (24 цагийн турш хүчинтэй):\n${link}\n\nХэрэв та бүртгүүлээгүй бол энэ захидлыг үл тоомсорлоно уу.\n\nScience Spark`,
+      subject: `${SITE_NAME}: и-мэйлээ баталгаажуулна уу`,
+      text: `Сайн байна уу!\n\n${SITE_TO} бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх холбоосоор орно уу (24 цагийн турш хүчинтэй):\n${link}\n\nХэрэв та бүртгүүлээгүй бол энэ захидлыг үл тоомсорлоно уу.\n\n${SITE_NAME}`,
       html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1d2a33">
 <p>Сайн байна уу!</p>
-<p>Science Spark-д бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх товч дээр дарна уу. Холбоос <b>24 цагийн</b> турш хүчинтэй.</p>
+<p>${SITE_TO} бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх товч дээр дарна уу. Холбоос <b>24 цагийн</b> турш хүчинтэй.</p>
 <p><a href="${link}" style="display:inline-block;padding:12px 22px;border-radius:24px;background:#2fbfae;color:#fff;text-decoration:none;font-weight:bold">И-мэйлээ баталгаажуулах</a></p>
 <p style="color:#708c9e;font-size:13px">Хэрэв та бүртгүүлээгүй бол энэ захидлыг үл тоомсорлоно уу. Таны хаягаар бүртгэл үүсэхгүй.</p>
-<p>Science Spark ✦</p></div>`,
+<p>${SITE_NAME} ✦</p></div>`,
     });
   } catch (e) {
     console.error("verify mail", e);
@@ -118,14 +119,14 @@ export async function forgotPassword(formData) {
     try {
       await sendMail({
         to: email,
-        subject: "Science Spark: нууц үг сэргээх",
-        text: `Сайн байна уу!\n\nНууц үгээ сэргээхийн тулд доорх холбоосоор орно уу (1 цагийн турш хүчинтэй):\n${link}\n\nХэрэв та энэ хүсэлтийг илгээгээгүй бол энэ захидлыг үл тоомсорлоно уу.\n\nScience Spark`,
+        subject: `${SITE_NAME}: нууц үг сэргээх`,
+        text: `Сайн байна уу!\n\nНууц үгээ сэргээхийн тулд доорх холбоосоор орно уу (1 цагийн турш хүчинтэй):\n${link}\n\nХэрэв та энэ хүсэлтийг илгээгээгүй бол энэ захидлыг үл тоомсорлоно уу.\n\n${SITE_NAME}`,
         html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1d2a33">
 <p>Сайн байна уу!</p>
 <p>Нууц үгээ сэргээхийн тулд доорх товч дээр дарна уу. Холбоос <b>1 цагийн</b> турш хүчинтэй.</p>
 <p><a href="${link}" style="display:inline-block;padding:12px 22px;border-radius:24px;background:#2fbfae;color:#fff;text-decoration:none;font-weight:bold">Нууц үг сэргээх</a></p>
 <p style="color:#708c9e;font-size:13px">Хэрэв та энэ хүсэлтийг илгээгээгүй бол энэ захидлыг үл тоомсорлоно уу. Таны нууц үг өөрчлөгдөхгүй.</p>
-<p>Science Spark ✦</p></div>`,
+<p>${SITE_NAME} ✦</p></div>`,
       });
     } catch (e) {
       console.error("reset mail", e);

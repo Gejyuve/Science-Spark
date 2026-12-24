@@ -12,7 +12,7 @@ import { Hl, snippet, Cover, Byline } from "../components/Cards";
 import { NODES } from "@/lib/tree";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Хайлт | Science Spark" };
+export const metadata = { title: "Хайлт" };
 
 // Figma 620:472 · Хайлт · Үр дүн, 620:856 · Хайлт · Үр дүнгүй
 const TABS = [

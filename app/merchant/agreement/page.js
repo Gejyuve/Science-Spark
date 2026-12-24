@@ -13,7 +13,7 @@ import PrintButton from "./PrintButton";
 import { Waiting } from "../../market/AgreementStep";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мерчантын гэрээ | Science Spark" };
+export const metadata = { title: "Мерчантын гэрээ" };
 
 const when = (d) => (d ? new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 10).replaceAll("-", ".") : "-");
 

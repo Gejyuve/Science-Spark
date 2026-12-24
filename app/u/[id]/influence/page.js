@@ -5,9 +5,9 @@ import Shell from "../../../components/Shell";
 import { InfluencePage } from "../../../components/Influence";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Нөлөөлөл | Science Spark" };
+export const metadata = { title: "Нөлөөлөл" };
 
-// Энэ хүнээс Science Spark-ийн тухай сонсоод нэгдсэн хүмүүс (бүгд харна)
+// Энэ хүнээс сайтын тухай сонсоод нэгдсэн хүмүүс (бүгд харна)
 export default async function Influence({ params }) {
   const uid = Number((await params).id);
   if (!Number.isInteger(uid)) notFound();

@@ -1,5 +1,6 @@
 import { sql, ensureSchema } from "@/lib/db";
 import { icsFile } from "@/lib/events";
+import { SITE_SLUG } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function GET(req, { params }) {
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="science-spark-event-${p.id}.ics"`,
+      "Content-Disposition": `attachment; filename="${SITE_SLUG}-event-${p.id}.ics"`,
       "Cache-Control": "no-store",
     },
   });

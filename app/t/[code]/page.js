@@ -12,7 +12,7 @@ import { checkInForm } from "../../tickets/actions";
 import Shell from "../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тасалбар | Science Spark", robots: { index: false } };
+export const metadata = { title: "Тасалбар", robots: { index: false } };
 
 const time = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 

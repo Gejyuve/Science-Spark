@@ -13,6 +13,7 @@ import { getAgreement, hashContent } from "@/lib/merchant-agreement";
 import { submitAfterAgreement } from "@/lib/market";
 import { notifyProduct } from "@/lib/notify";
 import { AGREEMENT_VERSION as TERMS_VERSION } from "@/lib/agreement";
+import { SITE_NAME } from "@/lib/brand";
 
 const OTP_TTL_MIN = 10;
 const OTP_TRIES = 5;
@@ -52,7 +53,7 @@ export async function sendAgreementCode(prev, formData) {
   const [o] = await sql`INSERT INTO agreement_otps (agreement_id, user_id, email, code_hash, expires_at)
                         VALUES (${a.id}, ${user.id}, ${user.email}, 'x', now() + make_interval(mins => ${OTP_TTL_MIN})) RETURNING id`;
   await sql`UPDATE agreement_otps SET code_hash = ${codeHash(o.id, code)} WHERE id = ${o.id}`;
-  const text = `Science Spark: мерчантын гэрээ ${a.number} баталгаажуулах код: ${code}\nКод ${OTP_TTL_MIN} минут хүчинтэй. Та өөрөө хүсээгүй бол энэ захидлыг үл тоомсорлоно уу.`;
+  const text = `${SITE_NAME}: мерчантын гэрээ ${a.number} баталгаажуулах код: ${code}\nКод ${OTP_TTL_MIN} минут хүчинтэй. Та өөрөө хүсээгүй бол энэ захидлыг үл тоомсорлоно уу.`;
   if (mailReady()) {
     try {
       await sendMail({

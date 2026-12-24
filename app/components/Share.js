@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SITE_NAME } from "@/lib/brand";
 
 // Хуваалцах: хулгана тавихад (эсвэл дарахад) сошиал сүлжээ, холбоос хуулах цонх гарна
 export default function Share({ path, title, size = 20, icon = "share20", align = "left" }) {
@@ -22,7 +23,7 @@ export default function Share({ path, title, size = 20, icon = "share20", align 
   const enter = (e) => { if (e.pointerType === "mouse") { clearTimeout(timer.current); setOpen(true); } };
   const leave = (e) => { if (e.pointerType === "mouse" && !pinned.current) timer.current = setTimeout(() => setOpen(false), 300); };
   const u = encodeURIComponent(url);
-  const t = encodeURIComponent(title || "Science Spark");
+  const t = encodeURIComponent(title || SITE_NAME);
   const links = [
     ["sh_fb", "Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
     ["sh_x", "X", `https://twitter.com/intent/tweet?url=${u}&text=${t}`],

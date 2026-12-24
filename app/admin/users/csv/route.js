@@ -1,6 +1,7 @@
 import { getUser, ROLE_LABELS } from "@/lib/auth";
 import { sql, ensureSchema } from "@/lib/db";
 import { canSee, audit } from "@/lib/admin";
+import { SITE_SLUG } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export async function GET(req) {
   return new Response("﻿" + lines.join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="science-spark-users.csv"`,
+      "Content-Disposition": `attachment; filename="${SITE_SLUG}-users.csv"`,
       "Cache-Control": "no-store",
     },
   });

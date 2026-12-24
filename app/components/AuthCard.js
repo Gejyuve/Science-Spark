@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Spark from "./Spark";
+import { SITE_NAME } from "@/lib/brand";
+import BrandMark from "@/app/components/BrandMark";
 
 // Figma: Нэвтрэх / Асаах дэлгэцийн нийтлэг карт (бүдэг ногоон дугуйтай арын дэвсгэр)
 export default function AuthCard({ action, error, children, footer, button = "Асаая өө!", close = true, busy = false }) {
@@ -13,7 +15,7 @@ export default function AuthCard({ action, error, children, footer, button = "А
             <img src="/icons/close.svg" width={16} height={16} alt="" />
           </Link>
         )}
-        <img className="au-logo" src="/icons/logo.svg" width={96} height={96} alt="Science Spark" />
+        <BrandMark size={96} className="au-logo" alt={SITE_NAME} />
         <div className="au-quote">
           <p>“Харанхуйг зүхэж суухаар<br />нэг ч гэсэн лаа асаа”</p>
           <span>Элеонора Рузвельт</span>

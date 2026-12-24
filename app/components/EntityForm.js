@@ -12,6 +12,7 @@ import { CLUB_CATEGORIES, ORG_TYPES, ORG_ACTIVITIES, ORG_SPECS, TAG_SEP, splitTa
 import { COUNTRIES, MN_CITIES, SOCIALS, countWords } from "@/lib/profile";
 import { useDraft, hhmm } from "@/lib/useDraft";
 import Spark from "./Spark";
+import BrandMark from "@/app/components/BrandMark";
 
 // Textarea that grows with its text, so long descriptions never sit in a tiny inner scroll box.
 function GrowArea(props) {
@@ -180,7 +181,7 @@ function Inner({ leader, kind, entity, board, init, formRef, dr }) {
       {entity && <input type="hidden" name="id" value={entity.id} />}
       <section className="pf-card pf-head">
         <div className="pf-head-top">
-          <img src="/icons/logo.svg" width={56} height={56} alt="" />
+          <BrandMark size={56} />
           <b>{entity ? `${e.name}: мэдээлэл засах` : org ? "Байгууллагаа бүртгүүлж, нийгэмлэгийн нэг хэсэг болоорой" : "Клубээ бүртгүүлж, гишүүдээ угтаарай"}</b>
           <span className="pf-total"><strong>{filled}</strong> / 100%</span>
         </div>

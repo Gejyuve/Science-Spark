@@ -10,7 +10,7 @@ import Shell from "../../../components/Shell";
 import SeatPicker from "./SeatPicker";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Суудал сонгох | Science Spark" };
+export const metadata = { title: "Суудал сонгох" };
 
 // Ширээ, суудал сонгох хуудас
 export default async function SeatsPage({ params, searchParams }) {

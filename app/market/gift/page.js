@@ -12,7 +12,7 @@ import GiftForm from "./GiftForm";
 import GiftMap from "./GiftMap";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Сэтгүүл бэлэглэх | Science Spark" };
+export const metadata = { title: "Сэтгүүл бэлэглэх" };
 
 // Хүргэгдсэн газрууд: бэлэг бол газрын нэр (~100 м), энгийн захиалга бол зөвхөн дүүрэг/аймаг (~1 км, хувийн хаяг ил гаргахгүй)
 async function deliveredPoints() {

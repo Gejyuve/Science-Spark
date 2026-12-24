@@ -16,6 +16,7 @@ import { Avatar, Stat, FollowBtn, followingSet, fmtK } from "../../components/Bi
 import { toggleClubFollow } from "../../clubs/actions";
 import { ArchiveRow } from "../../components/Cards";
 import { listWorldPosts, WORLD_TAG, WORLD_HREF, UNOFFICIAL, PREPARED_BY } from "@/lib/world";
+import { SITE_NAME } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ async function load(id) {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const c = Number.isInteger(+id) ? await load(+id).catch(() => null) : null;
-  return { title: c ? `${c.name} | Science Spark` : "Байгууллага | Science Spark" };
+  return { title: c ? `${c.name}` : "Байгууллага" };
 }
 
 const SOC = { facebook: "s_fb", instagram: "s_ig", x: "s_x", linkedin: "s_li", youtube: "s_yt" };
@@ -112,7 +113,7 @@ export default async function OrgPage({ params }) {
           )}
           {c.world && (
             <p className="ww-note cp-ww">
-              <b>{UNOFFICIAL}.</b> Энэ хаяг нь тухайн байгууллагын албан ёсны хаяг биш, байгууллагатай холбоогүй. Science Spark редакц байгууллагын нээлттэй мэдээг монгол хэлээр товчилж, эх сурвалжийн холбоостой нийтэлдэг. Мэдээ бүрийг редакцын админ хянадаг.
+              <b>{UNOFFICIAL}.</b> Энэ хаяг нь тухайн байгууллагын албан ёсны хаяг биш, байгууллагатай холбоогүй. {SITE_NAME} редакц байгууллагын нээлттэй мэдээг монгол хэлээр товчилж, эх сурвалжийн холбоостой нийтэлдэг. Мэдээ бүрийг редакцын админ хянадаг.
             </p>
           )}
           {admin && !c.world && (

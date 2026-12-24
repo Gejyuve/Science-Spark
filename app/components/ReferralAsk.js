@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { answerReferral } from "../profile/actions";
 import { REFERRAL_REWARD as REWARD } from "@/lib/referral-shared";
 import Spark from "./Spark";
+import { SITE_OF } from "@/lib/brand";
 
-// Шинэ профайлын баярын цонхны хамгийн доор: Science Spark-ийн тухай хаанаас олж мэдсэн бэ? (заавал биш)
+// Шинэ профайлын баярын цонхны хамгийн доор: сайтын тухай хаанаас олж мэдсэн бэ? (заавал биш)
 // Хүн, байгууллага, клубыг нэрээр нь хайж сонгоно. Сонгосон эх сурвалж урамшууллын оч авна.
 const TABS = [
   ["person", "👤", "Хувь хүн", "Хүний нэрээр хайх"],
@@ -66,7 +67,7 @@ export default function ReferralAsk() {
   const ph = TABS.find((t) => t[0] === kind)[3];
   return (
     <div className="cel-ref">
-      <b>Science Spark-ийн тухай хаанаас олж мэдсэн бэ?</b>
+      <b>{SITE_OF} тухай хаанаас олж мэдсэн бэ?</b>
       <small>Танд нөлөөлсөн профайлд <b>+{REWARD} оч</b> урамшуулал редакцаас очно.</small>
       <div className="cel-ref-tabs" role="tablist">
         {TABS.map(([k, ic, label]) => (

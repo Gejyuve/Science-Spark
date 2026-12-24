@@ -8,7 +8,7 @@ import PostForm from "../../../../components/PostForm";
 import DeleteButton from "./DeleteButton";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Мэдээ хянах | Science Spark" };
+export const metadata = { title: "Мэдээ хянах" };
 
 // «Дэлхий хаана» мэдээг хянах: редакц агуулга, эх сурвалж, зургийг засаж, «Бэлэн» болгоно эсвэл буцаана.
 // Бэлэн мэдээг цаг товлож эсвэл шууд нийтэлнэ.

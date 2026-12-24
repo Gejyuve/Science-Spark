@@ -5,6 +5,7 @@ import RichEditor from "./RichEditor";
 import ImageInput from "./ImageInput";
 import { TYPE_MAX, TYPE_LEN } from "@/lib/tasks-shared";
 import { latinShare, LATIN_LIMIT, LATIN_MSG } from "@/lib/format";
+import BrandMark from "@/app/components/BrandMark";
 
 // Төрөл: олныг сонгоно, тохирох төрөл байхгүй бол шинээр нэмнэ
 function TypePicker({ options }) {
@@ -61,7 +62,7 @@ export default function TaskForm({ action, club, avatar, types, error }) {
         <input type="hidden" name="kind" value="Даалгавар" />
         <section className="wr-card wr-head">
           <div className="wr-head-top">
-            <img src="/icons/logo.svg" width={56} height={56} alt="" />
+            <BrandMark size={56} />
             <b>Клубийнхаа туршлагыг бусад клубтэй хуваалцаж, дараагийн үеийнхний сониуч занг асаая.</b>
           </div>
           <p className="tk-as">{avatar}<span><b>{club.name}</b> клубийн нэрээр нийтлэгдэнэ</span></p>
