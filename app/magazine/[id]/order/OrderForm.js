@@ -131,6 +131,14 @@ export default function OrderForm({ pre = false, issueId, back, readHref, points
         <input name="note" className="vd-in" maxLength={300} placeholder="Жишээ: оройн 18 цагаас хойш хүргэнэ үү (заавал биш)" />
       </label>
       </>}
+      {!member && (
+        // Бүртгэлгүй захиалагчийн өөрийн холбоо барих мэдээлэл: захиалгын явцыг имэйлээр мэдэгдэнэ
+        <div className="vd-opts mz-buyer">
+          <p className="mz-fine">{gift ? "Таны холбоо барих мэдээлэл. Бэлэг хүргэлтэд гарах, хүргэгдэхэд танд мэдэгдэнэ (утас эсвэл имэйлийн ядаж нэгийг бичнэ)." : "Захиалгын явцыг имэйлээр мэдэгдэнэ (заавал биш)."}</p>
+          {gift && <label><span>Таны утас</span><input name="buyer_phone" inputMode="tel" placeholder="95112233" maxLength={14} autoComplete="tel" /></label>}
+          <label className={gift ? "" : "mz-fn"}><span>Таны имэйл</span><input name="buyer_email" type="email" inputMode="email" maxLength={120} autoComplete="email" placeholder="ner@gmail.com" /></label>
+        </div>
+      )}
       {gift && (
         <label className="vd-f"><span>Бэлгийн мэндчилгээ</span>
           <input name="gift_note" className="vd-in" maxLength={300} placeholder="Жишээ: Сонирхлын оч хэзээ ч бүү унтраасай! (заавал биш)" />
