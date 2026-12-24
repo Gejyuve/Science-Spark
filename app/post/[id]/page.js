@@ -45,7 +45,7 @@ import { siteUrl } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
-// Хуваалцах үеийн гарчиг, тайлбар, зураг: ковертой бол ковер, үгүй бол /og/[id] брэнд зураг
+// Хуваалцах үеийн гарчиг, тайлбар, зураг: ковертой бол ковер, үгүй бол /og ерөнхий брэнд зураг
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const n = Number(id);
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }) {
   if (!p || !(p.status === "published" || (p.kind === TERM_KIND && p.status === "discussion"))) return {};
   const title = shareText(p);
   const description = shareDescription(p);
-  const image = p.image_id ? { url: `/img/${p.image_id}` } : { url: `/og/${p.id}`, width: 1200, height: 630 };
+  const image = p.image_id ? { url: `/img/${p.image_id}` } : { url: "/og", width: 1200, height: 630 };
   return {
     title: `${title}`,
     description,
