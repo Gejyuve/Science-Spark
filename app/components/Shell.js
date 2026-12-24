@@ -58,9 +58,8 @@ function Sidebar({ user, active, side }) {
     <aside className={"ss-side" + (side ? " has-side" : "")}>
       <div className="ss-dhead"><Link href="/" className="ss-dlogo"><img src="/icons/logo.svg" width={40} height={40} alt={SITE_NAME} /></Link><span className="ss-grow" /><ThemeToggle /><DrawerClose /></div>
       <Link href="/" className="ss-brand" aria-label={`${SITE_NAME}, Нүүр`}>
-        <img className="ss-brand-logo light" src="/icons/lockup-light.png" width={600} height={110} alt={SITE_NAME} />
-        <img className="ss-brand-logo dark" src="/icons/lockup-dark.png" width={600} height={110} alt="" />
-        <i className="ss-slogan" role="img" aria-label="Ignited by gejyuve" />
+        <img className="ss-brand-logo light" src="/icons/lockup-light.svg" width={600} height={120} alt={SITE_NAME} />
+        <img className="ss-brand-logo dark" src="/icons/lockup-dark.svg" width={600} height={120} alt="" />
       </Link>
       <form action="/search" method="get" className="ss-search">
         {I("search", 18)}
@@ -263,7 +262,7 @@ async function RightRail({ user, acting }) {
 
       <div className="ss-rfoot">
         <Link href="/help" className="ss-rhelp">{I("help", 14)}Тусламж</Link>
-        <span>© 2019-2026 Гэж Юу Вэ?</span>
+        <span>© 2019-2026 ГЭЖ ЮУ ВЭ?</span>
       </div>
     </aside>
   );

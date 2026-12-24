@@ -88,10 +88,10 @@ async function sendVerify(email, passwordHash) {
       text: `Сайн байна уу!\n\n${SITE_TO} бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх холбоосоор орно уу (24 цагийн турш хүчинтэй):\n${link}\n\nХэрэв та бүртгүүлээгүй бол энэ захидлыг үл тоомсорлоно уу.\n\n${SITE_NAME}`,
       html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1d2a33">
 <p>Сайн байна уу!</p>
-<p>{SITE_TO} бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх товч дээр дарна уу. Холбоос <b>24 цагийн</b> турш хүчинтэй.</p>
+<p>${SITE_TO} бүртгүүлсэн танд баярлалаа. Бүртгэлээ идэвхжүүлэхийн тулд доорх товч дээр дарна уу. Холбоос <b>24 цагийн</b> турш хүчинтэй.</p>
 <p><a href="${link}" style="display:inline-block;padding:12px 22px;border-radius:24px;background:#2fbfae;color:#fff;text-decoration:none;font-weight:bold">И-мэйлээ баталгаажуулах</a></p>
 <p style="color:#708c9e;font-size:13px">Хэрэв та бүртгүүлээгүй бол энэ захидлыг үл тоомсорлоно уу. Таны хаягаар бүртгэл үүсэхгүй.</p>
-<p>{SITE_NAME} ✦</p></div>`,
+<p>${SITE_NAME} ✦</p></div>`,
     });
   } catch (e) {
     console.error("verify mail", e);
@@ -126,7 +126,7 @@ export async function forgotPassword(formData) {
 <p>Нууц үгээ сэргээхийн тулд доорх товч дээр дарна уу. Холбоос <b>1 цагийн</b> турш хүчинтэй.</p>
 <p><a href="${link}" style="display:inline-block;padding:12px 22px;border-radius:24px;background:#2fbfae;color:#fff;text-decoration:none;font-weight:bold">Нууц үг сэргээх</a></p>
 <p style="color:#708c9e;font-size:13px">Хэрэв та энэ хүсэлтийг илгээгээгүй бол энэ захидлыг үл тоомсорлоно уу. Таны нууц үг өөрчлөгдөхгүй.</p>
-<p>{SITE_NAME} ✦</p></div>`,
+<p>${SITE_NAME} ✦</p></div>`,
       });
     } catch (e) {
       console.error("reset mail", e);

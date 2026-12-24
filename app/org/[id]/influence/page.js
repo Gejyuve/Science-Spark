@@ -7,7 +7,7 @@ import { InfluencePage } from "../../../components/Influence";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Нөлөөлөл" };
 
-// Энэ байгууллагаас Science Spark-ийн тухай сонсоод нэгдсэн хүмүүс (бүгд харна)
+// Энэ байгууллагаас сайтын тухай сонсоод нэгдсэн хүмүүс (бүгд харна)
 export default async function Influence({ params }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();

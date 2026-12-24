@@ -3,7 +3,7 @@ import { influenceList } from "@/lib/referral";
 import { Person, followingSet, fmtK } from "./Bits";
 import { SITE_OF } from "@/lib/brand";
 
-// Профайл дээрх «Нөлөөлөл» товч: хэдэн хүнийг Science Spark-д авчирсан
+// Профайл дээрх «Нөлөөлөл» товч: хэдэн хүнийг сайтад авчирсан
 export function InfluenceBtn({ href, n, className = "" }) {
   return (
     <Link href={href} className={"infl-btn " + className} title={`${SITE_OF} тухай эндээс сонсоод нэгдсэн хүмүүс`}>

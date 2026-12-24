@@ -142,7 +142,7 @@ export async function saveProfile(formData) {
   redirect(`/u/${user.id}?saved=${gained}`);
 }
 
-// Баярын цонхноос: Science Spark-ийн тухай хэнээс сонссон (заавал биш). Эх сурвалж нь оч авна.
+// Баярын цонхноос: сайтын тухай хэнээс сонссон (заавал биш). Эх сурвалж нь оч авна.
 export async function answerReferral(kind, targetId) {
   const user = await getUser();
   if (!user) return { error: "Нэвтэрнэ үү" };
