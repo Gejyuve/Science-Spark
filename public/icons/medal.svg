@@ -5,8 +5,8 @@
 <linearGradient id="pearl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f1f7f6"/><stop offset="1" stop-color="#cfdedc"/></linearGradient>
 <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.42"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <filter id="f" x="-15%" y="-15%" width="130%" height="135%" color-interpolation-filters="sRGB">
- <feMorphology in="SourceAlpha" operator="dilate" radius="22" result="d"/>
- <feFlood flood-color="#e2bd57" result="c"/><feComposite in="c" in2="d" operator="in" result="rim"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="0.01" result="d"/>
+ <feFlood flood-color="#eef5f4" result="c"/><feComposite in="c" in2="d" operator="in" result="rim"/>
  <feGaussianBlur in="d" stdDeviation="14" result="b"/>
  <feSpecularLighting in="b" surfaceScale="6" specularConstant="0.9" specularExponent="22" lighting-color="#ffffff" result="sp"><feDistantLight azimuth="225" elevation="50"/></feSpecularLighting>
  <feComposite in="sp" in2="d" operator="in" result="spr"/>
