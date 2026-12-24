@@ -14,6 +14,7 @@ import {
 } from "@/lib/tickets";
 import { cleanMap, seatIndex, allSeats, MAX_PICK, seatLabel } from "@/lib/seatmap-shared";
 import { MAX_PER_ORDER, MAX_TYPES, MAX_QTY, codeFrom, checkInMsg } from "@/lib/tickets-shared";
+import { SITE_OF } from "@/lib/brand";
 
 const clean = (v, n) => String(v || "").trim().replace(/\s+/g, " ").slice(0, n);
 const int = (v) => {
@@ -237,7 +238,7 @@ export async function pickSeats(formData) {
 // Зураглалыг зөвхөн суперадмин засна (зохион байгуулагчийн хүсэлтээр)
 async function mapEditor(formData) {
   const m = await manager(formData);
-  if (m.user?.role !== "superadmin") go(m.path, "error", "Суудлын зураглалыг Science Spark-ийн баг засна");
+  if (m.user?.role !== "superadmin") go(m.path, "error", `Суудлын зураглалыг ${SITE_OF} баг засна`);
   return m;
 }
 

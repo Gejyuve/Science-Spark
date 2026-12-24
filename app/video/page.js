@@ -10,7 +10,7 @@ import PostCard from "../components/PostCard";
 import { followingSet } from "../components/Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Видео | Science Spark" };
+export const metadata = { title: "Видео" };
 
 const PAGE = 15;
 

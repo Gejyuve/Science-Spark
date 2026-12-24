@@ -6,6 +6,7 @@ import OrgStart from "../merchant/OrgStart";
 import MerchantForm from "../merchant/MerchantForm";
 import AgreementDoc from "../merchant/agreement/AgreementDoc";
 import SignPanel from "../merchant/agreement/SignPanel";
+import { SITE_WITH } from "@/lib/brand";
 
 // «Редакц руу илгээх»-ийн өмнөх сүүлийн алхам: мерчантын мэдээлэл, гэрээ баталгаажуулалт
 export default async function AgreementStep({ m, stage, next, sup = false, org = null }) {
@@ -14,7 +15,7 @@ export default async function AgreementStep({ m, stage, next, sup = false, org =
     body = (
       <section className="pf-card">
         <h2>Мерчантын гэрээ</h2>
-        <p className="mc-note">Маркетад борлуулахын тулд Science Spark-тай зуучлалын гэрээ байгуулна. Шимтгэл 4%. <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link></p>
+        <p className="mc-note">Маркетад борлуулахын тулд {SITE_WITH} зуучлалын гэрээ байгуулна. Шимтгэл 4%. <Link href="/merchant/agreement/draft" className="mc-link">Гэрээний төслийг унших</Link></p>
         <OrgStart org={org} next={next} />
       </section>
     );

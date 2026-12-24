@@ -4,7 +4,7 @@ import { CLUB_CODE, CLUB_CODE_TITLE, CLUB_CODE_VERSION, CLUB_CODE_DATE, CLUB_COD
 import Shell from "../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клубүүдийн код | Science Spark" };
+export const metadata = { title: "Клубүүдийн код" };
 
 const LETTERS = "абвгдеёжзиклмнопрстуфхцчшщэюя";
 

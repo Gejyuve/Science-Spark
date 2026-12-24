@@ -10,7 +10,7 @@ import RequestForm from "./RequestForm";
 import { JOIN_SECTION } from "@/lib/magazine-join";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Нийтлэл, зар байршуулах, Сэтгүүл | Science Spark" };
+export const metadata = { title: "Нийтлэл, зар байршуулах, Сэтгүүл" };
 
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 

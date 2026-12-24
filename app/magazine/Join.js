@@ -6,6 +6,7 @@ import Link from "next/link";
 import { JOIN_SECTIONS, JOIN_SECTION, JOIN_RULES } from "@/lib/magazine-join";
 import { sendJoin } from "./actions";
 import Spark from "../components/Spark";
+import { SITE_NAME } from "@/lib/brand";
 
 const EMPTY = { rubric: "", title: "", message: "", link: "", job: "", org: "", phone: "", email: "", agree: false };
 
@@ -57,7 +58,7 @@ export default function Join({ theme = null, me = null, className = "mz-btn ghos
       <ul className="mj-why">
         <li><b>Таны нэрээр хэвлэгдэнэ</b><span>Бүтээл тань зохиогчийн нэртэйгээ хэвлэгдэж, нэр тань дугаарын «Хувь нэмэр оруулсан» жагсаалтад орно.</span></li>
         <li><b>Редакц хамтран ажиллана</b><span>Ерөнхий редактор, дизайнерууд эхийг тань засварлаж, хэвлэлийн түвшинд хүргэнэ.</span></li>
-        <li><b>Цаасан болон онлайнаар</b><span>Сэтгүүл хэвлэмэл хувиар болон Science Spark дээр онлайнаар уншигдана.</span></li>
+        <li><b>Цаасан болон онлайнаар</b><span>Сэтгүүл хэвлэмэл хувиар болон {SITE_NAME} дээр онлайнаар уншигдана.</span></li>
       </ul>
       {theme && <p className="mj-theme">Дараагийн дугаар: <b>№{theme.number}{theme.title ? ` «${theme.title}»` : ""}</b></p>}
       <h3 className="mj-h3">Аль буланд оролцох вэ?</h3>

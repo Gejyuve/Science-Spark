@@ -8,6 +8,7 @@ import { saveProfile } from "../actions";
 import { POINTS, POINTS_TOTAL, OPTIONS, COUNTRIES, MN_CITIES, SCHOOLS, SOCIALS, countWords, nameCase, checkName } from "@/lib/profile";
 import { AGREEMENT_SUMMARY } from "@/lib/agreement";
 import { useDraft, hhmm } from "@/lib/useDraft";
+import { SITE_ACC } from "@/lib/brand";
 
 const MONTHS = ["1-р сар", "2-р сар", "3-р сар", "4-р сар", "5-р сар", "6-р сар", "7-р сар", "8-р сар", "9-р сар", "10-р сар", "11-р сар", "12-р сар"];
 const THIS_YEAR = new Date().getFullYear();
@@ -284,7 +285,7 @@ function Agreement({ onClose }) {
       <div className="lr-box">
         <div className="lr-head">
           <span className="lr-ico"><img className="ic" src="/icons/f_shield.svg" width={22} height={22} alt="" /></span>
-          <div><b>Хэрэглэгчийн гэрээ</b><small>Science Spark-ийг хамтдаа аюулгүй, сонирхолтой газар болгоё.</small></div>
+          <div><b>Хэрэглэгчийн гэрээ</b><small>{SITE_ACC} хамтдаа аюулгүй, сонирхолтой газар болгоё.</small></div>
           <button type="button" className="lr-x" aria-label="Хаах" onClick={() => dlg.current.close()}>×</button>
         </div>
         <ol className="pf-terms-list">

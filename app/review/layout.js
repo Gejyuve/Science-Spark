@@ -7,9 +7,10 @@ import { levelFor } from "@/lib/levels";
 import { canApproveWords } from "@/lib/terms";
 import AdminNav from "../admin/_c/AdminNav";
 import { visibleSections, homeFor } from "@/lib/admin";
+import { SITE_NAME } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Хяналт | Science Spark" };
+export const metadata = { title: "Хяналт" };
 
 // Figma: Хяналт · Нийтлэл хянагчийн боард (бараан цэстэй, админ боардтай ижил загвар)
 export default async function ReviewLayout({ children }) {
@@ -42,7 +43,7 @@ export default async function ReviewLayout({ children }) {
       <aside className="adm-side">
         <Link href={staff ? homeFor(user) : "/review"} className="adm-brand">
           <img src="/icons/a_brand.svg" width={22} height={22} alt="" />
-          <b>Science Spark</b>
+          <b>{SITE_NAME}</b>
         </Link>
         <span className="adm-chip">{chip}</span>
         <AdminNav items={items} />

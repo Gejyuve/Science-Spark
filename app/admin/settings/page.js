@@ -8,6 +8,7 @@ import { realUser } from "@/lib/auth";
 import { resetPreview } from "@/lib/reset";
 import { updateSettings, resetSiteAction } from "./actions";
 import Head, { Flash } from "../_c/Head";
+import { SITE_NAME } from "@/lib/brand";
 
 // Супер админы тохиргоо: оч ба түвшин, санхүү, сайт
 export default async function Settings({ searchParams }) {
@@ -78,7 +79,7 @@ export default async function Settings({ searchParams }) {
                 ))}
               </div>
               <label>Банкны данс (төлбөрийн зааварт харагдана)
-                <textarea name="bankInfo" defaultValue={s.bankInfo} maxLength={500} disabled={!sup} placeholder={process.env.PAY_BANK_INFO ? `Хоосон бол Vercel-ийн PAY_BANK_INFO: ${process.env.PAY_BANK_INFO}` : "Жишээ: Хаан банк 5000xxxxxx, Science Spark ХХК"} />
+                <textarea name="bankInfo" defaultValue={s.bankInfo} maxLength={500} disabled={!sup} placeholder={process.env.PAY_BANK_INFO ? `Хоосон бол Vercel-ийн PAY_BANK_INFO: ${process.env.PAY_BANK_INFO}` : `Жишээ: Хаан банк 5000xxxxxx, ${SITE_NAME} ХХК`} />
               </label>
               <p className="adm-muted small">QPay: {qpayOn() ? "холбогдсон, төлбөр автоматаар баталгаажна" : "тохируулаагүй (Vercel: QPAY_USERNAME, QPAY_PASSWORD, QPAY_INVOICE_CODE)"}</p>
               <p className="adm-muted small">Одоогийн үнэ: {PREMIUM_PLANS.map((p) => `${p.label} ${fmtMnt(p.price)}`).join(", ")}</p>

@@ -6,7 +6,7 @@ import { mergePosts } from "../../../posts/actions";
 import PostForm from "../../../components/PostForm";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Нийтлэл нэгтгэх | Science Spark" };
+export const metadata = { title: "Нийтлэл нэгтгэх" };
 
 const name = (u) => (u.first_name ? `${u.initial}.${u.first_name}` : u.email);
 

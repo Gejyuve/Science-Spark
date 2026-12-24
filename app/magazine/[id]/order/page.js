@@ -10,7 +10,7 @@ import { IssueMock } from "../../Bits";
 import OrderSection from "../../OrderSection";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Биет хувь захиалах, Сэтгүүл | Science Spark" };
+export const metadata = { title: "Биет хувь захиалах, Сэтгүүл" };
 
 // Захиалга маркетын бүтээгдэхүүний хуудсанд хийгдэнэ. Дугаар маркетад гараагүй үед л энд захиална.
 export default async function OrderPage({ params, searchParams }) {

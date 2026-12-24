@@ -33,7 +33,7 @@ async function load(id) {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const c = Number.isInteger(+id) ? await load(+id).catch(() => null) : null;
-  return { title: c ? `${c.name}, Клуб | Science Spark` : "Клуб | Science Spark" };
+  return { title: c ? `${c.name}, Клуб` : "Клуб" };
 }
 
 const SOC = { facebook: "s_fb", instagram: "s_ig", x: "s_x", linkedin: "s_li", youtube: "s_yt" };

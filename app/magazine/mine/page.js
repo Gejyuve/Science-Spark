@@ -13,7 +13,7 @@ import { shipLabel } from "@/lib/ubcab";
 import { IssueMock, phoneFmt } from "../Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Миний захиалгууд | Science Spark" };
+export const metadata = { title: "Миний захиалгууд" };
 
 const when = (d) => new Date(d).toLocaleString("sv-SE", { timeZone: "Asia/Ulaanbaatar" }).slice(0, 16).replaceAll("-", ".");
 

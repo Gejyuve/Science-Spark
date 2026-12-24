@@ -13,7 +13,7 @@ import SupportModal from "../components/SupportModal";
 import Shell from "../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Очны учир | Science Spark" };
+export const metadata = { title: "Очны учир" };
 
 const n = (x) => Number(x || 0).toLocaleString("en-US");
 

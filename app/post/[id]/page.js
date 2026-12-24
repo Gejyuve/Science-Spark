@@ -40,6 +40,8 @@ import PostCard from "../../components/PostCard";
 import TicketBox from "./TicketBox";
 import TocSpy from "../../components/TocSpy";
 import { isWorldPost, WORLD_TAG, WORLD_HREF, UNOFFICIAL, PREPARED_BY } from "@/lib/world-shared";
+import { SITE_NAME } from "@/lib/brand";
+import { siteUrl } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +57,9 @@ export async function generateMetadata({ params }) {
   const description = shareDescription(p);
   const image = p.image_id ? { url: `/img/${p.image_id}` } : { url: `/og/${p.id}`, width: 1200, height: 630 };
   return {
-    title: `${title} | Science Spark`,
+    title: `${title}`,
     description,
-    openGraph: { siteName: "Science Spark", title, description, type: "article", locale: "mn_MN", url: `/post/${p.id}`, images: [{ ...image, alt: title }] },
+    openGraph: { siteName: SITE_NAME, title, description, type: "article", locale: "mn_MN", url: `/post/${p.id}`, images: [{ ...image, alt: title }] },
     twitter: { card: "summary_large_image", title, description, images: [image.url] },
   };
 }
@@ -344,7 +346,7 @@ function TermBody({ post, m, paras, user, following, reviewer, votes }) {
 
 // Эвентийн үндсэн хэсэг: тайлбар, хөтөлбөр, газрын зураг, бүртгүүлэх заавар
 async function EventBody({ post, m, paras, published, user, error }) {
-  const url = `https://science-spark-sable.vercel.app/post/${post.id}`;
+  const url = `${siteUrl()}/post/${post.id}`;
   const cal = published && googleCalUrl(post.title, m, post.body, url);
   // Клубийн газрын зурагтай ижил загвар: хаягийг координат болгож MiniMap-д харуулна
   const pt = m.format !== "Онлайн" && m.location ? await geocodeLocation(m.location) : null;
@@ -686,10 +688,10 @@ export default async function PostPage({ params, searchParams }) {
             {post.image_id && !rich && !isAnn && <img className={"ar-img" + (["Эвент", "Зарлал"].includes(post.kind) ? " sq" : "")} src={`/img/${post.image_id}`} alt="" />}
             {!isAnn && <MetaBlock kind={post.kind} m={post.meta || {}} />}
             {post.meta?.program && <figure className="ar-program"><figcaption>Хөтөлбөр</figcaption><img src={`/img/${post.meta.program}`} alt="Хөтөлбөр" /></figure>}
-            {post.kind === "Эвент" && published && googleCalUrl(post.title, post.meta || {}, post.body, `https://science-spark-sable.vercel.app/post/${post.id}`) && (
+            {post.kind === "Эвент" && published && googleCalUrl(post.title, post.meta || {}, post.body, `${siteUrl()}/post/${post.id}`) && (
               <div className="ev-addcal">
                 <span>Календарьт нэмэх:</span>
-                <a href={googleCalUrl(post.title, post.meta || {}, post.body, `https://science-spark-sable.vercel.app/post/${post.id}`)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
+                <a href={googleCalUrl(post.title, post.meta || {}, post.body, `${siteUrl()}/post/${post.id}`)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
                 <a href={`/post/${post.id}/ics`}>Утас / Outlook / Apple (.ics)</a>
               </div>
             )}

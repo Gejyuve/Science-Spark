@@ -12,7 +12,7 @@ import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тасалбарын төлбөр | Science Spark", robots: { index: false } };
+export const metadata = { title: "Тасалбарын төлбөр", robots: { index: false } };
 
 // Тасалбарын төлбөр: QPay QR эсвэл хэтэвч. Төлөгдмөгц энэ хуудас тасалбаруудыг харуулна.
 export default async function TicketPay({ params, searchParams }) {

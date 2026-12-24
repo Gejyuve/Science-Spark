@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { WRITING_TITLE, writingRules, ruleText } from "@/lib/writing";
+import { SITE_NAME } from "@/lib/brand";
 
 const LETTERS = "абвгдеёжзиклмнопрстуфхцчшщэюя";
 
@@ -31,7 +32,7 @@ export default function WritingRules({ articleLevel, newsLevel, open, onClose, o
       <article className="tm-doc wr-rules-doc" role="dialog" aria-modal="true" aria-label={WRITING_TITLE}>
         <button type="button" className="wr-rules-x" onClick={onClose} aria-label="Хаах">×</button>
         <h1>{WRITING_TITLE}</h1>
-        <p className="tm-meta">Science Spark платформын хэрэглэгчийн гэрээний хавсралт. <a href="/terms#writing" target="_blank" rel="noopener">Гэрээнээс унших</a></p>
+        <p className="tm-meta">{SITE_NAME} платформын хэрэглэгчийн гэрээний хавсралт. <a href="/terms#writing" target="_blank" rel="noopener">Гэрээнээс унших</a></p>
         <section className="tm-annex">
           {groups.map(([id, title, items], i) => {
             let k = 0, sub = 0;

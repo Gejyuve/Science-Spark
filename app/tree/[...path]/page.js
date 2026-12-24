@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }) {
   const { path } = await params;
   const n = nodeOf((path || []).map(decodeURIComponent).join("/"));
-  return { title: `${n ? n.name : "Мод"} | Science Spark` };
+  return { title: `${n ? n.name : "Мод"}` };
 }
 
 const fmt = (n) => Number(n || 0).toLocaleString("en-US");

@@ -9,7 +9,7 @@ import Shell from "../../../../components/Shell";
 import SeatEditor from "./SeatEditor";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Суудлын зураглал | Science Spark", robots: { index: false } };
+export const metadata = { title: "Суудлын зураглал", robots: { index: false } };
 
 // Суперадмин: танхимын ширээ, суудлын зураглал (зохион байгуулагчийн хүсэлтээр засна)
 export default async function SeatMapPage({ params, searchParams }) {

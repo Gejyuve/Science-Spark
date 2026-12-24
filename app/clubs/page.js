@@ -11,7 +11,7 @@ import { Avatar } from "../components/Bits";
 import { listTasks, taskCount, leaderClub, memberClub, listReports, reportCount } from "@/lib/tasks";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Клуб | Science Spark" };
+export const metadata = { title: "Клуб" };
 
 const PER = 10;
 

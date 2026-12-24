@@ -9,7 +9,7 @@ import { TermCard } from "../components/Terms";
 import { followingSet } from "../components/Bits";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Толь | Science Spark" };
+export const metadata = { title: "Толь" };
 
 const PAGE = 10;
 

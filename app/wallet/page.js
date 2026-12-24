@@ -10,9 +10,10 @@ import Shell from "../components/Shell";
 import SupportModal from "../components/SupportModal";
 import { supportModalProps } from "@/lib/supportModal";
 import { merchantOpenFor } from "@/lib/merchant";
+import { SITE_BY } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Миний хэтэвч | Science Spark" };
+export const metadata = { title: "Миний хэтэвч" };
 
 const W_STATUS = { pending: "Шалгаж байна", paid: "Шилжүүлсэн", rejected: "Буцаасан" };
 const day = (d) => new Date(d).toLocaleDateString("sv-SE");
@@ -76,7 +77,7 @@ export default async function Wallet({ searchParams }) {
           <SupportModal kind="topup" label="Хэтэвч цэнэглэх" className="ss-pill ghost" autoOpen={sp.topup === "1"} {...supportModalProps(user)} />
           <Link href="/san" className="ss-pill ghost">Шагналын сан</Link>
         </div>
-        {sell && <p className="och-hint"><Link href="/merchant">Бараа, ном, тасалбар зарах уу? Мерчант болж Science Spark-аар борлуулаарай →</Link></p>}
+        {sell && <p className="och-hint"><Link href="/merchant">Бараа, ном, тасалбар зарах уу? Мерчант болж {SITE_BY} борлуулаарай →</Link></p>}
 
         <h2 id="withdraw">Мөнгө татах</h2>
         {pending ? (

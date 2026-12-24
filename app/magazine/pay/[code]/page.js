@@ -11,7 +11,7 @@ import QpayBox from "../../../components/QpayBox";
 import Shell from "../../../components/Shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Сэтгүүлийн төлбөр | Science Spark", robots: { index: false } };
+export const metadata = { title: "Сэтгүүлийн төлбөр", robots: { index: false } };
 
 // Сэтгүүлийн шууд (QPay) төлбөр. Төлөгдсөний дараа энэ хуудас захиалгын явцыг харуулна:
 // бүртгэлгүй зочин энэ холбоосоор л захиалгаа хянана.

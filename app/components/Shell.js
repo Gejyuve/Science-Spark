@@ -30,6 +30,7 @@ import { loadSettings } from "@/lib/settings";
 import { VIDEO_PUBLIC } from "@/lib/video-shared";
 import { MAGAZINE_PUBLIC } from "@/lib/magazine-shared";
 import { MERCHANT_OPEN } from "@/lib/merchant-shared";
+import { SITE_NAME } from "@/lib/brand";
 
 const I = (name, size = 22, alt = "") => (
   <img className={/^(flame|chev|logo)$/.test(name) ? "" : "ic"} src={`/icons/${name}.svg`} width={size} height={size} alt={alt} />
@@ -55,9 +56,9 @@ function Sidebar({ user, active, side }) {
   const soon = isSuperAdmin(user);
   return (
     <aside className={"ss-side" + (side ? " has-side" : "")}>
-      <div className="ss-dhead"><Link href="/" className="ss-dlogo"><img src="/icons/logo.svg" width={40} height={40} alt="Science Spark" /></Link><span className="ss-grow" /><ThemeToggle /><DrawerClose /></div>
-      <Link href="/" className="ss-brand" aria-label="Science Spark, Нүүр">
-        <img className="ss-brand-logo light" src="/icons/lockup-light.png" width={600} height={110} alt="Science Spark" />
+      <div className="ss-dhead"><Link href="/" className="ss-dlogo"><img src="/icons/logo.svg" width={40} height={40} alt={SITE_NAME} /></Link><span className="ss-grow" /><ThemeToggle /><DrawerClose /></div>
+      <Link href="/" className="ss-brand" aria-label={`${SITE_NAME}, Нүүр`}>
+        <img className="ss-brand-logo light" src="/icons/lockup-light.png" width={600} height={110} alt={SITE_NAME} />
         <img className="ss-brand-logo dark" src="/icons/lockup-dark.png" width={600} height={110} alt="" />
         <i className="ss-slogan" role="img" aria-label="Ignited by gejyuve" />
       </Link>

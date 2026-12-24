@@ -7,7 +7,7 @@ import { createPost } from "../posts/actions";
 import PostForm from "../components/PostForm";
 import TopNav from "../components/TopNav";
 
-export const metadata = { title: "Бичих | Science Spark" };
+export const metadata = { title: "Бичих" };
 
 const ART = ["Нийтлэл", "Мэдээ"];
 
